@@ -4,7 +4,7 @@ const repo = 'https://github.com/bacteriafield/btd'
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
-  title: 'btd',
+  title: 'Better Than DNF',
   description: 'Better Than DNF: an RPM helper that answers dnf5 queries 9x faster',
   // No `base` here: .github/workflows/pages.yml passes the one GitHub
   // Pages serves the site under with --base, so local dev stays at '/'.
