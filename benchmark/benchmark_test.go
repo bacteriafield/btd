@@ -57,6 +57,19 @@ func BenchmarkInstall(b *testing.B) {
 	b.Run("btd", func(b *testing.B) { bench(b, btd, "-i", "bash") })
 }
 
+// BenchmarkAutoremove runs autoremove on a system with nothing to remove,
+// like a fresh Fedora container: dnf5 loads the rpmdb and finds nothing,
+// btd finds nothing itself and does not start dnf5. (With packages to
+// remove, both would stop at dnf5's confirmation prompt.)
+func BenchmarkAutoremove(b *testing.B) {
+	if os.Geteuid() != 0 {
+		b.Skip("dnf5 autoremove needs root")
+	}
+	btd := build(b)
+	b.Run("dnf5", func(b *testing.B) { bench(b, "dnf5", "autoremove") })
+	b.Run("btd", func(b *testing.B) { bench(b, btd, "autoremove") })
+}
+
 // build compiles btd from this checkout, so the benchmark times the code
 // next to it rather than the installed btd.
 func build(tb testing.TB) string {
