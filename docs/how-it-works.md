@@ -5,6 +5,7 @@
 | `btd -s term`, `btd term` | searches package names in dnf5's cache and Copr at once, then lets you pick |
 | `btd info spec...` | answers from dnf5's cache, printing exactly what `dnf5 info` prints |
 | `btd -i pkg` | checks the cache for a provider, else Copr; skips dnf5 when everything is already installed; otherwise runs `dnf5 install` |
+| `btd autoremove`, `-a` | works out which dependencies nothing needs anymore; says "Nothing to do." itself when there are none, otherwise runs `dnf5 autoremove` |
 | `btd`, `-u`, `-r` | runs `dnf5 upgrade` / `remove` |
 | any other dnf5 command | hands it to dnf5 as is |
 
@@ -29,7 +30,7 @@
   repository search.
 - **Privileges**: only dnf transactions are elevated, with `BTD_SUDO`
   or `sudo_bin`, falling back to sudo, run0, doas and pkexec. A no-op
-  install needs no elevation at all.
+  install or autoremove needs no elevation at all.
 
 ## Where the time goes
 
@@ -64,7 +65,7 @@ are exactly what dnf5 would use:
 | freshness | the primary file's age against `metadata_expire`, the `attrs/expired` marker, the .repo file's age | an expired cache goes to dnf5, which refreshes it |
 | solv file | its userdata holds SHA-256 of `"H000"` + repomd.xml | it must match the current repomd.xml |
 | installed packages | `/usr/lib/sysimage/rpm/rpmdb.sqlite` | read directly, never while rpm is writing to it |
-| install reasons, origins | `/usr/lib/sysimage/libdnf5/packages.toml`, `nevras.toml` | read directly; a missing file goes to dnf5 |
+| install reasons, origins | `/usr/lib/sysimage/libdnf5/packages.toml`, `nevras.toml`, `groups.toml` | read directly; a missing file goes to dnf5 |
 
 ::: tip When btd runs dnf5 instead
 Any doubt means dnf5 answers, which also refreshes the cache for the next
@@ -78,7 +79,9 @@ time:
   `name-version` or a NEVRA glob; `install` gets options, globs, or
   packages that are not all installed with a recorded reason;
 - `best=True` is set (Fedora ships `best=False`), since dnf5 would then
-  upgrade an installed package on `install`.
+  upgrade an installed package on `install`;
+- `autoremove` gets options, or finds packages to remove (see
+  [Autoremove](./autoremove)).
 :::
 
 **Same answers as dnf5.** `btd info` resolves specs and filters packages
@@ -95,11 +98,11 @@ comparison on every pull request (`benchmark/compat_test.go`).
 
 | Package | Role |
 |---|---|
-| `main` | command line: flags, command dispatch, search menu, Copr fallback, `info` output |
+| `main` | command line: flags, command dispatch, search menu, Copr fallback, `info` output, `autoremove` |
 | `pkg/dnf` | runs dnf5 (queries as the user, transactions elevated); `Native()` loads the cache once, or returns nil so callers fall back to dnf5 |
-| `pkg/sack` | reads dnf5's configuration and validates its caches, then answers `Search`, `Provided`, `Info` and `AlreadyInstalled`; also rpm version comparison |
+| `pkg/sack` | reads dnf5's configuration and validates its caches, then answers `Search`, `Provided`, `Info`, `AlreadyInstalled` and `Unneeded` (autoremove's dependency graph); also rpm version comparison |
 | `pkg/solv` | reader for dnf5's .solv cache files (format versions 8 and 9): string pool, relations, schemata, package records and compressed pages, all bounds checked |
-| `pkg/rpmdb` | read-only SQLite table reader (b-trees, overflow pages, records) and rpm header parser |
+| `pkg/rpmdb` | read-only SQLite table reader (b-trees, overflow pages, records) and rpm header parser, with each package's dependencies and file owners |
 | `pkg/copr` | Copr API v3: project search for this system's chroot, package lists |
 | `pkg/menu` | numbered result lists and selections like `1 3 2-4` |
 | `pkg/settings` | `config.json`, defaults, privilege elevator |

@@ -48,10 +48,12 @@ btd info neovim               # dnf5 info, answered from the cache
 btd -i obs-studio -y          # install, falling back to Copr
 btd -i <owner/project/pkg>    # install pkg from that Copr project
 btd -u / btd -r <pkg>         # upgrade / remove
+btd autoremove                # or -a: remove dependencies nothing needs anymore
 btd list --installed          # any other dnf5 command is passed through
 ```
 
-`btd --help` lists every option.
+`btd --help` lists every option. [Autoremove](./autoremove) has its own
+page: what it removes, how btd decides, and when it hands over to dnf5.
 
 ### Configuration
 
@@ -96,5 +98,9 @@ To reproduce:
 make docker-bench BENCHFLAGS=-short   # any machine with Docker
 make bench BENCHFLAGS=-short          # on Fedora; the install benchmark needs root
 ```
+
+`btd autoremove` with nothing to remove takes 32 ms instead of 128 ms on
+a small system and 72 ms instead of 373 ms with 817 packages; see
+[Autoremove](./autoremove#speed).
 
 Why it's faster is on [How it works](./how-it-works#where-the-time-goes).
