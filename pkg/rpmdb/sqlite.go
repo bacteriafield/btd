@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
 )
 
 // sqliteDB reads tables from an SQLite 3 file: just enough of the file
@@ -20,6 +21,9 @@ type sqliteDB struct {
 	pageSize int
 	usable   int // page size minus the bytes reserved at the end of each page
 	cache    map[uint32][]byte
+	ovf      []byte // buffer for overflow pages, reused: each is read once
+	leaf     []byte // buffer for the leaf page a scan is reading
+	row      []byte // buffer for the row a scan is handing to its callback
 }
 
 var errSQLiteCorrupt = errors.New("rpmdb: corrupt sqlite file")
@@ -93,6 +97,35 @@ func (d *sqliteDB) btree(n uint32) (btreePage, error) {
 	if err != nil {
 		return btreePage{}, err
 	}
+	return parseBtree(n, data)
+}
+
+// scanPage reads page n for a table scan. Leaf pages, the bulk of a table,
+// are read into a reused buffer instead of the cache: a scan reads each of
+// them once. Interior pages stay cached, the scan returns to them.
+func (d *sqliteDB) scanPage(n uint32) (btreePage, error) {
+	if data, ok := d.cache[n]; ok {
+		return parseBtree(n, data)
+	}
+	if n == 0 {
+		return btreePage{}, errSQLiteCorrupt
+	}
+	if d.leaf == nil {
+		d.leaf = make([]byte, d.pageSize)
+	}
+	if _, err := d.f.ReadAt(d.leaf, int64(n-1)*int64(d.pageSize)); err != nil {
+		return btreePage{}, fmt.Errorf("rpmdb: reading page %d: %w", n, err)
+	}
+	p, err := parseBtree(n, d.leaf)
+	if err == nil && p.kind == 0x05 {
+		d.cache[n] = slices.Clone(d.leaf)
+		return parseBtree(n, d.cache[n])
+	}
+	return p, err
+}
+
+// parseBtree parses the header and cell pointers of b-tree page n.
+func parseBtree(n uint32, data []byte) (btreePage, error) {
 	h := 0
 	if n == 1 { // page 1 starts with the 100-byte file header
 		h = 100
@@ -135,7 +168,7 @@ func (d *sqliteDB) walk(n uint32, fn func(int64, []byte) bool, depth int) (bool,
 	if depth > 64 { // a loop in a corrupt file
 		return false, errSQLiteCorrupt
 	}
-	p, err := d.btree(n)
+	p, err := d.scanPage(n)
 	if err != nil {
 		return false, err
 	}
@@ -152,7 +185,7 @@ func (d *sqliteDB) walk(n uint32, fn func(int64, []byte) bool, depth int) (bool,
 		return d.walk(p.right, fn, depth+1)
 	}
 	for _, c := range p.cells {
-		rowid, payload, err := d.leafCell(p.data, c)
+		rowid, payload, err := d.leafCell(p.data, c, &d.row)
 		if err != nil {
 			return false, err
 		}
@@ -173,7 +206,7 @@ func (d *sqliteDB) lookup(root uint32, rowid int64) ([]byte, error) {
 		}
 		if p.kind == 0x0d {
 			for _, c := range p.cells {
-				id, payload, err := d.leafCell(p.data, c)
+				id, payload, err := d.leafCell(p.data, c, nil)
 				if err != nil {
 					return nil, err
 				}
@@ -198,8 +231,10 @@ func (d *sqliteDB) lookup(root uint32, rowid int64) ([]byte, error) {
 }
 
 // leafCell parses a table leaf cell: payload size, rowid, the local part of
-// the payload, then, for big payloads, the first overflow page.
-func (d *sqliteDB) leafCell(page []byte, c int) (rowid int64, payload []byte, err error) {
+// the payload, then, for big payloads, the first overflow page. A payload
+// spread over overflow pages is assembled in *buf when buf is not nil (the
+// result is then only valid until the next call), else in a new slice.
+func (d *sqliteDB) leafCell(page []byte, c int, buf *[]byte) (rowid int64, payload []byte, err error) {
 	size, n := varint(page[c:])
 	c += n
 	rowid, n = varint(page[c:])
@@ -227,7 +262,12 @@ func (d *sqliteDB) leafCell(page []byte, c int) (rowid int64, payload []byte, er
 	}
 
 	// The rest is in a chain of overflow pages: 4-byte next page, then data.
-	payload = make([]byte, 0, size)
+	if buf != nil {
+		payload = (*buf)[:0]
+		defer func() { *buf = payload[:0] }()
+	} else {
+		payload = make([]byte, 0, size)
+	}
 	payload = append(payload, page[c:c+local]...)
 	if c+local+4 > len(page) {
 		return 0, nil, errSQLiteCorrupt
@@ -249,16 +289,19 @@ func (d *sqliteDB) leafCell(page []byte, c int) (rowid int64, payload []byte, er
 }
 
 // readOverflow reads an overflow page without caching it: a package header
-// spans hundreds of them and none is read twice.
+// spans hundreds of them and none is read twice. The page is only valid
+// until the next call, which reuses its buffer.
 func (d *sqliteDB) readOverflow(n uint32) ([]byte, error) {
 	if n == 0 {
 		return nil, errSQLiteCorrupt
 	}
-	p := make([]byte, d.pageSize)
-	if _, err := d.f.ReadAt(p, int64(n-1)*int64(d.pageSize)); err != nil {
+	if d.ovf == nil {
+		d.ovf = make([]byte, d.pageSize)
+	}
+	if _, err := d.f.ReadAt(d.ovf, int64(n-1)*int64(d.pageSize)); err != nil {
 		return nil, fmt.Errorf("rpmdb: reading page %d: %w", n, err)
 	}
-	return p, nil
+	return d.ovf, nil
 }
 
 // varint decodes an SQLite varint: big-endian, 7 bits per byte with the
@@ -286,13 +329,14 @@ type value struct {
 }
 
 // record decodes an SQLite record (fileformat2 §2.1): a header of serial
-// types, one per column, then the column values.
-func record(payload []byte) ([]value, error) {
+// types, one per column, then the column values. The columns are appended
+// to dst[:0], so a table scan can reuse one slice for every row.
+func record(dst []value, payload []byte) ([]value, error) {
 	hsize, n := varint(payload)
 	if n == 0 || hsize < int64(n) || hsize > int64(len(payload)) {
 		return nil, errSQLiteCorrupt
 	}
-	var cols []value
+	cols := dst[:0]
 	body := int(hsize)
 	for h := n; h < int(hsize); {
 		st, n := varint(payload[h:])
@@ -340,7 +384,7 @@ func (d *sqliteDB) tables() (map[string]uint32, error) {
 	roots := map[string]uint32{}
 	var rerr error
 	err := d.scan(1, func(_ int64, payload []byte) bool {
-		cols, err := record(payload)
+		cols, err := record(nil, payload)
 		if err != nil {
 			rerr = err
 			return false

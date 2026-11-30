@@ -48,8 +48,10 @@ func (db *DB) Find(table string, match func(key string) bool) ([]uint32, error) 
 	}
 	var hnums []uint32
 	var rerr error
+	var cols []value
 	err := db.sql.scan(root, func(_ int64, payload []byte) bool {
-		cols, err := record(payload) // key, hnum, idx
+		var err error
+		cols, err = record(cols, payload) // key, hnum, idx
 		if err != nil || len(cols) < 2 {
 			rerr = errSQLiteCorrupt
 			return false
@@ -140,8 +142,10 @@ func (db *DB) FileOwners(paths []string) (map[string][]uint32, error) {
 		return nil, errors.New("rpmdb: no Basenames table")
 	}
 	var rerr error
+	var cols []value
 	err := db.sql.scan(root, func(_ int64, payload []byte) bool {
-		cols, err := record(payload) // key, hnum, idx
+		var err error
+		cols, err = record(cols, payload) // key, hnum, idx
 		if err != nil || len(cols) < 3 {
 			rerr = errSQLiteCorrupt
 			return false
@@ -192,7 +196,7 @@ func (db *DB) header(hnum uint32) (header, error) {
 // blobHeader parses a Packages row: hnum (stored as NULL, it is the
 // rowid), then the header blob.
 func blobHeader(payload []byte) (header, error) {
-	cols, err := record(payload)
+	cols, err := record(nil, payload)
 	if err != nil || len(cols) < 2 {
 		return header{}, errSQLiteCorrupt
 	}
