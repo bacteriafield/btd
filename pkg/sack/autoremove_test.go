@@ -1,7 +1,11 @@
 package sack
 
 import (
+	"errors"
+	"os"
+	"os/exec"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -112,5 +116,72 @@ func TestUnneededGraph(t *testing.T) {
 	user[4] = false
 	if got := g.unneeded(user); !slices.Equal(got, []int{4, 6, 8, 9}) {
 		t.Errorf("without extra: unneeded = %v, want [4 6 8 9]", got)
+	}
+}
+
+// TestUnneededMatchesDNF5 compares Unneeded with the packages dnf5 lists
+// for autoremove on this system. It needs Fedora with dnf5.
+func TestUnneededMatchesDNF5(t *testing.T) {
+	if _, err := exec.LookPath("dnf5"); err != nil {
+		t.Skip("dnf5 not found")
+	}
+	unneeded, err := Unneeded()
+	if errors.Is(err, ErrUnsupported) {
+		// In CI the system is set up for this test: skipping would hide a
+		// regression.
+		if os.Getenv("CI") != "" {
+			t.Fatalf("btd leaves this system to dnf5: %v", err)
+		}
+		t.Skipf("btd leaves this system to dnf5: %v", err)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := []string{}
+	for _, p := range unneeded {
+		got = append(got, p.NEVRA())
+	}
+
+	// `dnf5 list --autoremove` prints "name.arch  evr  repository" rows
+	// under a heading; the heading has no dot in its first word.
+	cmd := exec.CommandContext(t.Context(), "dnf5", "-q", "list", "--autoremove")
+	cmd.Env = append(os.Environ(), "LC_ALL=C")
+	out, err := cmd.Output()
+	if err != nil {
+		t.Fatalf("dnf5 list --autoremove: %v", err)
+	}
+	want := []string{}
+	for line := range strings.Lines(string(out)) {
+		f := strings.Fields(line)
+		if len(f) < 2 || !strings.Contains(f[0], ".") {
+			continue
+		}
+		i := strings.LastIndexByte(f[0], '.')
+		want = append(want, f[0][:i]+"-"+f[1]+"."+f[0][i+1:])
+	}
+	slices.Sort(want)
+	slices.Sort(got)
+	if !slices.Equal(got, want) {
+		t.Errorf("btd: %d unneeded, dnf5: %d\nonly btd:  %q\nonly dnf5: %q", len(got), len(want), minus(got, want), minus(want, got))
+	}
+	t.Logf("%d unneeded packages", len(got))
+}
+
+// minus returns the elements of a that are not in b.
+func minus(a, b []string) []string {
+	return slices.DeleteFunc(slices.Clone(a), func(s string) bool { return slices.Contains(b, s) })
+}
+
+// BenchmarkUnneeded times the whole computation on this system: reading
+// the configuration, every rpmdb header and the file owners, then the
+// dependency graph.
+func BenchmarkUnneeded(b *testing.B) {
+	if _, err := os.Stat("/usr/lib/sysimage/rpm/rpmdb.sqlite"); err != nil {
+		b.Skip("no rpmdb")
+	}
+	for b.Loop() {
+		if _, err := Unneeded(); err != nil {
+			b.Fatal(err)
+		}
 	}
 }
