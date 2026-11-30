@@ -81,6 +81,21 @@ func TestInstallNothingToDo(t *testing.T) {
 	}
 }
 
+// TestAutoremoveNothingToDo compares autoremove when no package can be
+// removed, which btd answers without dnf5. Other states end at dnf5's
+// prompt, so they are compared by package list in package sack instead.
+func TestAutoremoveNothingToDo(t *testing.T) {
+	if os.Geteuid() != 0 {
+		t.Skip("dnf5 autoremove needs root")
+	}
+	btd := build(t)
+	if strings.TrimSpace(run(t, "dnf5", "-q", "list", "--autoremove").stdout) != "" {
+		t.Skip("this system has packages to autoremove")
+	}
+	native(t, btd, "autoremove")
+	compare(t, run(t, btd, "autoremove"), run(t, "dnf5", "autoremove"))
+}
+
 // output is what a command printed and returned.
 type output struct {
 	stdout, stderr string

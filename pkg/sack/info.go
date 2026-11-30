@@ -10,9 +10,9 @@ import (
 	"github.com/bacteriafield/btd/pkg/rpmdb"
 )
 
-// This file is `dnf5 info <spec>...` (dnf5/commands/list/list.cpp): the
-// installed packages matching the specs, and the available ones that are
-// not installed in that version or newer.
+// This file answers `dnf5 info <spec>...`: the installed packages matching
+// the specs, and the available ones that are not installed in that version
+// or newer.
 
 // More package attributes, for info.
 
@@ -29,9 +29,9 @@ func (p Package) Description() string { return p.lookup("solvable:description") 
 func (p Package) DownloadSize() uint64 { return p.Repo.file.LookupNum(p.s, "solvable:downloadsize") }
 func (p Package) InstallSize() uint64  { return p.Repo.file.LookupNum(p.s, "solvable:installsize") }
 
-// SourceRPM is the source package's file name, as libsolv's
-// solvable_lookup_sourcepkg builds it: a void sourcename or sourceevr means
-// "same as the package's".
+// SourceRPM is the source package's file name, name-version-release.src.rpm,
+// built from the source attributes the cache stores; a void sourcename or
+// sourceevr means "same as the package's".
 func (p Package) SourceRPM() string {
 	f := p.Repo.file
 	name := p.lookup("solvable:sourcename")
@@ -113,7 +113,7 @@ func (s *Sack) Info(specs []string) (*InfoResult, error) {
 		if err != nil {
 			return nil, err
 		}
-		if p.Name == "gpg-pubkey" { // libsolv leaves keys out of the installed packages
+		if p.Name == "gpg-pubkey" { // signing keys are not packages to dnf5
 			continue
 		}
 		res.Installed = append(res.Installed, Installed{Package: p, EVR: installedEVR(p)})
@@ -154,10 +154,10 @@ func (s *Sack) Info(specs []string) (*InfoResult, error) {
 	return res, nil
 }
 
-// latestNotInstalled is list.cpp's filtering of the available packages:
-// keep the highest priority repositories (filter_priority), then the
-// latest version (filter_latest_evr), per name and arch; then drop those
-// not newer than the installed package of the same name and arch.
+// latestNotInstalled filters the available packages like dnf5 info: keep
+// the highest priority repositories, then the latest version, per name and
+// arch; then drop those not newer than the installed package of the same
+// name and arch.
 func latestNotInstalled(candidates []Package, installed []Installed) []Package {
 	type na struct{ name, arch string }
 	bestPrio := map[na]int{}
@@ -201,12 +201,13 @@ func latestNotInstalled(candidates []Package, installed []Installed) []Package {
 	return out
 }
 
-// cmpNEVRA orders packages like libdnf5's cmp_nevra: name, EVR, arch.
+// cmpNEVRA orders packages by name, then EVR, then arch.
 func cmpNEVRA(an, aevr, aarch, bn, bevr, barch string) int {
 	return cmp.Or(strings.Compare(an, bn), EVRCmp(aevr, bevr), strings.Compare(aarch, barch))
 }
 
-// installedEVR builds an installed package's EVR like libsolv's headtoevr.
+// installedEVR builds an installed package's EVR: "epoch:" only when the
+// epoch is not 0, then version-release.
 func installedEVR(p *rpmdb.Package) string {
 	evr := p.Version + "-" + p.Release
 	if p.Epoch != 0 {

@@ -30,7 +30,7 @@ func SplitEVR(evr string) (epoch, version, release string) {
 	return epoch, version, release
 }
 
-// rpmvercmp is rpm's version segment comparison (lib/rpmvercmp.c): the
+// rpmvercmp compares two version or release strings the way rpm does: the
 // strings are split into runs of digits and of letters, compared pairwise,
 // numbers numerically and above letters; "~" sorts before anything, even
 // the end of the string ("1.0~rc1" < "1.0"), and "^" after the end but

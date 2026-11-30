@@ -4,7 +4,7 @@ const repo = 'https://github.com/bacteriafield/btd'
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
-  title: 'btd',
+  title: 'Better Than DNF',
   description: 'Better Than DNF: an RPM helper that answers dnf5 queries 9x faster',
   // No `base` here: .github/workflows/pages.yml passes the one GitHub
   // Pages serves the site under with --base, so local dev stays at '/'.
@@ -13,11 +13,12 @@ export default defineConfig({
   themeConfig: {
     nav: [
       { text: 'Guide', link: '/guide' },
+      { text: 'Autoremove', link: '/autoremove' },
       { text: 'How it works', link: '/how-it-works' },
       { text: 'Releases', link: `${repo}/releases` }
     ],
 
-    // One sidebar for every page: the site is only two of them.
+    // One sidebar for every page: the site is only three of them.
     sidebar: [
       {
         text: 'Guide',
@@ -25,6 +26,15 @@ export default defineConfig({
           { text: 'Install', link: '/guide#install' },
           { text: 'Usage', link: '/guide#usage' },
           { text: 'Benchmarks', link: '/guide#benchmarks' }
+        ]
+      },
+      {
+        text: 'Autoremove',
+        items: [
+          { text: 'Overview', link: '/autoremove' },
+          { text: 'What "no longer needed" means', link: '/autoremove#what-no-longer-needed-means' },
+          { text: 'How btd decides', link: '/autoremove#how-btd-decides' },
+          { text: 'How it is tested', link: '/autoremove#how-it-is-tested' }
         ]
       },
       {

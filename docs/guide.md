@@ -48,10 +48,12 @@ btd info neovim               # dnf5 info, answered from the cache
 btd -i obs-studio -y          # install, falling back to Copr
 btd -i <owner/project/pkg>    # install pkg from that Copr project
 btd -u / btd -r <pkg>         # upgrade / remove
+btd autoremove                # or -a: remove dependencies nothing needs anymore
 btd list --installed          # any other dnf5 command is passed through
 ```
 
-`btd --help` lists every option.
+`btd --help` lists every option. [Autoremove](./autoremove) has its own
+page: what it removes, how btd decides, and when it hands over to dnf5.
 
 ### Configuration
 
@@ -82,7 +84,7 @@ Peak memory (max RSS) drops too: dnf5 uses 128 MB for search and info and
 ::: details How these were measured
 `go test -bench . -benchtime 10x -count 3 -short ./benchmark`, the code
 behind `make docker-bench`, in one fedora:latest container (Fedora 45,
-dnf5 5.4.6, libsolv 0.7.41) on an Intel i5-8265U under WSL2, for btd
+dnf5 5.4.6) on an Intel i5-8265U under WSL2, for btd
 0.0.1 and this version back to back. Each command runs once untimed
 first, so dnf5's cache is warm. The table shows medians: of 6 runs of 10
 for dnf5, of 3 runs of 10 for each btd. The search also queries Copr; the
@@ -96,5 +98,9 @@ To reproduce:
 make docker-bench BENCHFLAGS=-short   # any machine with Docker
 make bench BENCHFLAGS=-short          # on Fedora; the install benchmark needs root
 ```
+
+`btd autoremove` with nothing to remove takes 32 ms instead of 128 ms on
+a small system and 72 ms instead of 373 ms with 817 packages; see
+[Autoremove](./autoremove#speed).
 
 Why it's faster is on [How it works](./how-it-works#where-the-time-goes).

@@ -8,8 +8,9 @@ BTD (Better Than DNF) - An RPM helper
 
 btd wraps dnf5 on Fedora: one search over the enabled repositories and
 [Copr](https://copr.fedorainfracloud.org), installs that enable the Copr
-project a package needs, and queries answered about **9x faster than
-dnf5**, with the same results, by reading dnf5's own cache directly.
+project a package needs, queries answered about **9x faster than
+dnf5**, with the same results, by reading dnf5's own cache directly, and
+an autoremove that only starts dnf5 when there is something to remove.
 
 <p align="center">
   <img src="docs/benchmark.svg" width="760"
@@ -20,6 +21,7 @@ dnf5**, with the same results, by reading dnf5's own cache directly.
 - [Usage](#usage)
 - [Benchmarks](#benchmarks)
 - [How it works](#how-it-works)
+- [Autoremove](#autoremove)
 - [Architecture](#architecture)
 - [Development](#development)
 - [Translations](#translations)
@@ -66,6 +68,7 @@ btd info neovim               # dnf5 info, answered from the cache
 btd -i obs-studio -y          # install, falling back to Copr
 btd -i <owner/project/pkg>    # install pkg from that Copr project
 btd -u / btd -r <pkg>         # upgrade / remove
+btd autoremove                # or -a: remove dependencies nothing needs anymore
 btd list --installed          # any other dnf5 command is passed through
 ```
 
@@ -91,6 +94,13 @@ instead of answering from the cache.
 Peak memory (max RSS) drops too: dnf5 uses 128 MB for search and info and
 144 MB for the install; btd uses 80 MB for any of them.
 
+`btd autoremove` with nothing to remove, measured later the same way:
+
+| System | dnf5 | btd | btd vs dnf5 |
+|---|---:|---:|---:|
+| Fedora 45 container with Go installed, 182 packages | 128 ms | **32 ms** | 4.0x faster |
+| the same with development tools added, 817 packages | 373 ms | **72 ms** | 5.2x faster |
+
 btd 0.0.1 is the previous release, which ran `dnf5 repoquery` for its
 searches and handed `info` and installs to dnf5, so it could only be as
 fast as dnf5, or twice as slow for an install (a provides check, then
@@ -98,7 +108,7 @@ the install).
 
 **How these were measured.** `go test -bench . -benchtime 10x -count 3
 -short ./benchmark`, the code behind `make docker-bench`, in one
-fedora:latest container (Fedora 45, dnf5 5.4.6, libsolv 0.7.41) on an
+fedora:latest container (Fedora 45, dnf5 5.4.6) on an
 Intel i5-8265U under WSL2, for btd 0.0.1 and this version back to back.
 Each command runs once untimed first, so dnf5's cache is warm. The table
 shows medians: of 6 runs of 10 for dnf5, of 3 runs of 10 for each btd.
@@ -110,7 +120,7 @@ To reproduce:
 
 ```sh
 make docker-bench BENCHFLAGS=-short   # any machine with Docker
-make bench BENCHFLAGS=-short          # on Fedora; the install benchmark needs root
+make bench BENCHFLAGS=-short          # on Fedora; install and autoremove need root
 ```
 
 CI runs the same benchmarks on every pull request and writes the table to
@@ -119,10 +129,10 @@ the job summary.
 ### Where the time goes
 
 Before answering anything, dnf5 loads almost 70 shared libraries, rpm's
-macros and its plugins, has librepo check every repository's metadata,
-loads the whole rpmdb into libsolv, and reads each repository's solv
-cache plus its updateinfo and comps extensions into libsolv's pool. Only
-then does it look at the packages.
+macros and its plugins, checks every repository's metadata, and loads
+the whole rpmdb plus each repository's solv cache, with its updateinfo
+and comps extensions, into memory. Only then does it look at the
+packages.
 
 btd is a static Go binary that starts in about 6 ms. It reads the
 configuration (2 ms), maps the solv files and parses them in parallel
@@ -139,6 +149,7 @@ packages it needs, not the whole database.
 | `btd -s term`, `btd term` | searches package names in dnf5's cache and Copr at once, then lets you pick |
 | `btd info spec...` | answers from dnf5's cache, printing exactly what `dnf5 info` prints |
 | `btd -i pkg` | checks the cache for a provider, else Copr; skips dnf5 when everything is already installed; otherwise runs `dnf5 install` |
+| `btd autoremove`, `-a` | works out which dependencies nothing needs anymore; says "Nothing to do." itself when there are none, otherwise runs `dnf5 autoremove` |
 | `btd`, `-u`, `-r` | runs `dnf5 upgrade` / `remove` |
 | any other dnf5 command | hands it to dnf5 as is |
 
@@ -163,26 +174,26 @@ packages it needs, not the whole database.
   repository search.
 - **Privileges**: only dnf transactions are elevated, with `BTD_SUDO`
   or `sudo_bin`, falling back to sudo, run0, doas and pkexec. A no-op
-  install needs no elevation at all.
+  install or autoremove needs no elevation at all.
 
 ### Reading dnf5's cache
 
 Whenever dnf5 refreshes a repository, it stores the parsed metadata as a
-libsolv file, `/var/cache/libdnf5/<repo>-<hash>/solv/<repo>.solv` (users
-get their own copy under `~/.cache/libdnf5`). btd reads those files, the
-rpmdb and dnf5's system state, and uses them only when they are exactly
-what dnf5 would use, checked the way libdnf5 checks them:
+binary cache file, `/var/cache/libdnf5/<repo>-<hash>/solv/<repo>.solv`
+(users get their own copy under `~/.cache/libdnf5`). btd reads those
+files, the rpmdb and dnf5's system state, and uses them only when they
+are exactly what dnf5 would use:
 
-| What | Where | Checked like |
+| What | Where | Rule |
 |---|---|---|
-| main options | `/usr/share/dnf5/libdnf.conf.d/*.conf`, `/etc/dnf/libdnf5.conf.d/*.conf`, `/etc/dnf/dnf.conf` | `Base::load_config`: drop-ins sorted by name, then dnf.conf |
-| repositories | `/etc/yum.repos.d`, `/etc/distro.repos.d`, `/usr/share/dnf5/repos.d`, plus `repos.override.d` | `RepoSack`: first definition of an id wins, overrides by id glob |
-| variables | `/usr/share/dnf5/vars.d`, `/etc/dnf/vars`, `DNF_VAR_*`, arch, releasever from the rpmdb | `Vars::load`, `detect_releasevers` |
-| cache directory | `<id>-` + 8 bytes of SHA-256 of the metalink, mirrorlist or first baseurl | `ConfigRepo::get_unique_id` |
-| freshness | the primary file's age against `metadata_expire`, the `attrs/expired` marker, the .repo file's age | `Repo::recompute_expired` |
-| solv file | its userdata holds SHA-256 of `"H000"` + repomd.xml | `SolvRepo::can_use_solvfile_cache` |
-| installed packages | `/usr/lib/sysimage/rpm/rpmdb.sqlite` | as libsolv reads the rpmdb (`repo_rpmdb.c`) |
-| install reasons, origins | `/usr/lib/sysimage/libdnf5/packages.toml`, `nevras.toml` | `system::State` |
+| main options | `/usr/share/dnf5/libdnf.conf.d/*.conf`, `/etc/dnf/libdnf5.conf.d/*.conf`, `/etc/dnf/dnf.conf` | drop-ins sorted by file name (`/etc` hides a file of the same name in `/usr`), then dnf.conf |
+| repositories | `/etc/yum.repos.d`, `/etc/distro.repos.d`, `/usr/share/dnf5/repos.d`, plus `repos.override.d` | the first definition of an id wins; overrides apply to the ids matching their glob |
+| variables | `/usr/share/dnf5/vars.d`, `/etc/dnf/vars`, `DNF_VAR_*`, arch, releasever from the rpmdb | later sources win; releasever is the version of the installed package providing `system-release(releasever)` |
+| cache directory | `<id>-` + 8 bytes of SHA-256 of the metalink, mirrorlist or first baseurl | the directory must exist |
+| freshness | the primary file's age against `metadata_expire`, the `attrs/expired` marker, the .repo file's age | an expired cache goes to dnf5, which refreshes it |
+| solv file | its userdata holds SHA-256 of `"H000"` + repomd.xml | it must match the current repomd.xml |
+| installed packages | `/usr/lib/sysimage/rpm/rpmdb.sqlite` | read directly, never while rpm is writing to it |
+| install reasons, origins | `/usr/lib/sysimage/libdnf5/packages.toml`, `nevras.toml`, `groups.toml` | read directly; a missing file goes to dnf5 |
 
 **When btd runs dnf5 instead.** Any doubt means dnf5 answers, which also
 refreshes the cache for the next time:
@@ -195,26 +206,87 @@ refreshes the cache for the next time:
   `name-version` or a NEVRA glob; `install` gets options, globs, or
   packages that are not all installed with a recorded reason;
 - `best=True` is set (Fedora ships `best=False`), since dnf5 would then
-  upgrade an installed package on `install`.
+  upgrade an installed package on `install`;
+- `autoremove` gets options, or finds packages to remove (see
+  [autoremove](#autoremove)).
 
 **Same answers as dnf5.** `btd info` resolves specs and filters packages
-like `dnf5/commands/list/list.cpp` (case-insensitive names, repository
-priority, latest version, not older than the installed one) and prints
-like libsmartcols prints dnf5's tables: the same column widths, sizes,
+the way `dnf5 info` does (case-insensitive names, repository priority,
+latest version, not older than the installed one) and prints dnf5's
+table layout: the same column widths, sizes,
 `\xNN` escaping in the C locale, wrapping and colors on a terminal, and
 labels from dnf5's own translation catalogs, so they come out in your
 language. The output was compared byte for byte with `dnf5 info` over
 170,000 lines (`python3-*`, `lib*`, `glibc*`), and CI repeats the
 comparison on every pull request (`benchmark/compat_test.go`).
 
+## Autoremove
+
+`btd autoremove` (or `btd -a`) removes the packages that were installed
+as dependencies and that nothing needs anymore, like `dnf5 autoremove`.
+btd works out that list itself, from the rpmdb and dnf5's install
+reasons: when there is nothing to remove it prints "Nothing to do." right
+away, without starting dnf5 or asking for a password. When there is
+something to remove, dnf5 does the removal, showing the packages and
+asking first.
+
+```sh
+btd autoremove           # or: btd -a
+btd -a -y                # remove without asking
+btd --debug autoremove   # also list what is no longer needed
+btd autoremove --offline # options go to dnf5 as they are
+```
+
+**What "no longer needed" means.** dnf5 records why each package was
+installed (`/usr/lib/sysimage/libdnf5/packages.toml`): User, Group (it
+came with a comps group), External User (installed outside dnf5, e.g.
+with `rpm -i`), Dependency or Weak Dependency. The first three are the
+packages installed on purpose. A package is needed when one of them
+depends on it, directly or through other needed packages; autoremove
+removes the Dependency and Weak Dependency packages that are not. Change
+a reason with `sudo dnf5 mark user <pkg>` or `sudo dnf5 mark dependency
+<pkg>`.
+
+**How btd decides.** It reads every installed package from the rpmdb and
+builds a dependency graph. Starting from the packages installed on
+purpose, it marks as needed everything they reach through:
+
+- **Requires and Recommends**: every installed package providing the
+  capability, whether a name, a versioned capability (compared like rpm:
+  epoch first, a missing release matching any release) or a file such as
+  `/bin/sh`, provided by the package that owns it;
+- **rich dependencies** such as `(foo or bar)` or `(plugin if extra)`,
+  turned into clauses of alternatives: every installed alternative of a
+  clause the package does not satisfy itself is kept, and a condition
+  like `if extra` holds while `extra` is installed;
+- **Supplements**, the reverse weak dependency langpacks and plugins
+  use: a package whose Supplements the needed packages satisfy becomes
+  needed too.
+
+It repeats until nothing new becomes needed; the installed packages left
+unmarked are what autoremove removes. btd never removes anything itself,
+and it only answers "nothing to remove" alone when that list is exactly
+empty. With options, an unsupported configuration or packages to remove,
+dnf5 runs.
+
+**Tested against dnf5.** `pkg/sack/autoremove_test.go` checks the parser,
+version matching and graph walk on a made-up system, and compares btd's
+list with `dnf5 list --autoremove` on the machine it runs on; CI does so
+on a fresh Fedora and again after installing packages with rich
+dependencies and supplements and marking some as dependencies. It also
+matched dnf5 with installed groups, packages installed with `rpm -i`,
+and a system of 817 packages with 241 of them unneeded.
+`benchmark/compat_test.go` checks the "Nothing to do." output is
+dnf5's.
+
 ## Architecture
 
 ```mermaid
 flowchart LR
-    cli["btd CLI<br/>cmd.go, query.go,<br/>install.go, info.go"]
+    cli["btd CLI<br/>cmd.go, query.go, install.go,<br/>info.go, autoremove.go"]
     dnf["pkg/dnf<br/>runs dnf5,<br/>tries the cache first"]
     sack["pkg/sack<br/>dnf5 config, cache checks,<br/>search / info / install queries"]
-    solv["pkg/solv<br/>libsolv .solv reader"]
+    solv["pkg/solv<br/>.solv cache reader"]
     rpmdb["pkg/rpmdb<br/>SQLite + rpm header reader"]
     copr["pkg/copr<br/>Copr API"]
     dnf5[("dnf5")]
@@ -232,19 +304,18 @@ flowchart LR
 
 | Package | Role |
 |---|---|
-| `main` | command line: flags, command dispatch, search menu, Copr fallback, `info` output |
+| `main` | command line: flags, command dispatch, search menu, Copr fallback, `info` output, `autoremove` |
 | `pkg/dnf` | runs dnf5 (queries as the user, transactions elevated); `Native()` loads the cache once, or returns nil so callers fall back to dnf5 |
-| `pkg/sack` | reads dnf5's configuration and validates its caches, then answers `Search`, `Provided`, `Info` and `AlreadyInstalled`; also rpm version comparison (`rpmvercmp`) |
-| `pkg/solv` | port of libsolv's `repo_add_solv` (solv format 8 and 9): string pool, relations, schemata, incore data and compressed vertical pages, all bounds checked |
-| `pkg/rpmdb` | read-only SQLite table reader (b-trees, overflow pages, records) and rpm header parser, without librpm |
+| `pkg/sack` | reads dnf5's configuration and validates its caches, then answers `Search`, `Provided`, `Info`, `AlreadyInstalled` and `Unneeded` (autoremove's dependency graph); also rpm version comparison |
+| `pkg/solv` | reader for dnf5's .solv cache files (format versions 8 and 9): string pool, relations, schemata, package records and compressed pages, all bounds checked |
+| `pkg/rpmdb` | read-only SQLite table reader (b-trees, overflow pages, records) and rpm header parser, with each package's dependencies and file owners |
 | `pkg/copr` | Copr API v3: project search for this system's chroot, package lists |
 | `pkg/menu` | numbered result lists and selections like `1 3 2-4` |
 | `pkg/settings` | `config.json`, defaults, privilege elevator |
 | `benchmark` | benchmarks against dnf5 and the compatibility tests |
 
 Everything is Go with one dependency (gotext, for translations) and no
-cgo: btd links neither libsolv nor librpm, so releases stay a single
-static binary.
+cgo: btd links no C library, so releases stay a single static binary.
 
 ## Development
 
@@ -257,8 +328,9 @@ golangci-lint run                 # .golangci.yml
 docker build -t btd . && docker run --rm -it btd   # Fedora box with btd
 ```
 
-`BENCHFLAGS=-short` skips the Copr search. The install benchmark and test
-need root, so outside Fedora they run in the container only.
+`BENCHFLAGS=-short` skips the Copr search. The install and autoremove
+benchmarks and tests need root, so outside Fedora they run in the
+container only.
 
 CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs on pull
 requests and pushes to main:
@@ -267,7 +339,7 @@ requests and pushes to main:
 |---|---|
 | lint | gofmt, go vet, golangci-lint |
 | test | `go test -race ./...` on Ubuntu |
-| fedora | in a fedora:latest container as root: every test, including the comparisons with dnf5, then the benchmarks, summarized in the job |
+| fedora | in a fedora:latest container as root: every test, including the comparisons with dnf5, then the benchmarks, summarized in the job, then the autoremove comparison again after changing install reasons |
 
 ## Translations
 

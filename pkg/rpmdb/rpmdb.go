@@ -1,6 +1,3 @@
-// Package rpmdb reads the installed packages from rpm's sqlite database
-// (/usr/lib/sysimage/rpm/rpmdb.sqlite) without librpm.
-//
 // rpm keeps one row per package in the Packages table, holding the
 // package's header blob, plus index tables (Name, Providename, ...) that map
 // a key to the header number (hnum) of the packages that have it.
@@ -10,6 +7,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"slices"
+	"strings"
 )
 
 // Path is where Fedora keeps the rpmdb (rpm's %_dbpath since Fedora 36).
@@ -50,8 +48,10 @@ func (db *DB) Find(table string, match func(key string) bool) ([]uint32, error) 
 	}
 	var hnums []uint32
 	var rerr error
+	var cols []value
 	err := db.sql.scan(root, func(_ int64, payload []byte) bool {
-		cols, err := record(payload) // key, hnum, idx
+		var err error
+		cols, err = record(cols, payload) // key, hnum, idx
 		if err != nil || len(cols) < 2 {
 			rerr = errSQLiteCorrupt
 			return false
@@ -69,6 +69,7 @@ func (db *DB) Find(table string, match func(key string) bool) ([]uint32, error) 
 
 // Package is an installed package, as read from its header.
 type Package struct {
+	Hnum                         uint32 // its row in the Packages table
 	Name, Version, Release, Arch string
 	Epoch                        uint32 // 0 when the package has none
 	Summary, Description         string
@@ -76,34 +77,136 @@ type Package struct {
 	SourceRPM                    string
 	Size                         uint64 // installed size in bytes
 	Provides                     []Dep
+	// The dependencies autoremove follows: hard ones and the two strong
+	// weak ones (Recommends; Supplements, its reverse).
+	Requires, Recommends, Supplements []Dep
 }
 
-// Dep is a dependency: Name, and for versioned ones Flags (rpm's
-// RPMSENSE_* bits) and Version.
+// Dep is a dependency: Name, and for versioned ones Flags (the comparison
+// bits below) and Version.
 type Dep struct {
 	Name, Version string
 	Flags         uint32
 }
 
-// Equal is the flags of an "= version" dependency (RPMSENSE_EQUAL).
-const Equal = 8
+// Dependency flags in rpm headers: the version comparison, and the marker
+// old packages used for strong weak dependencies.
+const (
+	Less    = 1 << 1
+	Greater = 1 << 2
+	Equal   = 1 << 3
+	strong  = 1 << 27 // an old-style weak dependency that is a strong one
+)
 
 // Package reads the package with header number hnum.
 func (db *DB) Package(hnum uint32) (*Package, error) {
-	payload, err := db.sql.lookup(db.tables["Packages"], int64(hnum))
+	h, err := db.header(hnum)
 	if err != nil {
 		return nil, err
 	}
-	cols, err := record(payload) // hnum (stored as NULL: it is the rowid), blob
-	if err != nil || len(cols) < 2 {
-		return nil, errSQLiteCorrupt
+	return readPackage(hnum, h), nil
+}
+
+// All reads every installed package, in header number order.
+func (db *DB) All() ([]*Package, error) {
+	var pkgs []*Package
+	var rerr error
+	err := db.sql.scan(db.tables["Packages"], func(rowid int64, payload []byte) bool {
+		h, err := blobHeader(payload)
+		if err != nil {
+			rerr = err
+			return false
+		}
+		pkgs = append(pkgs, readPackage(uint32(rowid), h))
+		return true
+	})
+	if err == nil {
+		err = rerr
 	}
-	h, err := parseHeader(cols[1].b)
+	return pkgs, err
+}
+
+// FileOwners returns, for each of paths, the header numbers of the
+// packages that own the file. It finds candidates by base name in rpm's
+// Basenames index, then checks the directory in their headers.
+func (db *DB) FileOwners(paths []string) (map[string][]uint32, error) {
+	byBase := map[string][]string{} // base name -> wanted paths
+	for _, p := range paths {
+		i := strings.LastIndexByte(p, '/')
+		byBase[p[i+1:]] = append(byBase[p[i+1:]], p)
+	}
+	type file struct{ hnum, idx uint32 }
+	var candidates []file
+	root, ok := db.tables["Basenames"]
+	if !ok {
+		return nil, errors.New("rpmdb: no Basenames table")
+	}
+	var rerr error
+	var cols []value
+	err := db.sql.scan(root, func(_ int64, payload []byte) bool {
+		var err error
+		cols, err = record(cols, payload) // key, hnum, idx
+		if err != nil || len(cols) < 3 {
+			rerr = errSQLiteCorrupt
+			return false
+		}
+		if _, ok := byBase[string(cols[0].b)]; ok {
+			candidates = append(candidates, file{uint32(cols[1].i), uint32(cols[2].i)})
+		}
+		return true
+	})
+	if err == nil {
+		err = rerr
+	}
 	if err != nil {
 		return nil, err
 	}
 
+	owners := map[string][]uint32{}
+	headers := map[uint32]header{}
+	for _, c := range candidates {
+		h, ok := headers[c.hnum]
+		if !ok {
+			if h, err = db.header(c.hnum); err != nil {
+				return nil, err
+			}
+			headers[c.hnum] = h
+		}
+		bases, dirs, idx := h.strs(tagBasenames), h.strs(tagDirnames), h.nums(tagDirIndexes)
+		if int(c.idx) >= len(bases) || int(c.idx) >= len(idx) || int(idx[c.idx]) >= len(dirs) {
+			return nil, errSQLiteCorrupt
+		}
+		path := dirs[idx[c.idx]] + bases[c.idx]
+		if slices.Contains(byBase[bases[c.idx]], path) && !slices.Contains(owners[path], c.hnum) {
+			owners[path] = append(owners[path], c.hnum)
+		}
+	}
+	return owners, nil
+}
+
+// header reads the header of the package with header number hnum.
+func (db *DB) header(hnum uint32) (header, error) {
+	payload, err := db.sql.lookup(db.tables["Packages"], int64(hnum))
+	if err != nil {
+		return header{}, err
+	}
+	return blobHeader(payload)
+}
+
+// blobHeader parses a Packages row: hnum (stored as NULL, it is the
+// rowid), then the header blob.
+func blobHeader(payload []byte) (header, error) {
+	cols, err := record(nil, payload)
+	if err != nil || len(cols) < 2 {
+		return header{}, errSQLiteCorrupt
+	}
+	return parseHeader(cols[1].b)
+}
+
+// readPackage decodes the attributes btd uses from a header.
+func readPackage(hnum uint32, h header) *Package {
 	p := &Package{
+		Hnum:        hnum,
 		Name:        h.str(tagName),
 		Version:     h.str(tagVersion),
 		Release:     h.str(tagRelease),
@@ -125,18 +228,27 @@ func (db *DB) Package(hnum uint32) (*Package, error) {
 		p.Size, _ = h.num(tagSize)
 	}
 
-	names, versions, flags := h.strs(tagProvideName), h.strs(tagProvideVersion), h.nums(tagProvideFlags)
-	for i, name := range names {
-		d := Dep{Name: name}
-		if i < len(versions) && i < len(flags) {
-			d.Version, d.Flags = versions[i], flags[i]
-		}
-		p.Provides = append(p.Provides, d)
+	p.Provides = h.deps(tagProvideName, tagProvideVersion, tagProvideFlags)
+	p.Requires = h.deps(tagRequireName, tagRequireVersion, tagRequireFlags)
+	// Packages built before rpm 4.12 have no weak dependency tags: their
+	// strong weak dependencies are the old suggests and enhances marked
+	// strong, which is how dnf5 reads them too.
+	p.Recommends = h.deps(tagRecommendName, tagRecommendVersion, tagRecommendFlags)
+	if _, _, _, ok := h.entry(tagRecommendName); !ok {
+		p.Recommends = strongOnly(h.deps(tagOldSuggestsName, tagOldSuggestsVersion, tagOldSuggestsFlags))
 	}
-	return p, nil
+	p.Supplements = h.deps(tagSupplementName, tagSupplementVersion, tagSupplementFlags)
+	if _, _, _, ok := h.entry(tagSupplementName); !ok {
+		p.Supplements = strongOnly(h.deps(tagOldEnhancesName, tagOldEnhancesVersion, tagOldEnhancesFlags))
+	}
+	return p
 }
 
-// Header tags btd reads (rpmtag.h).
+func strongOnly(deps []Dep) []Dep {
+	return slices.DeleteFunc(deps, func(d Dep) bool { return d.Flags&strong == 0 })
+}
+
+// Header tags btd reads: the number rpm gives each package attribute.
 const (
 	tagName           = 1000
 	tagVersion        = 1001
@@ -151,9 +263,29 @@ const (
 	tagArch           = 1022
 	tagSourceRPM      = 1044
 	tagProvideName    = 1047
+	tagRequireFlags   = 1048
+	tagRequireName    = 1049
+	tagRequireVersion = 1050
 	tagProvideFlags   = 1112
 	tagProvideVersion = 1113
-	tagLongSize       = 5009
+	tagDirIndexes     = 1116
+	tagBasenames      = 1117
+	tagDirnames       = 1118
+
+	tagOldSuggestsName    = 1156
+	tagOldSuggestsVersion = 1157
+	tagOldSuggestsFlags   = 1158
+	tagOldEnhancesName    = 1159
+	tagOldEnhancesVersion = 1160
+	tagOldEnhancesFlags   = 1161
+
+	tagLongSize          = 5009
+	tagRecommendName     = 5046
+	tagRecommendVersion  = 5047
+	tagRecommendFlags    = 5048
+	tagSupplementName    = 5052
+	tagSupplementVersion = 5053
+	tagSupplementFlags   = 5054
 )
 
 // Header data types (rpmTagType).
@@ -184,6 +316,20 @@ func parseHeader(blob []byte) (header, error) {
 		return header{}, errSQLiteCorrupt
 	}
 	return header{index: blob[8 : 8+16*il], data: blob[8+16*il : 8+16*il+dl]}, nil
+}
+
+// deps reads a dependency triple of tags: names, versions and flags. A
+// header whose three arrays differ in length is treated as having none.
+func (h header) deps(nameTag, versionTag, flagsTag uint32) []Dep {
+	names, versions, flags := h.strs(nameTag), h.strs(versionTag), h.nums(flagsTag)
+	if len(names) != len(versions) || len(names) != len(flags) {
+		return nil
+	}
+	deps := make([]Dep, len(names))
+	for i := range names {
+		deps[i] = Dep{Name: names[i], Version: versions[i], Flags: flags[i]}
+	}
+	return deps
 }
 
 // entry finds tag: its type, where its data starts and how many values.

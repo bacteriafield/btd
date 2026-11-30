@@ -3,9 +3,9 @@
 // and the installed packages from the rpmdb.
 //
 // dnf5 spends most of a query starting up, loading plugins, checking
-// every repository and building libsolv's pool before it looks at a single
-// package. btd only reads the files, in parallel, and only decodes the
-// attributes of the packages a query matches.
+// every repository and loading all of them into memory before it looks at
+// a single package. btd only reads the files, in parallel, and only
+// decodes the attributes of the packages a query matches.
 //
 // The fast path is only taken when it sees what dnf5 would: every enabled
 // repository has a valid, unexpired cache, and the configuration uses
@@ -122,9 +122,9 @@ func (c *config) loadRepo(rc *repoConfig) (*Repo, error) {
 	return nil, fmt.Errorf("%s: %w", rc.id, errors.Join(errs...))
 }
 
-// openCache checks a repository cache directory the way libdnf5 does
-// (Repo::recompute_expired, SolvRepo::can_use_solvfile_cache) and parses
-// its solv file.
+// openCache checks that a repository cache directory is one dnf5 would use
+// as is (not expired, made from the current repomd.xml) and parses its
+// solv file.
 func openCache(dir string, rc *repoConfig, expire int64, checkAge bool) (*solv.File, error) {
 	repomd, err := os.ReadFile(filepath.Join(dir, "repodata", "repomd.xml"))
 	if err != nil {
@@ -165,7 +165,7 @@ func openCache(dir string, rc *repoConfig, expire int64, checkAge bool) (*solv.F
 		return nil, err
 	}
 	// dnf5 stores in the solv file the checksum of the repomd.xml it was made
-	// from: "\0dnf", "\0001.0", the libsolv version (8 bytes), then
+	// from: "\0dnf", "\0001.0", a library version (8 bytes), then
 	// SHA-256("H000" + repomd.xml).
 	sum := sha256.Sum256(append([]byte("H000"), repomd...))
 	u := f.Userdata
