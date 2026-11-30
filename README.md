@@ -98,7 +98,7 @@ the install).
 
 **How these were measured.** `go test -bench . -benchtime 10x -count 3
 -short ./benchmark`, the code behind `make docker-bench`, in one
-fedora:latest container (Fedora 45, dnf5 5.4.6, libsolv 0.7.41) on an
+fedora:latest container (Fedora 45, dnf5 5.4.6) on an
 Intel i5-8265U under WSL2, for btd 0.0.1 and this version back to back.
 Each command runs once untimed first, so dnf5's cache is warm. The table
 shows medians: of 6 runs of 10 for dnf5, of 3 runs of 10 for each btd.
@@ -119,10 +119,10 @@ the job summary.
 ### Where the time goes
 
 Before answering anything, dnf5 loads almost 70 shared libraries, rpm's
-macros and its plugins, has librepo check every repository's metadata,
-loads the whole rpmdb into libsolv, and reads each repository's solv
-cache plus its updateinfo and comps extensions into libsolv's pool. Only
-then does it look at the packages.
+macros and its plugins, checks every repository's metadata, and loads
+the whole rpmdb plus each repository's solv cache, with its updateinfo
+and comps extensions, into memory. Only then does it look at the
+packages.
 
 btd is a static Go binary that starts in about 6 ms. It reads the
 configuration (2 ms), maps the solv files and parses them in parallel
@@ -168,21 +168,21 @@ packages it needs, not the whole database.
 ### Reading dnf5's cache
 
 Whenever dnf5 refreshes a repository, it stores the parsed metadata as a
-libsolv file, `/var/cache/libdnf5/<repo>-<hash>/solv/<repo>.solv` (users
-get their own copy under `~/.cache/libdnf5`). btd reads those files, the
-rpmdb and dnf5's system state, and uses them only when they are exactly
-what dnf5 would use, checked the way libdnf5 checks them:
+binary cache file, `/var/cache/libdnf5/<repo>-<hash>/solv/<repo>.solv`
+(users get their own copy under `~/.cache/libdnf5`). btd reads those
+files, the rpmdb and dnf5's system state, and uses them only when they
+are exactly what dnf5 would use:
 
-| What | Where | Checked like |
+| What | Where | Rule |
 |---|---|---|
-| main options | `/usr/share/dnf5/libdnf.conf.d/*.conf`, `/etc/dnf/libdnf5.conf.d/*.conf`, `/etc/dnf/dnf.conf` | `Base::load_config`: drop-ins sorted by name, then dnf.conf |
-| repositories | `/etc/yum.repos.d`, `/etc/distro.repos.d`, `/usr/share/dnf5/repos.d`, plus `repos.override.d` | `RepoSack`: first definition of an id wins, overrides by id glob |
-| variables | `/usr/share/dnf5/vars.d`, `/etc/dnf/vars`, `DNF_VAR_*`, arch, releasever from the rpmdb | `Vars::load`, `detect_releasevers` |
-| cache directory | `<id>-` + 8 bytes of SHA-256 of the metalink, mirrorlist or first baseurl | `ConfigRepo::get_unique_id` |
-| freshness | the primary file's age against `metadata_expire`, the `attrs/expired` marker, the .repo file's age | `Repo::recompute_expired` |
-| solv file | its userdata holds SHA-256 of `"H000"` + repomd.xml | `SolvRepo::can_use_solvfile_cache` |
-| installed packages | `/usr/lib/sysimage/rpm/rpmdb.sqlite` | as libsolv reads the rpmdb (`repo_rpmdb.c`) |
-| install reasons, origins | `/usr/lib/sysimage/libdnf5/packages.toml`, `nevras.toml` | `system::State` |
+| main options | `/usr/share/dnf5/libdnf.conf.d/*.conf`, `/etc/dnf/libdnf5.conf.d/*.conf`, `/etc/dnf/dnf.conf` | drop-ins sorted by file name (`/etc` hides a file of the same name in `/usr`), then dnf.conf |
+| repositories | `/etc/yum.repos.d`, `/etc/distro.repos.d`, `/usr/share/dnf5/repos.d`, plus `repos.override.d` | the first definition of an id wins; overrides apply to the ids matching their glob |
+| variables | `/usr/share/dnf5/vars.d`, `/etc/dnf/vars`, `DNF_VAR_*`, arch, releasever from the rpmdb | later sources win; releasever is the version of the installed package providing `system-release(releasever)` |
+| cache directory | `<id>-` + 8 bytes of SHA-256 of the metalink, mirrorlist or first baseurl | the directory must exist |
+| freshness | the primary file's age against `metadata_expire`, the `attrs/expired` marker, the .repo file's age | an expired cache goes to dnf5, which refreshes it |
+| solv file | its userdata holds SHA-256 of `"H000"` + repomd.xml | it must match the current repomd.xml |
+| installed packages | `/usr/lib/sysimage/rpm/rpmdb.sqlite` | read directly, never while rpm is writing to it |
+| install reasons, origins | `/usr/lib/sysimage/libdnf5/packages.toml`, `nevras.toml` | read directly; a missing file goes to dnf5 |
 
 **When btd runs dnf5 instead.** Any doubt means dnf5 answers, which also
 refreshes the cache for the next time:
@@ -198,9 +198,9 @@ refreshes the cache for the next time:
   upgrade an installed package on `install`.
 
 **Same answers as dnf5.** `btd info` resolves specs and filters packages
-like `dnf5/commands/list/list.cpp` (case-insensitive names, repository
-priority, latest version, not older than the installed one) and prints
-like libsmartcols prints dnf5's tables: the same column widths, sizes,
+the way `dnf5 info` does (case-insensitive names, repository priority,
+latest version, not older than the installed one) and prints dnf5's
+table layout: the same column widths, sizes,
 `\xNN` escaping in the C locale, wrapping and colors on a terminal, and
 labels from dnf5's own translation catalogs, so they come out in your
 language. The output was compared byte for byte with `dnf5 info` over
@@ -214,7 +214,7 @@ flowchart LR
     cli["btd CLI<br/>cmd.go, query.go,<br/>install.go, info.go"]
     dnf["pkg/dnf<br/>runs dnf5,<br/>tries the cache first"]
     sack["pkg/sack<br/>dnf5 config, cache checks,<br/>search / info / install queries"]
-    solv["pkg/solv<br/>libsolv .solv reader"]
+    solv["pkg/solv<br/>.solv cache reader"]
     rpmdb["pkg/rpmdb<br/>SQLite + rpm header reader"]
     copr["pkg/copr<br/>Copr API"]
     dnf5[("dnf5")]
@@ -234,17 +234,16 @@ flowchart LR
 |---|---|
 | `main` | command line: flags, command dispatch, search menu, Copr fallback, `info` output |
 | `pkg/dnf` | runs dnf5 (queries as the user, transactions elevated); `Native()` loads the cache once, or returns nil so callers fall back to dnf5 |
-| `pkg/sack` | reads dnf5's configuration and validates its caches, then answers `Search`, `Provided`, `Info` and `AlreadyInstalled`; also rpm version comparison (`rpmvercmp`) |
-| `pkg/solv` | port of libsolv's `repo_add_solv` (solv format 8 and 9): string pool, relations, schemata, incore data and compressed vertical pages, all bounds checked |
-| `pkg/rpmdb` | read-only SQLite table reader (b-trees, overflow pages, records) and rpm header parser, without librpm |
+| `pkg/sack` | reads dnf5's configuration and validates its caches, then answers `Search`, `Provided`, `Info` and `AlreadyInstalled`; also rpm version comparison |
+| `pkg/solv` | reader for dnf5's .solv cache files (format versions 8 and 9): string pool, relations, schemata, package records and compressed pages, all bounds checked |
+| `pkg/rpmdb` | read-only SQLite table reader (b-trees, overflow pages, records) and rpm header parser |
 | `pkg/copr` | Copr API v3: project search for this system's chroot, package lists |
 | `pkg/menu` | numbered result lists and selections like `1 3 2-4` |
 | `pkg/settings` | `config.json`, defaults, privilege elevator |
 | `benchmark` | benchmarks against dnf5 and the compatibility tests |
 
 Everything is Go with one dependency (gotext, for translations) and no
-cgo: btd links neither libsolv nor librpm, so releases stay a single
-static binary.
+cgo: btd links no C library, so releases stay a single static binary.
 
 ## Development
 

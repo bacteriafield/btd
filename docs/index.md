@@ -34,7 +34,7 @@ features:
     details: Installs, upgrades and removals are dnf5 transactions. When the cache is in any doubt, dnf5 answers instead.
   - icon: 🪶
     title: One static binary
-    details: Pure Go, no cgo. btd links neither libsolv nor librpm and starts in about 6 ms.
+    details: Pure Go, no cgo. btd links no C library and starts in about 6 ms.
   - icon: ↪️
     title: Drop-in for dnf
     details: Any dnf5 command btd doesn't handle is passed through as is, so btd list --installed just works.

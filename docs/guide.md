@@ -82,7 +82,7 @@ Peak memory (max RSS) drops too: dnf5 uses 128 MB for search and info and
 ::: details How these were measured
 `go test -bench . -benchtime 10x -count 3 -short ./benchmark`, the code
 behind `make docker-bench`, in one fedora:latest container (Fedora 45,
-dnf5 5.4.6, libsolv 0.7.41) on an Intel i5-8265U under WSL2, for btd
+dnf5 5.4.6) on an Intel i5-8265U under WSL2, for btd
 0.0.1 and this version back to back. Each command runs once untimed
 first, so dnf5's cache is warm. The table shows medians: of 6 runs of 10
 for dnf5, of 3 runs of 10 for each btd. The search also queries Copr; the
