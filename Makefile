@@ -60,10 +60,14 @@ docker-bench:
 		bash -c 'dnf -yq install golang make && make bench BENCHFLAGS="$(BENCHFLAGS)"'
 
 ## go test in a Fedora container, as root, so the tests that compare btd
-## with dnf5 run too (elsewhere they skip).
+## with dnf5 run too (elsewhere they skip); then, as CI does, the autoremove
+## comparison again after giving the system packages to remove.
 docker-test:
-	docker run --rm -v "$(CURDIR)":/src:ro -w /src -e GOFLAGS=-buildvcs=false fedora:latest \
-		bash -c 'dnf -yq install golang && dnf5 -q makecache && go test ./...'
+	docker run --rm -v "$(CURDIR)":/src:ro -w /src -e GOFLAGS=-buildvcs=false -e CI=1 fedora:latest \
+		bash -c 'dnf -yq install golang && dnf5 -q makecache && go test ./... && \
+			dnf5 -yq install NetworkManager langpacks-pt_BR vim-enhanced && \
+			dnf5 -yq mark dependency golang NetworkManager langpacks-pt_BR && \
+			go test -count=1 -run UnneededMatchesDNF5 ./pkg/sack'
 
 clean:
 	rm -f btd po/*.mo

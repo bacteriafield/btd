@@ -86,3 +86,13 @@ jobs:
                               printf "| %s | %.0f ms | %.0f ms | %.1fx |\n", k, ms[k, "dnf5"], ms[k, "btd"], ms[k, "dnf5"] / ms[k, "btd"]
                       }
                   }' bench.txt >> "$GITHUB_STEP_SUMMARY"
+
+            # The steps above run on a system with nothing to autoremove, as
+            # the autoremove benchmark needs. This one gives it packages to
+            # remove, with rich dependencies and supplements among them, and
+            # checks btd finds exactly the ones dnf5 would remove.
+            - name: Compare autoremove with dnf5 after changing install reasons
+              run: |
+                  dnf5 -yq install NetworkManager langpacks-pt_BR vim-enhanced
+                  dnf5 -yq mark dependency golang NetworkManager langpacks-pt_BR
+                  go test -count=1 -v -run UnneededMatchesDNF5 ./pkg/sack
