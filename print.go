@@ -25,6 +25,7 @@ commands:
   btd search|se|-s <term>    search official repos and Copr
   btd upgrade|up|-u          upgrade packages
   btd remove|rm|-r <pkg>     remove packages
+  btd autoremove|-a          remove dependencies nothing needs anymore
   btd <dnf command>          any other dnf5 command is passed through
 
 options:

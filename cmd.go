@@ -19,6 +19,7 @@ var btdCommands = map[string]string{
 	"search": "search", "se": "search", "-s": "search",
 	"upgrade": "upgrade", "up": "upgrade", "update": "upgrade", "-u": "upgrade",
 	"remove": "remove", "rm": "remove", "-r": "remove",
+	"autoremove": "autoremove", "-a": "autoremove",
 	"-h": "help", "--help": "help",
 	"--version": "version",
 }
@@ -66,6 +67,8 @@ func handleCmd(cfg *settings.Configuration, args []string) int {
 		return search(cfg, rest)
 	case "upgrade", "remove":
 		return exitCode(dnf.Run(cfg, true, append([]string{btdCommands[cmd]}, rest...)...))
+	case "autoremove":
+		return autoremove(cfg, rest)
 	case "help":
 		fmt.Print(usage())
 		return 0
