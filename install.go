@@ -142,8 +142,8 @@ func nothingToDo(cfg *settings.Configuration, targets []target) bool {
 		return false
 	}
 
-	// dnf5's resolve log (libdnf5's domain), a blank line, then the
-	// transaction table's verdict (libdnf5-cli's).
+	// The same messages as dnf5: one line per installed package (from the
+	// "libdnf5" catalog), a blank line, then the verdict ("libdnf5-cli").
 	loc := detectLocale()
 	msg := catalog("libdnf5", loc).Get(`Package "{}" is already installed.`)
 	for _, p := range pkgs {

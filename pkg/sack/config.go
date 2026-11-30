@@ -18,10 +18,9 @@ import (
 	"github.com/bacteriafield/btd/pkg/rpmdb"
 )
 
-// This file reads dnf5's configuration the way libdnf5 does, as far as btd
-// needs it: main options, variables, and the enabled repositories with the
-// directory where dnf5 caches each one. Paths and defaults come from
-// libdnf5 (include/libdnf5/conf/const.hpp, conf/config_main.cpp).
+// This file reads dnf5's configuration as far as btd needs it: main
+// options, variables, and the enabled repositories with the directory
+// where dnf5 caches each one. Paths and defaults are dnf5's.
 
 // ErrUnsupported means the configuration uses something btd does not model,
 // so its answer could differ from dnf5's: the caller should run dnf5.
@@ -93,8 +92,7 @@ func readINI(file string) ([]section, error) {
 }
 
 // dropIns lists the files with ext in dirs, sorted by file name; a file in
-// an earlier directory hides one of the same name in a later one
-// (libdnf5's create_sorted_file_list).
+// an earlier directory hides one of the same name in a later one.
 func dropIns(dirs []string, ext string) []string {
 	byName := map[string]string{}
 	for _, dir := range dirs {
@@ -139,7 +137,7 @@ var mainUnsupported = []string{"excludepkgs", "exclude", "includepkgs", "install
 var repoUnsupported = []string{"excludepkgs", "exclude", "includepkgs"}
 
 // loadConfig reads the main configuration, the variables and the enabled
-// repositories, in libdnf5's order.
+// repositories, in the order dnf5 reads them.
 func loadConfig(db *rpmdb.DB) (*config, error) {
 	c := &config{main: options{}}
 
@@ -194,7 +192,7 @@ func (c *config) loadRepos(confSecs []section) error {
 			if err != nil {
 				return err
 			}
-			// libdnf5 keeps the first repository of an id and logs an error.
+			// The first definition of an id wins; dnf5 ignores the others.
 			if slices.ContainsFunc(all, func(r *repoConfig) bool { return r.id == id }) {
 				continue
 			}
@@ -211,7 +209,7 @@ func (c *config) loadRepos(confSecs []section) error {
 		dirs = splitList(v)
 	}
 	for _, dir := range dirs {
-		entries, _ := os.ReadDir(dir) // sorted by name, like libdnf5
+		entries, _ := os.ReadDir(dir) // sorted by name
 		for _, e := range entries {
 			if filepath.Ext(e.Name()) != ".repo" || !e.Type().IsRegular() {
 				continue
@@ -275,8 +273,8 @@ func (c *config) loadRepos(confSecs []section) error {
 }
 
 // cacheDirName is the name of a repository's cache directory: its id and the
-// start of the SHA-256 of its metalink, mirrorlist or first baseurl
-// (libdnf5's ConfigRepo::get_unique_id).
+// first 8 bytes of the SHA-256 of its metalink, mirrorlist or first
+// baseurl, in hex.
 func (c *config) cacheDirName(r *repoConfig) (string, error) {
 	src := r.opts["metalink"]
 	if src == "" {
@@ -325,7 +323,7 @@ func (c *config) metadataExpire(r *repoConfig) (int64, error) {
 }
 
 // parseSeconds parses a time option: a number with an optional s, m, h or d
-// unit, or -1 / "never" (libdnf5's OptionSeconds).
+// unit, or -1 / "never" for no expiry.
 func parseSeconds(v string) (int64, error) {
 	if v == "-1" || v == "never" {
 		return -1, nil
@@ -368,7 +366,7 @@ func splitList(v string) []string {
 
 // loadVars collects dnf5's variables: files in the vars directories, then
 // DNF_VAR_* and DNF0-9 from the environment, then arch, basearch and
-// releasever detected from the system (libdnf5's Vars::load).
+// releasever detected from the system.
 func loadVars(main options, db *rpmdb.DB) (map[string]string, error) {
 	vars := map[string]string{}
 
@@ -442,7 +440,7 @@ func utsString[T int8 | uint8](b []T) string {
 }
 
 // baseArch maps a machine arch to its base arch, for the arches Fedora
-// ships (libdnf5's rpm/arch.cpp has the full table).
+// ships.
 func baseArch(arch string) string {
 	switch arch {
 	case "i386", "i486", "i586", "i686", "athlon", "geode", "pentium3", "pentium4":
@@ -455,10 +453,10 @@ func baseArch(arch string) string {
 	return arch // x86_64, aarch64, ppc64le, s390x, riscv64...
 }
 
-// detectReleasever finds the release version like libdnf5's
-// detect_releasevers: the first installed package providing
-// system-release(releasever), else system-release; its version, or the
-// version of its "= ..." provide; plus the releasever_major/minor provides.
+// detectReleasever finds the release version: the first installed package
+// providing system-release(releasever), else system-release; its version,
+// or the version of its "= ..." provide; plus the releasever_major/minor
+// provides.
 func detectReleasever(db *rpmdb.DB) (rel, major, minor string, err error) {
 	for _, provide := range []string{"system-release(releasever)", "system-release"} {
 		hnums, err := db.Find("Providename", func(key string) bool { return key == provide })

@@ -1,13 +1,11 @@
-// Package solv reads the .solv files that libsolv writes and dnf5 keeps as
-// its metadata cache (/var/cache/libdnf5/<repo>-<hash>/solv/<repo>.solv).
+// Package solv reads the .solv files dnf5 keeps as its metadata cache
+// (/var/cache/libdnf5/<repo>-<hash>/solv/<repo>.solv), file format
+// versions 8 and 9, read-only.
 //
-// Loading those files is most of what dnf5 does before it can answer any
-// query. This is a read-only port of libsolv's repo_add_solv
-// (src/repo_solv.c, libsolv 0.7.x, file versions 8 and 9) that skips what
-// btd does not need: no pool, no hashing of every string and dependency,
-// no solver data. Name, arch, evr and vendor are decoded for every package
-// while the file is read; anything else (summary, description, sizes,
-// provides...) is decoded on demand for the packages a query matched.
+// Only what btd needs is decoded: name, arch, evr and vendor for every
+// package while the file is read; anything else (summary, description,
+// sizes, provides...) on demand, for the packages a query matched. No
+// index of every string or dependency is built.
 //
 // File layout, in order (all counts are big-endian u32):
 //
@@ -31,7 +29,7 @@ import (
 )
 
 // Id indexes the file's string pool; an Id at or above the number of
-// strings is a relation ("name op evr", see File.DepName), as in libsolv.
+// strings is a relation ("name op evr", see File.DepName).
 type Id uint32
 
 // Solvable is one package of the repository.
@@ -65,9 +63,9 @@ type File struct {
 }
 
 // rel is a dependency with a version, "name op evr" (e.g. "foo >= 1.0"),
-// minus the evr, which btd never needs. flags is libsolv's: 1 greater,
-// 2 equal, 4 less; 16 and up are rich dependency operators, where name is
-// itself a dependency.
+// minus the evr, which btd never needs. flags: 1 greater, 2 equal, 4 less;
+// 16 and up are rich dependency operators, where name is itself a
+// dependency.
 type rel struct {
 	name  Id
 	flags uint8
@@ -123,8 +121,7 @@ const (
 	typeDeleted
 )
 
-// keyTypes maps libsolv's type names (knownid.h), which the file stores as
-// strings, to keyType.
+// keyTypes maps the type names the file stores as strings to keyType.
 var keyTypes = map[string]keyType{
 	"repokey:type:void":           typeVoid,
 	"repokey:type:constant":       typeConstant,
@@ -154,15 +151,15 @@ var checksumSize = map[keyType]int{
 	typeMD5: 16, typeSHA1: 20, typeSHA224: 28, typeSHA256: 32, typeSHA384: 48, typeSHA512: 64,
 }
 
-// Key storage kinds (libsolv's KEY_STORAGE_*). The fourth one, a separate
-// id array block, is never written by libsolv 0.7 and is rejected.
+// Key storage kinds: where a key's values live. A fourth kind, a separate
+// block of id arrays, is not used by the files dnf5 writes and is rejected.
 const (
 	storageSolvable = 1 // old files: same as incore
 	storageIncore   = 2 // in the incore data
 	storageVertical = 3 // incore holds (offset, length) into the pages
 )
 
-// Header flags (libsolv's SOLV_FLAG_*).
+// Header flags: which optional parts and encodings the file uses.
 const (
 	flagPrefixPool   = 4
 	flagSizeBytes    = 8
@@ -170,7 +167,7 @@ const (
 	flagIDArrayBlock = 32
 )
 
-const pageSize = 1 << 15 // REPOPAGE_BLOBSIZE
+const pageSize = 1 << 15 // size of a vertical data page
 
 // page is one vertical data page: where it is in the file and whether it
 // is compressed.
@@ -200,9 +197,9 @@ func Parse(data []byte) (*File, error) {
 		numkeys >= 1<<29 || numschemata >= 1<<29 {
 		return nil, errCorrupt
 	}
-	// libsolv's writer always prefixes the strings and stores sizes in bytes,
-	// and never writes the idarray block (USE_IDARRAYBLOCK is undefined in
-	// repo_write.c). ponytail: other files make callers fall back to dnf5.
+	// The files dnf5 writes always prefix-compress the strings, store sizes
+	// in bytes and have no separate id array block.
+	// ponytail: other files make callers fall back to dnf5.
 	if flags&flagIDArrayBlock != 0 || flags&flagSizeBytes == 0 || flags&flagPrefixPool == 0 {
 		return nil, errors.New("solv: unsupported file flags")
 	}
@@ -416,7 +413,7 @@ func (f *File) readIncore(numsolv uint32) error {
 	return nil
 }
 
-// skip moves r past the value of key k (libsolv's data_skip).
+// skip moves r past the value of key k without decoding it.
 func (f *File) skip(r *reader, k uint32) {
 	key := &f.keys[k]
 	if key.storage == storageVertical { // just (offset, length) here
@@ -561,14 +558,14 @@ func (f *File) LookupNum(s *Solvable, name string) uint64 {
 }
 
 // LookupVoid reports whether package s has the attribute name with a void
-// value, which libsolv uses as a flag ("sourcename is the same as name").
+// value, used as a flag ("sourcename is the same as name").
 func (f *File) LookupVoid(s *Solvable, name string) bool {
 	_, k, ok := f.find(s, name)
 	return ok && f.keys[k].typ == typeVoid
 }
 
 // LookupDeps returns a dependency attribute ("solvable:provides") of
-// package s, without the markers libsolv inserts in some of them.
+// package s, without the 0 markers that separate parts of some of them.
 func (f *File) LookupDeps(s *Solvable, name string) []Id {
 	r, k, ok := f.find(s, name)
 	if !ok {
@@ -652,11 +649,10 @@ func (f *File) page(p uint32) ([]byte, error) {
 	return out[:n], nil
 }
 
-// decompress undoes libsolv's page compression (repopage.c), an LZ77
+// decompress undoes the compression of vertical data pages, an LZ77
 // variant: literal runs and back references of a few encodings, picked by
-// the high bits of each command byte. Unlike the C version, every read and
-// write is bounds checked (CVE-2026-48864 was this function trusting its
-// input).
+// the high bits of each command byte. Every read and write is bounds
+// checked, so a corrupt or malicious page is an error, not a crash.
 func decompress(in, out []byte) (int, error) {
 	o := 0
 	for i := 0; i < len(in); {
@@ -731,8 +727,9 @@ func decompress(in, out []byte) (int, error) {
 	return o, nil
 }
 
-// reader decodes libsolv's encodings from buf. Errors are sticky: after
-// running out of data every read returns zero and err stays set.
+// reader decodes the file's integer and string encodings from buf. Errors
+// are sticky: after running out of data every read returns zero and err
+// stays set.
 type reader struct {
 	buf []byte
 	pos int

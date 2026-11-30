@@ -9,8 +9,7 @@ import (
 
 // AlreadyInstalled checks whether `dnf5 install names...` would change
 // nothing, and returns the installed packages dnf5 then reports as
-// "already installed". That is the case (libdnf5's add_install_to_goal)
-// when:
+// "already installed". That is the case when:
 //
 //   - every name is an installed package;
 //   - best is off, as Fedora ships it: the solver keeps an installed

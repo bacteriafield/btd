@@ -17,7 +17,7 @@ import (
 )
 
 // nativeInfo is `btd info <spec>...` answered from dnf5's cache, with the
-// output of `dnf5 info` (libdnf5-cli/output/packageinfo.cpp). It returns
+// same output as `dnf5 info`. It returns
 // false when dnf5 has to answer instead: options given, specs other than
 // package names or globs, or no usable cache.
 func nativeInfo(cfg *settings.Configuration, specs []string) (int, bool) {
@@ -56,9 +56,8 @@ func nativeInfo(cfg *settings.Configuration, specs []string) (int, bool) {
 	return 0, true
 }
 
-// dnfLocale is the locale dnf5 ends up with: it calls setlocale(LC_ALL, "")
-// and falls back to C.UTF-8 when that fails, which happens when a locale
-// in the environment is not installed.
+// dnfLocale is the locale dnf5 ends up with: the one in the environment,
+// or C.UTF-8 when that locale is not installed.
 type dnfLocale struct {
 	utf8      bool // the character set is UTF-8 (else ASCII)
 	translate bool // messages are translated
@@ -129,8 +128,8 @@ func catalog(domain string, loc dnfLocale) gotext.Translator {
 	return mo
 }
 
-// infoWriter prints packages like libsmartcols prints dnf5's info tables:
-// a key column as wide as its longest key, " : ", then the value; on a
+// infoWriter prints packages in dnf5's info table layout: a key column as
+// wide as its longest key, " : ", then the value; on a
 // terminal, values longer than the rest of the line are cut into chunks of
 // that width (not at word boundaries) and the Name line is colored.
 type infoWriter struct {
@@ -272,10 +271,10 @@ func (iw *infoWriter) table(na, evr string, rows [][2]string) {
 	}
 }
 
-// safeEncode escapes what libsmartcols does not print as is (util-linux's
-// mbs_safe_encode): control characters, "\x" itself, and bytes that are not
-// printable characters in the locale's character set, as \xNN. With an
-// ASCII locale (C), that is every byte above 0x7f.
+// safeEncode escapes what dnf5's tables do not print as is: control
+// characters, "\x" itself, and bytes that are not printable characters in
+// the locale's character set, as \xNN. With an ASCII locale (C), that is
+// every byte above 0x7f.
 func safeEncode(s string, utf8Locale bool) string {
 	var b strings.Builder
 	esc := func(c byte) { fmt.Fprintf(&b, "\\x%02x", c) }
@@ -311,9 +310,9 @@ func safeEncode(s string, utf8Locale bool) string {
 	return b.String()
 }
 
-// colorFor is dnf5's PkgColorizer for info: packages are compared with the
-// installed version of the same name and arch; equal is "reinstall", newer
-// is "upgrade", anything else has no color.
+// colorFor picks the Name line's color like dnf5 info: packages are
+// compared with the installed version of the same name and arch; equal is
+// "reinstall", newer is "upgrade", anything else has no color.
 func (iw *infoWriter) colorFor(na, evr string) string {
 	if cur, ok := iw.installed[na]; ok {
 		switch c := sack.EVRCmp(evr, cur); {
@@ -323,7 +322,7 @@ func (iw *infoWriter) colorFor(na, evr string) string {
 			return iw.color.upgrade
 		}
 	}
-	return "\033[m" // what libsmartcols prints for an empty color
+	return "\033[m" // the reset dnf5 prints when there is no color
 }
 
 // colorEscape turns a dnf color option ("bold,blue") into escape sequences.
@@ -362,8 +361,8 @@ func chunk(s string, n int) []string {
 	return append(out, string(r))
 }
 
-// formatSize is libdnf5-cli's format_size_aligned: 1024-based units, one
-// decimal, the unit right-aligned to 3 characters ("8.3 MiB", "512.0   B").
+// formatSize formats a size like dnf5: 1024-based units, one decimal, the
+// unit right-aligned to 3 characters ("8.3 MiB", "512.0   B").
 func formatSize(n uint64) string {
 	v := float32(n) // dnf5 computes in float
 	units := []string{"B", "KiB", "MiB", "GiB", "TiB", "PiB", "EiB"}
