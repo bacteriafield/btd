@@ -37,7 +37,7 @@ jobs:
             # means the site keeps working if the URL changes.
             - name: Configure Pages
               id: pages
-              uses: actions/configure-pages@v5
+              uses: actions/configure-pages@v6
 
             # --bun runs vitepress on bun instead of the runner's node.
             - name: Build VitePress
