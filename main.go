@@ -13,7 +13,7 @@ import (
 
 var (
 	// to be set on compile
-	btdVersion = "0.0.1"
+	btdVersion = "1.0.1"
 	// to be set on compile
 	locale = "/usr/share/locale"
 )
