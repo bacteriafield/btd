@@ -43,7 +43,9 @@ jobs:
             BTD_BUILD_DIR: build
         steps:
             - name: Install tools and fill dnf5's metadata cache
-              run: dnf5 -yq install $BUILD_DEPS uv && dnf5 -q makecache
+              run: |
+                  dnf5 -yq install $BUILD_DEPS uv createrepo_c glibc-langpack-pt gnupg2 rpm-build rpm-sign
+                  dnf5 -q makecache
 
             - uses: actions/checkout@v7
 
@@ -51,7 +53,11 @@ jobs:
               run: cmake -G Ninja -B build && cmake --build build
 
             - name: Test
-              run: uv run pytest -n auto
+              run: uv run pytest -n auto tests/unit tests/compat
+
+            # These install and remove packages, so they run on their own.
+            - name: Test transactions
+              run: uv run pytest tests/system
 
             - name: Benchmark against dnf5
               run: uv run btd-bench --format markdown | tee -a "$GITHUB_STEP_SUMMARY"
