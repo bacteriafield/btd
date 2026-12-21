@@ -128,7 +128,7 @@ static bool nothing_to_do(struct settings *s, const targets *list) {
     }
     err_t err = sack_already_installed(sack, &names, &found);
     if (err) {
-        debugf(s, "running dnf5 install: %s", err);
+        debugf(s, "something to install: %s", err);
         return false;
     }
     for (size_t i = 0; i < found.n; i++) {
@@ -146,7 +146,7 @@ int install_targets(struct settings *s, const targets *list, const strvec *flags
     if (!flags->n && nothing_to_do(s, list)) {
         return 0;
     }
-    strvec args = argv_of("install", NULL), enabled = {0};
+    strvec args = {0}, enabled = {0};
     argv_add(&args, flags);
     for (size_t i = 0; i < list->n; i++) {
         const struct target *t = &list->v[i];
@@ -161,10 +161,19 @@ int install_targets(struct settings *s, const targets *list, const strvec *flags
         }
         vec_push(&args, (char *)t->spec);
     }
-    return run_dnf(s, true, &args);
+    int code = transact_install(s, &args);
+    if (code == LET_DNF5) {
+        strvec dnf = argv_of("install", NULL);
+        argv_add(&dnf, &args);
+        code = run_dnf(s, true, &dnf);
+    }
+    return code;
 }
 
 int cmd_install(struct settings *s, const strvec *args) {
+    if (s->elevated) { // the btd that started this one did the rest
+        return transact_install(s, args);
+    }
     targets list = {0};
     strvec flags = {0};
     for (size_t i = 0; i < args->n; i++) {
@@ -203,5 +212,5 @@ int cmd_autoremove(struct settings *s, const strvec *args) {
     for (size_t i = 0; i < unneeded.n; i++) {
         debugf(s, "no longer needed: %s", rpmpkg_nevra(unneeded.v[i]));
     }
-    return LET_DNF5;
+    return transact_autoremove(s);
 }
