@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btd\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 18:38+0000\n"
+"POT-Creation-Date: 2026-12-21 19:09+0000\n"
 "PO-Revision-Date: 2026-10-26 00:00+0000\n"
 "Last-Translator: machine translation, needs review by a native speaker\n"
 "Language-Team: none\n"
@@ -11,6 +11,20 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/cli.c:243
+msgid ""
+"\n"
+"answered from dnf5's cache:\n"
+"  info, list, check-upgrade, provides, leaves, repo list\n"
+"\n"
+"run through libdnf5:\n"
+"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
+"  mark user|dependency|weak, group install|remove|upgrade,\n"
+"  history undo|redo|rollback, makecache, clean\n"
+"\n"
+"Options these do not know, and every other command, go to dnf5.\n"
+msgstr ""
 
 #: src/install.c:89
 #, c-format
@@ -27,6 +41,16 @@ msgstr "%s é um repositório Copr de terceiros: depois de ativado, pode substit
 msgid "%s is not in the enabled repositories, searching Copr..."
 msgstr "%s não está nos repositórios ativados, a procurar no Copr..."
 
+#: src/plan.c:204
+#, c-format
+msgid "After this operation, %s extra will be used (install %s, remove %s)."
+msgstr ""
+
+#: src/plan.c:207
+#, c-format
+msgid "After this operation, %s will be freed (install %s, remove %s)."
+msgstr ""
+
 #: src/install.c:107
 msgid "Copr project to use: "
 msgstr "Projeto Copr a utilizar: "
@@ -41,6 +65,14 @@ msgstr "A pesquisa no Copr falhou, a mostrar apenas os repositórios ativados: %
 msgid "Enable %s?"
 msgstr "Ativar %s?"
 
+#: src/progress.c:153
+msgid "Installing"
+msgstr ""
+
+#: src/transact.c:177
+msgid "Is this ok?"
+msgstr ""
+
 #: src/install.c:63
 msgid "Package to install: "
 msgstr "Pacote a instalar: "
@@ -49,15 +81,49 @@ msgstr "Pacote a instalar: "
 msgid "Packages to install (e.g. 1 2 3, 1-3): "
 msgstr "Pacotes a instalar (ex.: 1 2 3, 1-3): "
 
+#: src/progress.c:152
+msgid "Preparing the transaction"
+msgstr ""
+
+#: src/transact.c:449
+#, c-format
+msgid "Removed %zu files and %zu directories, %s in total. %zu errors."
+msgstr ""
+
+#: src/progress.c:154
+msgid "Removing"
+msgstr ""
+
+#: src/progress.c:155
+msgid "Running the scripts of"
+msgstr ""
+
 #: src/search.c:106
 msgid "Searching the repositories and Copr..."
 msgstr "A pesquisar nos repositórios e no Copr..."
 
-#: src/install.c:29
+#: src/transact.c:453
+msgid "The metadata cache is up to date."
+msgstr ""
+
+#: src/transact.c:175
+msgid "The packages will only be downloaded."
+msgstr ""
+
+#: src/plan.c:198
+#, c-format
+msgid "Total size of inbound packages is %s. Need to download %s."
+msgstr ""
+
+#: src/progress.c:151
+msgid "Verifying the packages"
+msgstr ""
+
+#: src/install.c:29 src/transact.c:178
 msgid "aborted"
 msgstr "cancelado"
 
-#: src/cli.c:267
+#: src/cli.c:286
 msgid "avoid running btd as root"
 msgstr "evite executar o btd como root"
 
