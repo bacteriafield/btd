@@ -57,7 +57,7 @@ void results_parse(results *list, char *text) {
 
 // Lists the latest available packages whose name contains any term.
 static err_t search_repos(struct settings *s, const strvec *terms, results *out) {
-    struct sack *sack = native_sack(s);
+    struct sack *sack = fresh_sack(s);
     if (sack) {
         pkgs found = {0};
         sack_search(sack, terms, &found);

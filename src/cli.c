@@ -43,37 +43,37 @@ static const struct command {
     {"rm", "remove", NULL, false},
     {"-r", "remove", NULL, false},
 
+    {"downgrade", NULL, NULL, false},
+    {"dg", "downgrade", NULL, false},
+    {"reinstall", NULL, NULL, false},
+    {"rei", "reinstall", NULL, false},
+    {"distro-sync", NULL, NULL, false},
+    {"dsync", "distro-sync", NULL, false},
     {"advisory", NULL, NULL, false},
     {"build-dep", NULL, NULL, false},
     {"builddep", NULL, NULL, false},
     {"changelog", NULL, NULL, true},
     {"check", NULL, NULL, true},
-    {"clean", NULL, NULL, false},
+    {"clean", NULL, cmd_clean, false},
     {"config-manager", NULL, NULL, false},
     {"copr", NULL, NULL, false},
     {"debuginfo-install", NULL, NULL, false},
     {"deptree", NULL, NULL, true},
-    {"dg", NULL, NULL, false},
-    {"distro-sync", NULL, NULL, false},
     {"do", NULL, NULL, false},
-    {"downgrade", NULL, NULL, false},
     {"download", NULL, NULL, true},
-    {"dsync", NULL, NULL, false},
     {"environment", NULL, NULL, false},
     {"group", NULL, NULL, false},
-    {"grp", NULL, NULL, false},
+    {"grp", "group", NULL, false},
     {"history", NULL, NULL, false},
-    {"makecache", NULL, NULL, false},
+    {"makecache", NULL, cmd_makecache, false},
     {"manifest", NULL, NULL, false},
     {"mark", NULL, NULL, false},
-    {"mc", NULL, NULL, false},
+    {"mc", "makecache", cmd_makecache, false},
     {"module", NULL, NULL, false},
     {"needs-restarting", NULL, NULL, true},
     {"offline", NULL, NULL, false},
     {"offline-distrosync", NULL, NULL, false},
     {"offline-upgrade", NULL, NULL, false},
-    {"rei", NULL, NULL, false},
-    {"reinstall", NULL, NULL, false},
     {"replay", NULL, NULL, false},
     {"repoclosure", NULL, NULL, true},
     {"repoinfo", NULL, NULL, true},
@@ -208,27 +208,35 @@ static err_t parse_flags(struct settings *s, char **argv, strvec *rest) {
     return NULL;
 }
 
+static struct sack sack;
+static enum { UNTRIED, USABLE, UNUSABLE } sack_state;
+
 struct sack *native_sack(const struct settings *s) {
-    static struct sack sack;
-    static bool tried, usable;
-    if (!tried) {
-        tried = true;
+    if (sack_state == UNTRIED) {
         err_t err = sack_load(&sack);
-        usable = !err;
+        sack_state = err ? UNUSABLE : USABLE;
         if (err) {
             debugf(s, "not reading dnf5's cache directly: %s", err);
         }
     }
-    return usable ? &sack : NULL;
+    return sack_state == USABLE ? &sack : NULL;
+}
+
+struct sack *fresh_sack(const struct settings *s) {
+    struct sack *found = native_sack(s);
+    if (found || !sack.stale || !refresh_cache(s)) {
+        return found;
+    }
+    sack = (struct sack){0};
+    sack_state = UNTRIED;
+    return native_sack(s);
 }
 
 // Runs the command in args: btd's own, a dnf5 passthrough, or the
 // interactive search for anything else.
 static int run_command(struct settings *s, const strvec *args) {
-    if (!args->n) {
-        strvec upgrade = argv_of("upgrade", NULL);
-        return run_dnf(s, true, &upgrade);
-    }
+    strvec upgrade = argv_of("upgrade", NULL);
+    args = args->n ? args : &upgrade;
     const char *name = args->v[0];
     if (streq(name, "-h") || streq(name, "--help")) {
         fputs(usage(), stdout);
