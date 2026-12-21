@@ -29,6 +29,7 @@ pkg_check_modules(JSONC REQUIRED IMPORTED_TARGET json-c)
 
 # Everything but main(), so the tests can load it too.
 add_library(btdcore OBJECT
+  src/copr.c
   src/deps.c
   src/dnfconf.c
   src/evr.c
