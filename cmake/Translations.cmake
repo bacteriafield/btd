@@ -31,6 +31,6 @@ find_program(XGETTEXT xgettext)
 if(XGETTEXT)
   add_custom_target(pot
     COMMAND ${XGETTEXT} --from-code=UTF-8 --add-comments=TRANSLATORS --keyword=_ --keyword=N_
-      --package-name=btd --sort-output --no-wrap -o po/btd.pot $<TARGET_PROPERTY:btdcore,SOURCES>
+      --package-name=btd --sort-by-file --no-wrap -o po/btd.pot $<TARGET_PROPERTY:btdcore,SOURCES>
     WORKING_DIRECTORY ${PROJECT_SOURCE_DIR} COMMAND_EXPAND_LISTS VERBATIM)
 endif()

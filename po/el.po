@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btd\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 19:09+0000\n"
+"POT-Creation-Date: 2026-12-21 22:48+0000\n"
 "PO-Revision-Date: 2026-10-26 00:00+0000\n"
 "Last-Translator: machine translation, needs review by a native speaker\n"
 "Language-Team: none\n"
@@ -12,172 +12,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/cli.c:243
-msgid ""
-"\n"
-"answered from dnf5's cache:\n"
-"  info, list, check-upgrade, provides, leaves, repo list\n"
-"\n"
-"run through libdnf5:\n"
-"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
-"  mark user|dependency|weak, group install|remove|upgrade,\n"
-"  history undo|redo|rollback, makecache, clean\n"
-"\n"
-"Options these do not know, and every other command, go to dnf5.\n"
-msgstr ""
-
-#: src/install.c:89
-#, c-format
-msgid "%1$s is not in the enabled repositories; use owner/project/%1$s to install it from Copr with -y"
-msgstr "Το %1$s δεν υπάρχει στα ενεργά αποθετήρια· χρησιμοποιήστε owner/project/%1$s για να το εγκαταστήσετε από το Copr με -y"
-
-#: src/install.c:27
-#, c-format
-msgid "%s is a third-party Copr repository: once enabled, it can replace any package on your system."
-msgstr "Το %s είναι αποθετήριο Copr τρίτου: μόλις ενεργοποιηθεί, μπορεί να αντικαταστήσει οποιοδήποτε πακέτο του συστήματός σας."
-
-#: src/install.c:93
-#, c-format
-msgid "%s is not in the enabled repositories, searching Copr..."
-msgstr "Το %s δεν υπάρχει στα ενεργά αποθετήρια, γίνεται αναζήτηση στο Copr..."
-
-#: src/plan.c:204
-#, c-format
-msgid "After this operation, %s extra will be used (install %s, remove %s)."
-msgstr ""
-
-#: src/plan.c:207
-#, c-format
-msgid "After this operation, %s will be freed (install %s, remove %s)."
-msgstr ""
-
-#: src/install.c:107
-msgid "Copr project to use: "
-msgstr "Έργο Copr προς χρήση: "
-
-#: src/search.c:122
-#, c-format
-msgid "Copr search failed, showing the enabled repositories only: %s"
-msgstr "Η αναζήτηση στο Copr απέτυχε, εμφανίζονται μόνο τα ενεργά αποθετήρια: %s"
-
-#: src/install.c:29
-#, c-format
-msgid "Enable %s?"
-msgstr "Ενεργοποίηση του %s;"
-
-#: src/progress.c:153
-msgid "Installing"
-msgstr ""
-
-#: src/transact.c:177
-msgid "Is this ok?"
-msgstr ""
-
-#: src/install.c:63
-msgid "Package to install: "
-msgstr "Πακέτο προς εγκατάσταση: "
-
-#: src/search.c:156
-msgid "Packages to install (e.g. 1 2 3, 1-3): "
-msgstr "Πακέτα προς εγκατάσταση (π.χ. 1 2 3, 1-3): "
-
-#: src/progress.c:152
-msgid "Preparing the transaction"
-msgstr ""
-
-#: src/transact.c:449
-#, c-format
-msgid "Removed %zu files and %zu directories, %s in total. %zu errors."
-msgstr ""
-
-#: src/progress.c:154
-msgid "Removing"
-msgstr ""
-
-#: src/progress.c:155
-msgid "Running the scripts of"
-msgstr ""
-
-#: src/search.c:106
-msgid "Searching the repositories and Copr..."
-msgstr "Αναζήτηση στα αποθετήρια και στο Copr..."
-
-#: src/transact.c:453
-msgid "The metadata cache is up to date."
-msgstr ""
-
-#: src/transact.c:175
-msgid "The packages will only be downloaded."
-msgstr ""
-
-#: src/plan.c:198
-#, c-format
-msgid "Total size of inbound packages is %s. Need to download %s."
-msgstr ""
-
-#: src/progress.c:151
-msgid "Verifying the packages"
-msgstr ""
-
-#: src/install.c:29 src/transact.c:178
-msgid "aborted"
-msgstr "ακυρώθηκε"
-
-#: src/cli.c:286
-msgid "avoid running btd as root"
-msgstr "αποφύγετε να εκτελείτε το btd ως root"
-
-#: src/settings.c:184
-msgid "error:"
-msgstr "σφάλμα:"
-
-#: src/settings.c:75 src/settings.c:84
-#, c-format
-msgid "failed to read config file '%s': %s"
-msgstr "αποτυχία ανάγνωσης του αρχείου ρυθμίσεων '%s': %s"
-
-#: src/cli.c:193
-#, c-format
-msgid "flag %s requires a value"
-msgstr "η επιλογή %s απαιτεί τιμή"
-
-#: src/menu.c:51
-#, c-format
-msgid "invalid selection: %s"
-msgstr "μη έγκυρη επιλογή: %s"
-
-#: src/install.c:54
-#, c-format
-msgid "no package named %s in %s"
-msgstr "δεν υπάρχει πακέτο με όνομα %s στο %s"
-
-#: src/search.c:136
-msgid "no packages found"
-msgstr "δεν βρέθηκαν πακέτα"
-
-#: src/settings.c:164
-#, c-format
-msgid "no privilege elevator found (tried %s, sudo, run0, doas and pkexec)"
-msgstr "δεν βρέθηκε εργαλείο ανύψωσης δικαιωμάτων (δοκιμάστηκαν %s, sudo, run0, doas και pkexec)"
-
-#: src/search.c:104
-msgid "no search terms given"
-msgstr "δεν δόθηκαν όροι αναζήτησης"
-
-#: src/menu.c:77
-msgid "pick exactly one number"
-msgstr "επιλέξτε ακριβώς έναν αριθμό"
-
-#: src/install.c:101
-#, c-format
-msgid "target not found: %s"
-msgstr "ο στόχος δεν βρέθηκε: %s"
-
-#: src/copr.c:135
-msgid "unsupported system: no REDHAT_SUPPORT_PRODUCT_VERSION in /etc/os-release"
-msgstr "μη υποστηριζόμενο σύστημα: λείπει το REDHAT_SUPPORT_PRODUCT_VERSION από το /etc/os-release"
-
-#: src/cli.c:122
+#: btd/cli/cli.c:122
 msgid ""
 "usage: btd [command] [options] [targets]\n"
 "\n"
@@ -233,6 +68,171 @@ msgstr ""
 "  --[no-]single-line-results εμφανίζει κάθε αποτέλεσμα σε μία γραμμή\n"
 "  --[no-]debug               εμφανίζει τις εντολές και τα URL που εκτελεί το btd\n"
 
-#: src/settings.c:179
+#: btd/cli/cli.c:193
+#, c-format
+msgid "flag %s requires a value"
+msgstr "η επιλογή %s απαιτεί τιμή"
+
+#: btd/cli/cli.c:243
+msgid ""
+"\n"
+"answered from dnf5's cache:\n"
+"  info, list, check-upgrade, provides, leaves, repo list\n"
+"\n"
+"run through libdnf5:\n"
+"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
+"  mark user|dependency|weak, group install|remove|upgrade,\n"
+"  history undo|redo|rollback, makecache, clean\n"
+"\n"
+"Options these do not know, and every other command, go to dnf5.\n"
+msgstr ""
+
+#: btd/cli/cli.c:286
+msgid "avoid running btd as root"
+msgstr "αποφύγετε να εκτελείτε το btd ως root"
+
+#: btd/cli/install.c:27
+#, c-format
+msgid "%s is a third-party Copr repository: once enabled, it can replace any package on your system."
+msgstr "Το %s είναι αποθετήριο Copr τρίτου: μόλις ενεργοποιηθεί, μπορεί να αντικαταστήσει οποιοδήποτε πακέτο του συστήματός σας."
+
+#: btd/cli/install.c:29
+#, c-format
+msgid "Enable %s?"
+msgstr "Ενεργοποίηση του %s;"
+
+#: btd/cli/install.c:29 btd/cli/transact.c:178
+msgid "aborted"
+msgstr "ακυρώθηκε"
+
+#: btd/cli/install.c:54
+#, c-format
+msgid "no package named %s in %s"
+msgstr "δεν υπάρχει πακέτο με όνομα %s στο %s"
+
+#: btd/cli/install.c:63
+msgid "Package to install: "
+msgstr "Πακέτο προς εγκατάσταση: "
+
+#: btd/cli/install.c:89
+#, c-format
+msgid "%1$s is not in the enabled repositories; use owner/project/%1$s to install it from Copr with -y"
+msgstr "Το %1$s δεν υπάρχει στα ενεργά αποθετήρια· χρησιμοποιήστε owner/project/%1$s για να το εγκαταστήσετε από το Copr με -y"
+
+#: btd/cli/install.c:93
+#, c-format
+msgid "%s is not in the enabled repositories, searching Copr..."
+msgstr "Το %s δεν υπάρχει στα ενεργά αποθετήρια, γίνεται αναζήτηση στο Copr..."
+
+#: btd/cli/install.c:101
+#, c-format
+msgid "target not found: %s"
+msgstr "ο στόχος δεν βρέθηκε: %s"
+
+#: btd/cli/install.c:107
+msgid "Copr project to use: "
+msgstr "Έργο Copr προς χρήση: "
+
+#: btd/cli/search.c:104
+msgid "no search terms given"
+msgstr "δεν δόθηκαν όροι αναζήτησης"
+
+#: btd/cli/search.c:106
+msgid "Searching the repositories and Copr..."
+msgstr "Αναζήτηση στα αποθετήρια και στο Copr..."
+
+#: btd/cli/search.c:122
+#, c-format
+msgid "Copr search failed, showing the enabled repositories only: %s"
+msgstr "Η αναζήτηση στο Copr απέτυχε, εμφανίζονται μόνο τα ενεργά αποθετήρια: %s"
+
+#: btd/cli/search.c:136
+msgid "no packages found"
+msgstr "δεν βρέθηκαν πακέτα"
+
+#: btd/cli/search.c:156
+msgid "Packages to install (e.g. 1 2 3, 1-3): "
+msgstr "Πακέτα προς εγκατάσταση (π.χ. 1 2 3, 1-3): "
+
+#: btd/cli/transact.c:175
+msgid "The packages will only be downloaded."
+msgstr ""
+
+#: btd/cli/transact.c:177
+msgid "Is this ok?"
+msgstr ""
+
+#: btd/cli/transact.c:449
+#, c-format
+msgid "Removed %zu files and %zu directories, %s in total. %zu errors."
+msgstr ""
+
+#: btd/cli/transact.c:453
+msgid "The metadata cache is up to date."
+msgstr ""
+
+#: btd/copr/copr.c:135
+msgid "unsupported system: no REDHAT_SUPPORT_PRODUCT_VERSION in /etc/os-release"
+msgstr "μη υποστηριζόμενο σύστημα: λείπει το REDHAT_SUPPORT_PRODUCT_VERSION από το /etc/os-release"
+
+#: btd/menu/menu.c:51
+#, c-format
+msgid "invalid selection: %s"
+msgstr "μη έγκυρη επιλογή: %s"
+
+#: btd/menu/menu.c:77
+msgid "pick exactly one number"
+msgstr "επιλέξτε ακριβώς έναν αριθμό"
+
+#: btd/output/plan.c:198
+#, c-format
+msgid "Total size of inbound packages is %s. Need to download %s."
+msgstr ""
+
+#: btd/output/plan.c:204
+#, c-format
+msgid "After this operation, %s extra will be used (install %s, remove %s)."
+msgstr ""
+
+#: btd/output/plan.c:207
+#, c-format
+msgid "After this operation, %s will be freed (install %s, remove %s)."
+msgstr ""
+
+#: btd/output/progress.c:151
+msgid "Verifying the packages"
+msgstr ""
+
+#: btd/output/progress.c:152
+msgid "Preparing the transaction"
+msgstr ""
+
+#: btd/output/progress.c:153
+msgid "Installing"
+msgstr ""
+
+#: btd/output/progress.c:154
+msgid "Removing"
+msgstr ""
+
+#: btd/output/progress.c:155
+msgid "Running the scripts of"
+msgstr ""
+
+#: btd/settings/settings.c:75 btd/settings/settings.c:84
+#, c-format
+msgid "failed to read config file '%s': %s"
+msgstr "αποτυχία ανάγνωσης του αρχείου ρυθμίσεων '%s': %s"
+
+#: btd/settings/settings.c:164
+#, c-format
+msgid "no privilege elevator found (tried %s, sudo, run0, doas and pkexec)"
+msgstr "δεν βρέθηκε εργαλείο ανύψωσης δικαιωμάτων (δοκιμάστηκαν %s, sudo, run0, doas και pkexec)"
+
+#: btd/settings/settings.c:179
 msgid "warning:"
 msgstr "προειδοποίηση:"
+
+#: btd/settings/settings.c:184
+msgid "error:"
+msgstr "σφάλμα:"
