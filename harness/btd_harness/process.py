@@ -9,14 +9,13 @@ from typing import Final, Self
 
 type Argv = Sequence[str]
 
-# Lines on stderr that say nothing about the answer: dnf5's progress while it
-# loads repositories, and btd's warning when run as root.
-NOISE: Final = frozenset(
-    {
-        "Updating and loading repositories:",
-        "Repositories loaded.",
-        "warning: avoid running btd as root",
-    }
+# Starts of the stderr lines that say nothing about the answer: dnf5's
+# progress while it loads repositories, and btd's warning when run as root.
+NOISE: Final = (
+    "Updating and loading repositories:",
+    "Last metadata expiration check:",
+    "Repositories loaded.",
+    "warning: avoid running btd as root",
 )
 
 
@@ -30,7 +29,7 @@ class Output:
 
     def without_noise(self) -> Self:
         """Drop the stderr lines that differ on purpose."""
-        kept = (line for line in self.stderr.splitlines(keepends=True) if line.rstrip("\n") not in NOISE)
+        kept = (line for line in self.stderr.splitlines(keepends=True) if not line.startswith(NOISE))
         return type(self)(stdout=self.stdout, stderr="".join(kept), code=self.code)
 
 
