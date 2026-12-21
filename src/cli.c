@@ -1,0 +1,285 @@
+#include "cli.h"
+
+#include "i18n.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+
+// Every command btd knows, with dnf5's aliases, so `btd in foo` still gets
+// the Copr fallback. Commands without a function always go to dnf5.
+//
+// This is the command list of dnf5 5.4: a command added to dnf5 must be
+// added here too, otherwise `btd <command>` searches for it instead.
+static const struct command {
+    const char *name;
+    const char *dnf; // the name dnf5 gets, when it is not the same
+    command_fn *run;
+    bool reads; // runs as the user; the others need root
+} commands[] = {
+    {"install", NULL, cmd_install, false},
+    {"in", "install", cmd_install, false},
+    {"-i", "install", cmd_install, false},
+    {"search", NULL, cmd_search, true},
+    {"se", "search", cmd_search, true},
+    {"-s", "search", cmd_search, true},
+    {"autoremove", NULL, cmd_autoremove, false},
+    {"-a", "autoremove", cmd_autoremove, false},
+    {"info", NULL, NULL, true},
+    {"if", "info", NULL, true},
+    {"list", NULL, NULL, true},
+    {"ls", "list", NULL, true},
+    {"check-upgrade", NULL, NULL, true},
+    {"check-update", "check-upgrade", NULL, true},
+    {"provides", NULL, NULL, true},
+    {"leaves", NULL, NULL, true},
+    {"repo", NULL, NULL, false},
+
+    {"upgrade", NULL, NULL, false},
+    {"up", "upgrade", NULL, false},
+    {"update", "upgrade", NULL, false},
+    {"-u", "upgrade", NULL, false},
+    {"remove", NULL, NULL, false},
+    {"rm", "remove", NULL, false},
+    {"-r", "remove", NULL, false},
+
+    {"advisory", NULL, NULL, false},
+    {"build-dep", NULL, NULL, false},
+    {"builddep", NULL, NULL, false},
+    {"changelog", NULL, NULL, true},
+    {"check", NULL, NULL, true},
+    {"clean", NULL, NULL, false},
+    {"config-manager", NULL, NULL, false},
+    {"copr", NULL, NULL, false},
+    {"debuginfo-install", NULL, NULL, false},
+    {"deptree", NULL, NULL, true},
+    {"dg", NULL, NULL, false},
+    {"distro-sync", NULL, NULL, false},
+    {"do", NULL, NULL, false},
+    {"downgrade", NULL, NULL, false},
+    {"download", NULL, NULL, true},
+    {"dsync", NULL, NULL, false},
+    {"environment", NULL, NULL, false},
+    {"group", NULL, NULL, false},
+    {"grp", NULL, NULL, false},
+    {"history", NULL, NULL, false},
+    {"makecache", NULL, NULL, false},
+    {"manifest", NULL, NULL, false},
+    {"mark", NULL, NULL, false},
+    {"mc", NULL, NULL, false},
+    {"module", NULL, NULL, false},
+    {"needs-restarting", NULL, NULL, true},
+    {"offline", NULL, NULL, false},
+    {"offline-distrosync", NULL, NULL, false},
+    {"offline-upgrade", NULL, NULL, false},
+    {"rei", NULL, NULL, false},
+    {"reinstall", NULL, NULL, false},
+    {"replay", NULL, NULL, false},
+    {"repoclosure", NULL, NULL, true},
+    {"repoinfo", NULL, NULL, true},
+    {"repolist", NULL, NULL, true},
+    {"repomanage", NULL, NULL, false},
+    {"repoquery", NULL, NULL, true},
+    {"reposync", NULL, NULL, false},
+    {"rq", NULL, NULL, true},
+    {"status", NULL, NULL, true},
+    {"swap", NULL, NULL, false},
+    {"system-upgrade", NULL, NULL, false},
+    {"updateinfo", NULL, NULL, false},
+    {"upgrade-minimal", NULL, NULL, false},
+    {"versionlock", NULL, NULL, false},
+};
+
+static const struct command *find_command(const char *name) {
+    for (size_t i = 0; i < COUNT(commands); i++) {
+        if (streq(commands[i].name, name)) {
+            return &commands[i];
+        }
+    }
+    return NULL;
+}
+
+// Whether a passed-through dnf5 call must be elevated: read-only commands
+// and `<command> list|info` run as the user.
+static bool needs_root(const strvec *args) {
+    const struct command *command = NULL;
+    for (size_t i = 0; i < args->n; i++) {
+        if (*args->v[i] == '-') {
+            continue;
+        }
+        if (command) {
+            return !streq(args->v[i], "list") && !streq(args->v[i], "info");
+        }
+        command = find_command(args->v[i]);
+        if (!command || command->reads) {
+            return !command;
+        }
+    }
+    return true;
+}
+
+static const char *usage(void) {
+    return _("usage: btd [command] [options] [targets]\n"
+             "\n"
+             "commands:\n"
+             "  btd                        upgrade the system\n"
+             "  btd <term>                 search official repos and Copr, then pick what to install\n"
+             "  btd install|in|-i <pkg>    install from official repos, falling back to Copr\n"
+             "  btd install owner/project/pkg\n"
+             "                             install pkg from that Copr project\n"
+             "  btd search|se|-s <term>    search official repos and Copr\n"
+             "  btd upgrade|up|-u          upgrade packages\n"
+             "  btd remove|rm|-r <pkg>     remove packages\n"
+             "  btd autoremove|-a          remove dependencies nothing needs anymore\n"
+             "  btd <dnf command>          any other dnf5 command is passed through\n"
+             "\n"
+             "options:\n"
+             "  -h, --help                 show this help\n"
+             "  --version                  show btd's version\n"
+             "  -y, --assumeyes            answer yes to btd and dnf questions\n"
+             "  --save                     save the given options to the config file\n"
+             "  --copr-url <url>           Copr server\n"
+             "  --dnf-bin <path>           dnf5 binary\n"
+             "  --sudo-bin <path>          privilege elevator (sudo, run0, doas, pkexec)\n"
+             "  --sudo-flags <flags>       flags for the privilege elevator\n"
+             "  --[no-]bottom-up           show the best match last, next to the prompt\n"
+             "  --[no-]single-line-results show each result on one line\n"
+             "  --[no-]debug               print the commands and URLs btd runs\n");
+}
+
+// Applies btd's flags to the settings and collects the arguments left for
+// the command; `--` stops parsing.
+static err_t parse_flags(struct settings *s, char **argv, strvec *rest) {
+    const struct {
+        const char *flag;
+        char **value;
+    } strings[] = {
+        {"--copr-url", &s->copr_url},
+        {"--dnf-bin", &s->dnf_bin},
+        {"--sudo-bin", &s->sudo_bin},
+        {"--sudo-flags", &s->sudo_flags},
+    };
+    const struct {
+        const char *flag;
+        bool *value;
+        bool negatable;
+    } bools[] = {
+        {"--bottom-up", &s->bottom_up, true}, {"--single-line-results", &s->single_line_results, true},
+        {"--debug", &s->debug, true},         {"--save", &s->save, false},
+        {"-y", &s->assume_yes, false},        {"--assumeyes", &s->assume_yes, false},
+        {"--assumeno", &s->assume_no, false}, {"--elevated", &s->elevated, false},
+    };
+
+    for (; *argv; argv++) {
+        const char *arg = *argv;
+        bool used = false;
+        if (streq(arg, "--")) {
+            for (argv++; *argv; argv++) {
+                vec_push(rest, *argv);
+            }
+            return NULL;
+        }
+        for (size_t i = 0; i < COUNT(strings) && !used; i++) {
+            size_t n = strlen(strings[i].flag);
+            if (strncmp(arg, strings[i].flag, n) != 0 || (arg[n] && arg[n] != '=')) {
+                continue;
+            }
+            used = true;
+            if (arg[n]) {
+                *strings[i].value = (char *)arg + n + 1;
+            } else if (argv[1]) {
+                *strings[i].value = *++argv;
+            } else {
+                return errf(_("flag %s requires a value"), strings[i].flag);
+            }
+        }
+        for (size_t i = 0; i < COUNT(bools) && !used; i++) {
+            bool negated =
+                bools[i].negatable && has_prefix(arg, "--no-") && streq(arg + 5, bools[i].flag + 2);
+            if (negated || streq(arg, bools[i].flag)) {
+                *bools[i].value = !negated;
+                used = true;
+            }
+        }
+        if (!used) {
+            vec_push(rest, *argv);
+        }
+    }
+    return NULL;
+}
+
+struct sack *native_sack(const struct settings *s) {
+    static struct sack sack;
+    static bool tried, usable;
+    if (!tried) {
+        tried = true;
+        err_t err = sack_load(&sack);
+        usable = !err;
+        if (err) {
+            debugf(s, "not reading dnf5's cache directly: %s", err);
+        }
+    }
+    return usable ? &sack : NULL;
+}
+
+// Runs the command in args: btd's own, a dnf5 passthrough, or the
+// interactive search for anything else.
+static int run_command(struct settings *s, const strvec *args) {
+    if (!args->n) {
+        strvec upgrade = argv_of("upgrade", NULL);
+        return run_dnf(s, true, &upgrade);
+    }
+    const char *name = args->v[0];
+    if (streq(name, "-h") || streq(name, "--help")) {
+        fputs(usage(), stdout);
+        return 0;
+    }
+    if (streq(name, "--version")) {
+        puts("btd v" BTD_VERSION);
+        return 0;
+    }
+    const struct command *command = find_command(name);
+    if (!command && *name != '-') {
+        return interactive(s, args);
+    }
+    strvec rest = {.v = args->v + 1, .n = args->n - 1};
+    if (command && command->run) {
+        int code = command->run(s, &rest);
+        if (code != LET_DNF5) {
+            return code;
+        }
+    }
+    strvec dnf = argv_of(command && command->dnf ? command->dnf : name, NULL);
+    argv_add(&dnf, &rest);
+    return run_dnf(s, needs_root(&dnf), &dnf);
+}
+
+int cli_main(int argc, char **argv) {
+    i18n_init();
+    setvbuf(stdout, NULL, isatty(STDOUT_FILENO) ? _IOLBF : _IOFBF, 1 << 16);
+
+    struct settings s;
+    strvec args = {0};
+    char *path = settings_path();
+    settings_load(&s, path);
+    err_t err = argc > 0 ? parse_flags(&s, argv + 1, &args) : NULL;
+    if (geteuid() == 0 && !s.elevated) {
+        warn(_("avoid running btd as root"));
+    }
+    if (err) {
+        return fail(err);
+    }
+    if (s.save) {
+        if ((err = settings_save(&s, path))) {
+            return fail(err);
+        }
+        if (!args.n) {
+            return 0;
+        }
+    }
+    int code = run_command(&s, &args);
+    if (fflush(stdout) != 0 && !code) { // e.g. a full disk
+        code = 1;
+    }
+    return code;
+}
