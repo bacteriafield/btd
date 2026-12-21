@@ -68,7 +68,8 @@ void sack_each(const struct sack *s, bool (*fn)(void *arg, struct pkg p), void *
 err_t sack_installed(struct sack *s, enum rpm_fields fields, pkgs *out);
 
 // The packages whose name contains one of terms (a glob when it has glob
-// characters), in their latest version, one per name, sorted by name.
+// characters) in any case, in their latest version, one per name, sorted by
+// name.
 void sack_search(const struct sack *s, const strvec *terms, pkgs *out);
 
 // Whether an enabled repository has a package providing spec, a name or

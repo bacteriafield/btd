@@ -35,7 +35,7 @@ static const uint8_t *map_file(const char *path, size_t *len) {
     return p == MAP_FAILED ? NULL : p;
 }
 
-static bool newer(struct timespec a, struct timespec b) {
+static bool later(struct timespec a, struct timespec b) {
     return a.tv_sec != b.tv_sec ? a.tv_sec > b.tv_sec : a.tv_nsec > b.tv_nsec;
 }
 
@@ -78,7 +78,7 @@ static err_t open_cache(const char *dir, const struct repoconf *r, int64_t expir
     struct timespec now, primary;
     clock_gettime(CLOCK_REALTIME, &now);
     if (!primary_mtime(dir, &primary) || (expire >= 0 && now.tv_sec - primary.tv_sec >= expire) ||
-        (check_age && stat(r->file, &st) == 0 && newer(st.st_mtim, primary))) {
+        (check_age && stat(r->file, &st) == 0 && later(st.st_mtim, primary))) {
         return STALE;
     }
 
@@ -345,7 +345,8 @@ static bool search_pkg(void *arg, struct pkg p) {
     bool match = false;
     for (size_t i = 0; i < s->patterns->n && !match; i++) {
         const char *pattern = s->patterns->v[i];
-        match = is_glob(pattern) ? fnmatch(pattern, name, 0) == 0 : strstr(name, pattern) != NULL;
+        match =
+            is_glob(pattern) ? fnmatch(pattern, name, FNM_CASEFOLD) == 0 : strcasestr(name, pattern) != NULL;
     }
     if (match) {
         union mapval *v = map_put(&s->best, name);
@@ -447,10 +448,10 @@ static union mapval *by_na(struct map *m, struct pkg p, struct strbuf *key) {
 }
 
 // Filters the available packages like dnf5: keep the highest priority
-// repositories, then the latest version, per name and arch; then drop those
-// not newer than the installed package of the same name and arch.
-static void latest_not_installed(const pkgs *candidates, const pkgs *installed, bool upgrades_only,
-                                 pkgs *out) {
+// repositories, then the latest version, per name and arch; then, unless
+// every available package is wanted, drop those not newer than the installed
+// package of the same name and arch.
+static void latest(const pkgs *candidates, const pkgs *installed, enum show show, pkgs *out) {
     struct map best = {0}, current = {0};
     struct strbuf key = {0};
     for (size_t i = 0; i < candidates->n; i++) {
@@ -475,7 +476,8 @@ static void latest_not_installed(const pkgs *candidates, const pkgs *installed, 
             continue;
         }
         size_t have = by_na(&current, p, &key)->u;
-        if (have ? evr_cmp(pkg_evr(p), pkg_evr(installed->v[have - 1])) > 0 : !upgrades_only) {
+        bool newer = !have || evr_cmp(pkg_evr(p), pkg_evr(installed->v[have - 1])) > 0;
+        if (show == SHOW_AVAILABLE || (newer && (have || show != SHOW_UPGRADES))) {
             vec_push(out, p);
         }
     }
@@ -513,7 +515,7 @@ err_t sack_list(struct sack *s, const strvec *specs, enum show show, enum rpm_fi
     struct candidates c = {.matcher = &m};
     if (show != SHOW_INSTALLED) {
         sack_each(s, add_candidate, &c);
-        latest_not_installed(&c.list, &out->all_installed, show == SHOW_UPGRADES, &out->available);
+        latest(&c.list, &out->all_installed, show, &out->available);
         free(c.list.v);
     }
     if (show == SHOW_ALL || show == SHOW_INSTALLED) {
