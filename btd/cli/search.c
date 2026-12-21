@@ -1,7 +1,7 @@
-#include "search.h"
+#include "../../includes/search.h"
 
-#include "cli.h"
-#include "i18n.h"
+#include "../../includes/cli.h"
+#include "../../includes/i18n.h"
 
 #include <pthread.h>
 #include <stdlib.h>

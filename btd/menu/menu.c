@@ -1,6 +1,6 @@
-#include "menu.h"
+#include "../../includes/menu.h"
 
-#include "i18n.h"
+#include "../../includes/i18n.h"
 
 #include <ctype.h>
 #include <stdlib.h>

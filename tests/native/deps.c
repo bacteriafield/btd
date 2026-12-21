@@ -1,5 +1,5 @@
 // Entry points for the tests of the dependency graph.
-#include "deps.h"
+#include "../../includes/deps.h"
 
 #include <stdio.h>
 

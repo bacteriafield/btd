@@ -1,6 +1,6 @@
-#include "dnfconf.h"
+#include "../../includes/dnfconf.h"
 
-#include "sha256.h"
+#include "../../includes/sha256.h"
 
 #include <errno.h>
 #include <fnmatch.h>

@@ -1,8 +1,8 @@
-#include "deps.h"
+#include "../../includes/deps.h"
 
-#include "dnfconf.h"
-#include "evr.h"
-#include "solv.h"
+#include "../../includes/dnfconf.h"
+#include "../../includes/evr.h"
+#include "../../includes/solv.h"
 
 #include <errno.h>
 #include <stdlib.h>

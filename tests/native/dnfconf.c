@@ -1,5 +1,5 @@
 // Entry points for the tests of dnf5's configuration.
-#include "dnfconf.h"
+#include "../../includes/dnfconf.h"
 
 struct dnfconf *ut_conf_new(void);
 void ut_conf_var(struct dnfconf *c, const char *name, const char *value);

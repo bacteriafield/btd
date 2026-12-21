@@ -1,6 +1,6 @@
-#include "settings.h"
+#include "../../includes/settings.h"
 
-#include "i18n.h"
+#include "../../includes/i18n.h"
 
 #include <ctype.h>
 #include <errno.h>

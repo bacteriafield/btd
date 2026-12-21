@@ -1,6 +1,6 @@
-#include "run.h"
+#include "../../includes/run.h"
 
-#include "i18n.h"
+#include "../../includes/i18n.h"
 
 #include <errno.h>
 #include <fcntl.h>

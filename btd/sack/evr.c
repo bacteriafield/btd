@@ -1,6 +1,6 @@
-#include "evr.h"
+#include "../../includes/evr.h"
 
-#include "solv.h"
+#include "../../includes/solv.h"
 
 static bool is_digit(char c) {
     return c >= '0' && c <= '9';

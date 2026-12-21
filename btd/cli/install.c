@@ -1,7 +1,7 @@
-#include "cli.h"
-#include "deps.h"
-#include "i18n.h"
-#include "search.h"
+#include "../../includes/cli.h"
+#include "../../includes/deps.h"
+#include "../../includes/i18n.h"
+#include "../../includes/search.h"
 
 #include <stdio.h>
 #include <stdlib.h>

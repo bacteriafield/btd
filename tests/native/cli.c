@@ -1,8 +1,8 @@
 // Entry points for the tests of the command line: menus, settings, output.
-#include "cli.h"
-#include "menu.h"
-#include "output.h"
-#include "search.h"
+#include "../../includes/cli.h"
+#include "../../includes/menu.h"
+#include "../../includes/output.h"
+#include "../../includes/search.h"
 
 err_t ut_menu_parse(const char *input, size_t n, char **out);
 char *ut_menu_print(const char *items, bool bottom_up, bool single_line);

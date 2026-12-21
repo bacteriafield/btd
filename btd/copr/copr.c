@@ -1,6 +1,6 @@
-#include "copr.h"
+#include "../../includes/copr.h"
 
-#include "i18n.h"
+#include "../../includes/i18n.h"
 
 #include <curl/curl.h>
 #include <dlfcn.h>

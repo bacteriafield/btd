@@ -1,7 +1,7 @@
-#include "plan.h"
+#include "../../includes/plan.h"
 
-#include "i18n.h"
-#include "output.h"
+#include "../../includes/i18n.h"
+#include "../../includes/output.h"
 
 #include <stdlib.h>
 

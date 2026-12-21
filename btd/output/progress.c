@@ -1,8 +1,8 @@
-#include "progress.h"
+#include "../../includes/progress.h"
 
-#include "i18n.h"
-#include "menu.h"
-#include "output.h"
+#include "../../includes/i18n.h"
+#include "../../includes/menu.h"
+#include "../../includes/output.h"
 
 #include <stdio.h>
 #include <stdlib.h>

@@ -1,11 +1,11 @@
 // The commands that change the system, through libdnf5.
-#include "bridge.h"
-#include "cli.h"
-#include "i18n.h"
-#include "menu.h"
-#include "output.h"
-#include "plan.h"
-#include "progress.h"
+#include "../../includes/bridge.h"
+#include "../../includes/cli.h"
+#include "../../includes/i18n.h"
+#include "../../includes/menu.h"
+#include "../../includes/output.h"
+#include "../../includes/plan.h"
+#include "../../includes/progress.h"
 
 #include <dlfcn.h>
 #include <stdio.h>

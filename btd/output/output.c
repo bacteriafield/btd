@@ -1,7 +1,7 @@
-#include "output.h"
+#include "../../includes/output.h"
 
-#include "evr.h"
-#include "i18n.h"
+#include "../../includes/evr.h"
+#include "../../includes/i18n.h"
 
 #include <stdlib.h>
 #include <sys/ioctl.h>

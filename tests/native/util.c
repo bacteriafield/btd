@@ -1,5 +1,5 @@
 // Entry points for the tests: macros and structs made callable from Python.
-#include "util.h"
+#include "../../includes/util.h"
 
 struct map *ut_map_new(void);
 void ut_map_set(struct map *m, const char *key, int value);

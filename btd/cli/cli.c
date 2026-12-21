@@ -1,6 +1,6 @@
-#include "cli.h"
+#include "../../includes/cli.h"
 
-#include "i18n.h"
+#include "../../includes/i18n.h"
 
 #include <stdio.h>
 #include <stdlib.h>

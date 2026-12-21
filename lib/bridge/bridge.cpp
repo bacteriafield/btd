@@ -1,4 +1,4 @@
-#include "bridge.h"
+#include "../../includes/bridge.h"
 
 #include <libdnf5/advisory/advisory_query.hpp>
 #include <libdnf5/base/base.hpp>

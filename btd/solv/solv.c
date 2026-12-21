@@ -1,4 +1,4 @@
-#include "solv.h"
+#include "../../includes/solv.h"
 
 #include <endian.h>
 #include <pthread.h>

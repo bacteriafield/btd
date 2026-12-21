@@ -78,7 +78,7 @@ target_compile_definitions(btdcore PRIVATE
   BTD_LIBDIR="${BTD_LIBDIR}"
   LOCALEDIR="${CMAKE_INSTALL_FULL_LOCALEDIR}"
 )
-target_include_directories(btdcore PUBLIC includes PRIVATE ${CURL_INCLUDE_DIRS})
+target_include_directories(btdcore PRIVATE ${CURL_INCLUDE_DIRS})
 target_link_libraries(btdcore PUBLIC Threads::Threads PkgConfig::JSONC ${CMAKE_DL_LIBS})
 set_target_properties(btdcore PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
@@ -88,7 +88,6 @@ install(TARGETS btd)
 
 # libdnf5 behind a C interface, loaded only for transactions.
 add_library(btd-dnf MODULE lib/bridge/bridge.cpp)
-target_include_directories(btd-dnf PRIVATE includes)
 target_link_libraries(btd-dnf PRIVATE PkgConfig::LIBDNF5)
 set_target_properties(btd-dnf PROPERTIES PREFIX "" CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
 install(TARGETS btd-dnf DESTINATION ${CMAKE_INSTALL_LIBDIR}/btd)

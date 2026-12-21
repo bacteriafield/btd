@@ -1,4 +1,4 @@
-#include "rpmdb.h"
+#include "../../includes/rpmdb.h"
 
 #include <stdlib.h>
 

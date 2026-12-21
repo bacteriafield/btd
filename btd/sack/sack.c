@@ -1,7 +1,7 @@
-#include "sack.h"
+#include "../../includes/sack.h"
 
-#include "evr.h"
-#include "sha256.h"
+#include "../../includes/evr.h"
+#include "../../includes/sha256.h"
 
 #include <dirent.h>
 #include <errno.h>
