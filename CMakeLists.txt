@@ -32,6 +32,7 @@ add_library(btdcore OBJECT
   src/deps.c
   src/dnfconf.c
   src/evr.c
+  src/i18n.c
   src/rpmdb.c
   src/sack.c
   src/sha256.c
