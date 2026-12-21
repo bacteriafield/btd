@@ -72,4 +72,4 @@ def bind[**P, R](stub: Callable[P, R]) -> Callable[P, R]:
 def check(error: bytes | None) -> None:
     """Raise the error a C function returned, if any."""
     if error is not None:
-        raise NativeError(error.decode())
+        raise NativeError(error.decode(errors="replace"))

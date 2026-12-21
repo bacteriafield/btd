@@ -64,4 +64,5 @@ known-first-party = ["btd_harness"]
     "D103",     # a test's name says what it checks
     "PLR2004",  # expected values are literals
     "S101",     # assert is how pytest checks
+    "S311",     # repeatable random data, no secrets
 ]
