@@ -2,7 +2,7 @@
 // installed and removed.
 #pragma once
 
-#include "bridge/bridge.h"
+#include "bridge.h"
 #include "settings.h"
 
 #include <stdio.h>

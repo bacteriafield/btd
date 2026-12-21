@@ -36,28 +36,28 @@ pkg_check_modules(LIBDNF5 REQUIRED IMPORTED_TARGET libdnf5>=5.4)
 
 # Everything but main(), so the tests can load it too.
 add_library(btdcore OBJECT
-  src/cli.c
-  src/copr.c
-  src/deps.c
-  src/dnfconf.c
-  src/evr.c
-  src/i18n.c
-  src/install.c
-  src/menu.c
-  src/output.c
-  src/plan.c
-  src/progress.c
-  src/queries.c
-  src/rpmdb.c
-  src/run.c
-  src/sack.c
-  src/search.c
-  src/settings.c
-  src/sha256.c
-  src/solv.c
-  src/sqlite.c
-  src/transact.c
-  src/util.c
+  btd/cli.c
+  btd/copr.c
+  btd/deps.c
+  btd/dnfconf.c
+  btd/evr.c
+  btd/i18n.c
+  btd/install.c
+  btd/menu.c
+  btd/output.c
+  btd/plan.c
+  btd/progress.c
+  btd/queries.c
+  btd/rpmdb.c
+  btd/run.c
+  btd/sack.c
+  btd/search.c
+  btd/settings.c
+  btd/sha256.c
+  btd/solv.c
+  btd/sqlite.c
+  btd/transact.c
+  btd/util.c
 )
 target_compile_options(btdcore PRIVATE -Wconversion)
 target_compile_definitions(btdcore PRIVATE
@@ -65,16 +65,17 @@ target_compile_definitions(btdcore PRIVATE
   BTD_LIBDIR="${BTD_LIBDIR}"
   LOCALEDIR="${CMAKE_INSTALL_FULL_LOCALEDIR}"
 )
-target_include_directories(btdcore PUBLIC src PRIVATE ${CURL_INCLUDE_DIRS})
+target_include_directories(btdcore PUBLIC includes PRIVATE ${CURL_INCLUDE_DIRS})
 target_link_libraries(btdcore PUBLIC Threads::Threads PkgConfig::JSONC ${CMAKE_DL_LIBS})
 set_target_properties(btdcore PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-add_executable(btd src/main.c)
+add_executable(btd btd/main.c)
 target_link_libraries(btd PRIVATE btdcore)
 install(TARGETS btd)
 
 # libdnf5 behind a C interface, loaded only for transactions.
-add_library(btd-dnf MODULE src/bridge/bridge.cpp)
+add_library(btd-dnf MODULE btd/bridge/bridge.cpp)
+target_include_directories(btd-dnf PRIVATE includes)
 target_link_libraries(btd-dnf PRIVATE PkgConfig::LIBDNF5)
 set_target_properties(btd-dnf PROPERTIES PREFIX "" CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
 install(TARGETS btd-dnf DESTINATION ${CMAKE_INSTALL_LIBDIR}/btd)
@@ -124,7 +125,7 @@ endif()
 # .clang-format; format-check only reports what it would change.
 find_program(CLANG_FORMAT clang-format)
 if(CLANG_FORMAT)
-  file(GLOB format_sources CONFIGURE_DEPENDS src/*.[ch] src/bridge/*.h src/bridge/*.cpp tests/native/*.[ch])
+  file(GLOB format_sources CONFIGURE_DEPENDS btd/*.c btd/bridge/*.cpp includes/*.h tests/native/*.[ch])
   add_custom_target(format COMMAND ${CLANG_FORMAT} -i ${format_sources} VERBATIM)
   add_custom_target(format-check COMMAND ${CLANG_FORMAT} --dry-run -Werror ${format_sources} VERBATIM)
 endif()

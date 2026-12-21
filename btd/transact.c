@@ -1,5 +1,5 @@
 // The commands that change the system, through libdnf5.
-#include "bridge/bridge.h"
+#include "bridge.h"
 #include "cli.h"
 #include "i18n.h"
 #include "menu.h"

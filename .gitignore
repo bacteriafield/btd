@@ -56,8 +56,6 @@ Mkfile.old
 *.test
 
 # btd binary
-/btd
-btd
 po/*.mo
 *.txt
 !CMakeLists.txt

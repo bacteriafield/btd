@@ -1,7 +1,7 @@
 // Printing what a transaction would do, before asking.
 #pragma once
 
-#include "bridge/bridge.h"
+#include "bridge.h"
 #include "util.h"
 
 #include <stdio.h>
