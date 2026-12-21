@@ -29,6 +29,7 @@ add_library(btdcore OBJECT
   src/evr.c
   src/sha256.c
   src/solv.c
+  src/sqlite.c
   src/util.c
 )
 target_compile_options(btdcore PRIVATE -Wconversion)
