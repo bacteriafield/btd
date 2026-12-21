@@ -86,6 +86,16 @@ msgid ""
 "\n"
 "Options these do not know, and every other command, go to dnf5.\n"
 msgstr ""
+"\n"
+"besvaras från dnf5:s cache:\n"
+"  info, list, check-upgrade, provides, leaves, repo list\n"
+"\n"
+"körs genom libdnf5:\n"
+"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
+"  mark user|dependency|weak, group install|remove|upgrade,\n"
+"  history undo|redo|rollback, makecache, clean\n"
+"\n"
+"Flaggor som dessa inte känner till, och alla andra kommandon, går till dnf5.\n"
 
 #: btd/cli/cli.c:286
 msgid "avoid running btd as root"
@@ -156,20 +166,20 @@ msgstr "Paket att installera (t.ex. 1 2 3, 1-3): "
 
 #: btd/cli/transact.c:175
 msgid "The packages will only be downloaded."
-msgstr ""
+msgstr "Paketen kommer bara att hämtas."
 
 #: btd/cli/transact.c:177
 msgid "Is this ok?"
-msgstr ""
+msgstr "Är detta OK?"
 
 #: btd/cli/transact.c:449
 #, c-format
 msgid "Removed %zu files and %zu directories, %s in total. %zu errors."
-msgstr ""
+msgstr "Tog bort %zu filer och %zu kataloger, %s totalt. %zu fel."
 
 #: btd/cli/transact.c:453
 msgid "The metadata cache is up to date."
-msgstr ""
+msgstr "Metadatacachen är aktuell."
 
 #: btd/copr/copr.c:135
 msgid "unsupported system: no REDHAT_SUPPORT_PRODUCT_VERSION in /etc/os-release"
@@ -187,37 +197,37 @@ msgstr "välj exakt ett nummer"
 #: btd/output/plan.c:198
 #, c-format
 msgid "Total size of inbound packages is %s. Need to download %s."
-msgstr ""
+msgstr "Total storlek på inkommande paket är %s. Behöver hämta %s."
 
 #: btd/output/plan.c:204
 #, c-format
 msgid "After this operation, %s extra will be used (install %s, remove %s)."
-msgstr ""
+msgstr "Efter denna åtgärd används %s extra (installera %s, ta bort %s)."
 
 #: btd/output/plan.c:207
 #, c-format
 msgid "After this operation, %s will be freed (install %s, remove %s)."
-msgstr ""
+msgstr "Efter denna åtgärd frigörs %s (installera %s, ta bort %s)."
 
 #: btd/output/progress.c:151
 msgid "Verifying the packages"
-msgstr ""
+msgstr "Verifierar paketen"
 
 #: btd/output/progress.c:152
 msgid "Preparing the transaction"
-msgstr ""
+msgstr "Förbereder transaktionen"
 
 #: btd/output/progress.c:153
 msgid "Installing"
-msgstr ""
+msgstr "Installerar"
 
 #: btd/output/progress.c:154
 msgid "Removing"
-msgstr ""
+msgstr "Tar bort"
 
 #: btd/output/progress.c:155
 msgid "Running the scripts of"
-msgstr ""
+msgstr "Kör skripten för"
 
 #: btd/settings/settings.c:75 btd/settings/settings.c:84
 #, c-format

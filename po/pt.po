@@ -86,6 +86,16 @@ msgid ""
 "\n"
 "Options these do not know, and every other command, go to dnf5.\n"
 msgstr ""
+"\n"
+"respondidos a partir da cache do dnf5:\n"
+"  info, list, check-upgrade, provides, leaves, repo list\n"
+"\n"
+"executados através da libdnf5:\n"
+"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
+"  mark user|dependency|weak, group install|remove|upgrade,\n"
+"  history undo|redo|rollback, makecache, clean\n"
+"\n"
+"As opções que estes não conhecem, e qualquer outro comando, vão para o dnf5.\n"
 
 #: btd/cli/cli.c:286
 msgid "avoid running btd as root"
@@ -156,20 +166,20 @@ msgstr "Pacotes a instalar (ex.: 1 2 3, 1-3): "
 
 #: btd/cli/transact.c:175
 msgid "The packages will only be downloaded."
-msgstr ""
+msgstr "Os pacotes serão apenas transferidos."
 
 #: btd/cli/transact.c:177
 msgid "Is this ok?"
-msgstr ""
+msgstr "Está correto?"
 
 #: btd/cli/transact.c:449
 #, c-format
 msgid "Removed %zu files and %zu directories, %s in total. %zu errors."
-msgstr ""
+msgstr "Removidos %zu ficheiros e %zu diretórios, %s no total. %zu erros."
 
 #: btd/cli/transact.c:453
 msgid "The metadata cache is up to date."
-msgstr ""
+msgstr "A cache de metadados está atualizada."
 
 #: btd/copr/copr.c:135
 msgid "unsupported system: no REDHAT_SUPPORT_PRODUCT_VERSION in /etc/os-release"
@@ -187,37 +197,37 @@ msgstr "escolha exatamente um número"
 #: btd/output/plan.c:198
 #, c-format
 msgid "Total size of inbound packages is %s. Need to download %s."
-msgstr ""
+msgstr "O tamanho total dos pacotes a receber é %s. É preciso transferir %s."
 
 #: btd/output/plan.c:204
 #, c-format
 msgid "After this operation, %s extra will be used (install %s, remove %s)."
-msgstr ""
+msgstr "Após esta operação, serão usados %s adicionais (instalar %s, remover %s)."
 
 #: btd/output/plan.c:207
 #, c-format
 msgid "After this operation, %s will be freed (install %s, remove %s)."
-msgstr ""
+msgstr "Após esta operação, serão libertados %s (instalar %s, remover %s)."
 
 #: btd/output/progress.c:151
 msgid "Verifying the packages"
-msgstr ""
+msgstr "A verificar os pacotes"
 
 #: btd/output/progress.c:152
 msgid "Preparing the transaction"
-msgstr ""
+msgstr "A preparar a transação"
 
 #: btd/output/progress.c:153
 msgid "Installing"
-msgstr ""
+msgstr "A instalar"
 
 #: btd/output/progress.c:154
 msgid "Removing"
-msgstr ""
+msgstr "A remover"
 
 #: btd/output/progress.c:155
 msgid "Running the scripts of"
-msgstr ""
+msgstr "A executar os scripts de"
 
 #: btd/settings/settings.c:75 btd/settings/settings.c:84
 #, c-format

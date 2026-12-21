@@ -86,6 +86,16 @@ msgid ""
 "\n"
 "Options these do not know, and every other command, go to dnf5.\n"
 msgstr ""
+"\n"
+"beantwoord uit de cache van dnf5:\n"
+"  info, list, check-upgrade, provides, leaves, repo list\n"
+"\n"
+"uitgevoerd via libdnf5:\n"
+"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
+"  mark user|dependency|weak, group install|remove|upgrade,\n"
+"  history undo|redo|rollback, makecache, clean\n"
+"\n"
+"Opties die deze niet kennen, en elke andere opdracht, gaan naar dnf5.\n"
 
 #: btd/cli/cli.c:286
 msgid "avoid running btd as root"
@@ -156,20 +166,20 @@ msgstr "Te installeren pakketten (bijv. 1 2 3, 1-3): "
 
 #: btd/cli/transact.c:175
 msgid "The packages will only be downloaded."
-msgstr ""
+msgstr "De pakketten worden alleen gedownload."
 
 #: btd/cli/transact.c:177
 msgid "Is this ok?"
-msgstr ""
+msgstr "Is dit in orde?"
 
 #: btd/cli/transact.c:449
 #, c-format
 msgid "Removed %zu files and %zu directories, %s in total. %zu errors."
-msgstr ""
+msgstr "%zu bestanden en %zu mappen verwijderd, %s in totaal. %zu fouten."
 
 #: btd/cli/transact.c:453
 msgid "The metadata cache is up to date."
-msgstr ""
+msgstr "De metadatacache is actueel."
 
 #: btd/copr/copr.c:135
 msgid "unsupported system: no REDHAT_SUPPORT_PRODUCT_VERSION in /etc/os-release"
@@ -187,37 +197,37 @@ msgstr "kies precies één nummer"
 #: btd/output/plan.c:198
 #, c-format
 msgid "Total size of inbound packages is %s. Need to download %s."
-msgstr ""
+msgstr "De totale grootte van de inkomende pakketten is %s. Er moet %s gedownload worden."
 
 #: btd/output/plan.c:204
 #, c-format
 msgid "After this operation, %s extra will be used (install %s, remove %s)."
-msgstr ""
+msgstr "Na deze bewerking wordt %s extra gebruikt (installeren %s, verwijderen %s)."
 
 #: btd/output/plan.c:207
 #, c-format
 msgid "After this operation, %s will be freed (install %s, remove %s)."
-msgstr ""
+msgstr "Na deze bewerking komt %s vrij (installeren %s, verwijderen %s)."
 
 #: btd/output/progress.c:151
 msgid "Verifying the packages"
-msgstr ""
+msgstr "Pakketten verifiëren"
 
 #: btd/output/progress.c:152
 msgid "Preparing the transaction"
-msgstr ""
+msgstr "Transactie voorbereiden"
 
 #: btd/output/progress.c:153
 msgid "Installing"
-msgstr ""
+msgstr "Installeren"
 
 #: btd/output/progress.c:154
 msgid "Removing"
-msgstr ""
+msgstr "Verwijderen"
 
 #: btd/output/progress.c:155
 msgid "Running the scripts of"
-msgstr ""
+msgstr "Scripts uitvoeren van"
 
 #: btd/settings/settings.c:75 btd/settings/settings.c:84
 #, c-format

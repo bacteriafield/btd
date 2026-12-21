@@ -86,6 +86,16 @@ msgid ""
 "\n"
 "Options these do not know, and every other command, go to dnf5.\n"
 msgstr ""
+"\n"
+"odpovídá se z mezipaměti dnf5:\n"
+"  info, list, check-upgrade, provides, leaves, repo list\n"
+"\n"
+"provádí se přes libdnf5:\n"
+"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
+"  mark user|dependency|weak, group install|remove|upgrade,\n"
+"  history undo|redo|rollback, makecache, clean\n"
+"\n"
+"Volby, které tyto příkazy neznají, a všechny ostatní příkazy jdou do dnf5.\n"
 
 #: btd/cli/cli.c:286
 msgid "avoid running btd as root"
@@ -156,20 +166,20 @@ msgstr "Balíčky k instalaci (např. 1 2 3, 1-3): "
 
 #: btd/cli/transact.c:175
 msgid "The packages will only be downloaded."
-msgstr ""
+msgstr "Balíčky budou pouze staženy."
 
 #: btd/cli/transact.c:177
 msgid "Is this ok?"
-msgstr ""
+msgstr "Je to v pořádku?"
 
 #: btd/cli/transact.c:449
 #, c-format
 msgid "Removed %zu files and %zu directories, %s in total. %zu errors."
-msgstr ""
+msgstr "Odstraněno %zu souborů a %zu adresářů, celkem %s. Chyb: %zu."
 
 #: btd/cli/transact.c:453
 msgid "The metadata cache is up to date."
-msgstr ""
+msgstr "Mezipaměť metadat je aktuální."
 
 #: btd/copr/copr.c:135
 msgid "unsupported system: no REDHAT_SUPPORT_PRODUCT_VERSION in /etc/os-release"
@@ -187,37 +197,37 @@ msgstr "vyberte právě jedno číslo"
 #: btd/output/plan.c:198
 #, c-format
 msgid "Total size of inbound packages is %s. Need to download %s."
-msgstr ""
+msgstr "Celková velikost příchozích balíčků je %s. Je třeba stáhnout %s."
 
 #: btd/output/plan.c:204
 #, c-format
 msgid "After this operation, %s extra will be used (install %s, remove %s)."
-msgstr ""
+msgstr "Po této operaci bude navíc použito %s (instalace %s, odebrání %s)."
 
 #: btd/output/plan.c:207
 #, c-format
 msgid "After this operation, %s will be freed (install %s, remove %s)."
-msgstr ""
+msgstr "Po této operaci bude uvolněno %s (instalace %s, odebrání %s)."
 
 #: btd/output/progress.c:151
 msgid "Verifying the packages"
-msgstr ""
+msgstr "Ověřují se balíčky"
 
 #: btd/output/progress.c:152
 msgid "Preparing the transaction"
-msgstr ""
+msgstr "Připravuje se transakce"
 
 #: btd/output/progress.c:153
 msgid "Installing"
-msgstr ""
+msgstr "Instaluje se"
 
 #: btd/output/progress.c:154
 msgid "Removing"
-msgstr ""
+msgstr "Odebírá se"
 
 #: btd/output/progress.c:155
 msgid "Running the scripts of"
-msgstr ""
+msgstr "Spouštějí se skripty balíčku"
 
 #: btd/settings/settings.c:75 btd/settings/settings.c:84
 #, c-format

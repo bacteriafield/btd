@@ -86,6 +86,16 @@ msgid ""
 "\n"
 "Options these do not know, and every other command, go to dnf5.\n"
 msgstr ""
+"\n"
+"besvares fra dnf5's cache:\n"
+"  info, list, check-upgrade, provides, leaves, repo list\n"
+"\n"
+"køres gennem libdnf5:\n"
+"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
+"  mark user|dependency|weak, group install|remove|upgrade,\n"
+"  history undo|redo|rollback, makecache, clean\n"
+"\n"
+"Tilvalg, som disse ikke kender, og alle andre kommandoer går til dnf5.\n"
 
 #: btd/cli/cli.c:286
 msgid "avoid running btd as root"
@@ -156,20 +166,20 @@ msgstr "Pakker, der skal installeres (f.eks. 1 2 3, 1-3): "
 
 #: btd/cli/transact.c:175
 msgid "The packages will only be downloaded."
-msgstr ""
+msgstr "Pakkerne bliver kun hentet."
 
 #: btd/cli/transact.c:177
 msgid "Is this ok?"
-msgstr ""
+msgstr "Er dette i orden?"
 
 #: btd/cli/transact.c:449
 #, c-format
 msgid "Removed %zu files and %zu directories, %s in total. %zu errors."
-msgstr ""
+msgstr "Fjernede %zu filer og %zu mapper, %s i alt. %zu fejl."
 
 #: btd/cli/transact.c:453
 msgid "The metadata cache is up to date."
-msgstr ""
+msgstr "Metadata-cachen er opdateret."
 
 #: btd/copr/copr.c:135
 msgid "unsupported system: no REDHAT_SUPPORT_PRODUCT_VERSION in /etc/os-release"
@@ -187,37 +197,37 @@ msgstr "vælg præcis ét nummer"
 #: btd/output/plan.c:198
 #, c-format
 msgid "Total size of inbound packages is %s. Need to download %s."
-msgstr ""
+msgstr "Den samlede størrelse af indgående pakker er %s. Skal hente %s."
 
 #: btd/output/plan.c:204
 #, c-format
 msgid "After this operation, %s extra will be used (install %s, remove %s)."
-msgstr ""
+msgstr "Efter denne handling bruges %s ekstra (installer %s, fjern %s)."
 
 #: btd/output/plan.c:207
 #, c-format
 msgid "After this operation, %s will be freed (install %s, remove %s)."
-msgstr ""
+msgstr "Efter denne handling frigives %s (installer %s, fjern %s)."
 
 #: btd/output/progress.c:151
 msgid "Verifying the packages"
-msgstr ""
+msgstr "Verificerer pakkerne"
 
 #: btd/output/progress.c:152
 msgid "Preparing the transaction"
-msgstr ""
+msgstr "Forbereder transaktionen"
 
 #: btd/output/progress.c:153
 msgid "Installing"
-msgstr ""
+msgstr "Installerer"
 
 #: btd/output/progress.c:154
 msgid "Removing"
-msgstr ""
+msgstr "Fjerner"
 
 #: btd/output/progress.c:155
 msgid "Running the scripts of"
-msgstr ""
+msgstr "Kører scripts for"
 
 #: btd/settings/settings.c:75 btd/settings/settings.c:84
 #, c-format

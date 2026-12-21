@@ -86,6 +86,16 @@ msgid ""
 "\n"
 "Options these do not know, and every other command, go to dnf5.\n"
 msgstr ""
+"\n"
+"由 dnf5 的缓存回答：\n"
+"  info, list, check-upgrade, provides, leaves, repo list\n"
+"\n"
+"通过 libdnf5 运行：\n"
+"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
+"  mark user|dependency|weak, group install|remove|upgrade,\n"
+"  history undo|redo|rollback, makecache, clean\n"
+"\n"
+"这些命令不认识的选项以及其他所有命令都交给 dnf5。\n"
 
 #: btd/cli/cli.c:286
 msgid "avoid running btd as root"
@@ -156,20 +166,20 @@ msgstr "要安装的软件包（例如 1 2 3, 1-3）："
 
 #: btd/cli/transact.c:175
 msgid "The packages will only be downloaded."
-msgstr ""
+msgstr "软件包将仅被下载。"
 
 #: btd/cli/transact.c:177
 msgid "Is this ok?"
-msgstr ""
+msgstr "确定吗？"
 
 #: btd/cli/transact.c:449
 #, c-format
 msgid "Removed %zu files and %zu directories, %s in total. %zu errors."
-msgstr ""
+msgstr "已删除 %zu 个文件和 %zu 个目录，共 %s。%zu 个错误。"
 
 #: btd/cli/transact.c:453
 msgid "The metadata cache is up to date."
-msgstr ""
+msgstr "元数据缓存已是最新。"
 
 #: btd/copr/copr.c:135
 msgid "unsupported system: no REDHAT_SUPPORT_PRODUCT_VERSION in /etc/os-release"
@@ -187,37 +197,37 @@ msgstr "请只选择一个编号"
 #: btd/output/plan.c:198
 #, c-format
 msgid "Total size of inbound packages is %s. Need to download %s."
-msgstr ""
+msgstr "传入软件包的总大小为 %s。需要下载 %s。"
 
 #: btd/output/plan.c:204
 #, c-format
 msgid "After this operation, %s extra will be used (install %s, remove %s)."
-msgstr ""
+msgstr "此操作后，将额外使用 %s（安装 %s，移除 %s）。"
 
 #: btd/output/plan.c:207
 #, c-format
 msgid "After this operation, %s will be freed (install %s, remove %s)."
-msgstr ""
+msgstr "此操作后，将释放 %s（安装 %s，移除 %s）。"
 
 #: btd/output/progress.c:151
 msgid "Verifying the packages"
-msgstr ""
+msgstr "正在验证软件包"
 
 #: btd/output/progress.c:152
 msgid "Preparing the transaction"
-msgstr ""
+msgstr "正在准备事务"
 
 #: btd/output/progress.c:153
 msgid "Installing"
-msgstr ""
+msgstr "正在安装"
 
 #: btd/output/progress.c:154
 msgid "Removing"
-msgstr ""
+msgstr "正在移除"
 
 #: btd/output/progress.c:155
 msgid "Running the scripts of"
-msgstr ""
+msgstr "正在运行脚本："
 
 #: btd/settings/settings.c:75 btd/settings/settings.c:84
 #, c-format

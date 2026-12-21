@@ -86,6 +86,16 @@ msgid ""
 "\n"
 "Options these do not know, and every other command, go to dnf5.\n"
 msgstr ""
+"\n"
+"dnf5 के कैश से उत्तर दिए जाते हैं:\n"
+"  info, list, check-upgrade, provides, leaves, repo list\n"
+"\n"
+"libdnf5 के माध्यम से चलाए जाते हैं:\n"
+"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
+"  mark user|dependency|weak, group install|remove|upgrade,\n"
+"  history undo|redo|rollback, makecache, clean\n"
+"\n"
+"जिन विकल्पों को ये नहीं जानते, और हर दूसरा कमांड, dnf5 को भेजे जाते हैं।\n"
 
 #: btd/cli/cli.c:286
 msgid "avoid running btd as root"
@@ -156,20 +166,20 @@ msgstr "इंस्टॉल करने के लिए पैकेज (ज
 
 #: btd/cli/transact.c:175
 msgid "The packages will only be downloaded."
-msgstr ""
+msgstr "पैकेज केवल डाउनलोड किए जाएँगे।"
 
 #: btd/cli/transact.c:177
 msgid "Is this ok?"
-msgstr ""
+msgstr "क्या यह ठीक है?"
 
 #: btd/cli/transact.c:449
 #, c-format
 msgid "Removed %zu files and %zu directories, %s in total. %zu errors."
-msgstr ""
+msgstr "%zu फ़ाइलें और %zu निर्देशिकाएँ हटाई गईं, कुल %s। %zu त्रुटियाँ।"
 
 #: btd/cli/transact.c:453
 msgid "The metadata cache is up to date."
-msgstr ""
+msgstr "मेटाडेटा कैश अद्यतन है।"
 
 #: btd/copr/copr.c:135
 msgid "unsupported system: no REDHAT_SUPPORT_PRODUCT_VERSION in /etc/os-release"
@@ -187,37 +197,37 @@ msgstr "ठीक एक संख्या चुनें"
 #: btd/output/plan.c:198
 #, c-format
 msgid "Total size of inbound packages is %s. Need to download %s."
-msgstr ""
+msgstr "आने वाले पैकेजों का कुल आकार %s है। %s डाउनलोड करना होगा।"
 
 #: btd/output/plan.c:204
 #, c-format
 msgid "After this operation, %s extra will be used (install %s, remove %s)."
-msgstr ""
+msgstr "इस कार्रवाई के बाद %s अतिरिक्त उपयोग होगा (इंस्टॉल %s, हटाना %s)।"
 
 #: btd/output/plan.c:207
 #, c-format
 msgid "After this operation, %s will be freed (install %s, remove %s)."
-msgstr ""
+msgstr "इस कार्रवाई के बाद %s खाली होगा (इंस्टॉल %s, हटाना %s)।"
 
 #: btd/output/progress.c:151
 msgid "Verifying the packages"
-msgstr ""
+msgstr "पैकेजों की जाँच हो रही है"
 
 #: btd/output/progress.c:152
 msgid "Preparing the transaction"
-msgstr ""
+msgstr "लेनदेन तैयार हो रहा है"
 
 #: btd/output/progress.c:153
 msgid "Installing"
-msgstr ""
+msgstr "इंस्टॉल हो रहा है:"
 
 #: btd/output/progress.c:154
 msgid "Removing"
-msgstr ""
+msgstr "हटाया जा रहा है:"
 
 #: btd/output/progress.c:155
 msgid "Running the scripts of"
-msgstr ""
+msgstr "स्क्रिप्ट चलाई जा रही हैं:"
 
 #: btd/settings/settings.c:75 btd/settings/settings.c:84
 #, c-format

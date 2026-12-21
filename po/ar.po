@@ -86,6 +86,16 @@ msgid ""
 "\n"
 "Options these do not know, and every other command, go to dnf5.\n"
 msgstr ""
+"\n"
+"يُجاب عنها من ذاكرة dnf5 المؤقتة:\n"
+"  info, list, check-upgrade, provides, leaves, repo list\n"
+"\n"
+"تُنفَّذ عبر libdnf5:\n"
+"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
+"  mark user|dependency|weak, group install|remove|upgrade,\n"
+"  history undo|redo|rollback, makecache, clean\n"
+"\n"
+"الخيارات التي لا تعرفها هذه الأوامر، وكل أمر آخر، تذهب إلى dnf5.\n"
 
 #: btd/cli/cli.c:286
 msgid "avoid running btd as root"
@@ -156,20 +166,20 @@ msgstr "الحزم المراد تثبيتها (مثلًا 1 2 3, 1-3): "
 
 #: btd/cli/transact.c:175
 msgid "The packages will only be downloaded."
-msgstr ""
+msgstr "سيتم تنزيل الحزم فقط."
 
 #: btd/cli/transact.c:177
 msgid "Is this ok?"
-msgstr ""
+msgstr "هل هذا مقبول؟"
 
 #: btd/cli/transact.c:449
 #, c-format
 msgid "Removed %zu files and %zu directories, %s in total. %zu errors."
-msgstr ""
+msgstr "أُزيل %zu ملفًا و%zu مجلدًا، %s إجمالًا. %zu أخطاء."
 
 #: btd/cli/transact.c:453
 msgid "The metadata cache is up to date."
-msgstr ""
+msgstr "ذاكرة التخزين المؤقت للبيانات الوصفية محدَّثة."
 
 #: btd/copr/copr.c:135
 msgid "unsupported system: no REDHAT_SUPPORT_PRODUCT_VERSION in /etc/os-release"
@@ -187,37 +197,37 @@ msgstr "اختر رقمًا واحدًا فقط"
 #: btd/output/plan.c:198
 #, c-format
 msgid "Total size of inbound packages is %s. Need to download %s."
-msgstr ""
+msgstr "الحجم الإجمالي للحزم الواردة %s. يلزم تنزيل %s."
 
 #: btd/output/plan.c:204
 #, c-format
 msgid "After this operation, %s extra will be used (install %s, remove %s)."
-msgstr ""
+msgstr "بعد هذه العملية، ستُستخدم %s إضافية (تثبيت %s، إزالة %s)."
 
 #: btd/output/plan.c:207
 #, c-format
 msgid "After this operation, %s will be freed (install %s, remove %s)."
-msgstr ""
+msgstr "بعد هذه العملية، ستُحرَّر %s (تثبيت %s، إزالة %s)."
 
 #: btd/output/progress.c:151
 msgid "Verifying the packages"
-msgstr ""
+msgstr "جارٍ التحقق من الحزم"
 
 #: btd/output/progress.c:152
 msgid "Preparing the transaction"
-msgstr ""
+msgstr "جارٍ تحضير المعاملة"
 
 #: btd/output/progress.c:153
 msgid "Installing"
-msgstr ""
+msgstr "جارٍ تثبيت"
 
 #: btd/output/progress.c:154
 msgid "Removing"
-msgstr ""
+msgstr "جارٍ إزالة"
 
 #: btd/output/progress.c:155
 msgid "Running the scripts of"
-msgstr ""
+msgstr "جارٍ تشغيل سكربتات"
 
 #: btd/settings/settings.c:75 btd/settings/settings.c:84
 #, c-format

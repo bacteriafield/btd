@@ -86,6 +86,16 @@ msgid ""
 "\n"
 "Options these do not know, and every other command, go to dnf5.\n"
 msgstr ""
+"\n"
+"a dnf5 gyorsítótárából válaszolva:\n"
+"  info, list, check-upgrade, provides, leaves, repo list\n"
+"\n"
+"a libdnf5-ön keresztül futtatva:\n"
+"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
+"  mark user|dependency|weak, group install|remove|upgrade,\n"
+"  history undo|redo|rollback, makecache, clean\n"
+"\n"
+"Az ezek által nem ismert kapcsolók és minden más parancs a dnf5-höz kerülnek.\n"
 
 #: btd/cli/cli.c:286
 msgid "avoid running btd as root"
@@ -156,20 +166,20 @@ msgstr "Telepítendő csomagok (pl. 1 2 3, 1-3): "
 
 #: btd/cli/transact.c:175
 msgid "The packages will only be downloaded."
-msgstr ""
+msgstr "A csomagok csak letöltésre kerülnek."
 
 #: btd/cli/transact.c:177
 msgid "Is this ok?"
-msgstr ""
+msgstr "Rendben van így?"
 
 #: btd/cli/transact.c:449
 #, c-format
 msgid "Removed %zu files and %zu directories, %s in total. %zu errors."
-msgstr ""
+msgstr "%zu fájl és %zu könyvtár eltávolítva, összesen %s. %zu hiba."
 
 #: btd/cli/transact.c:453
 msgid "The metadata cache is up to date."
-msgstr ""
+msgstr "A metaadat-gyorsítótár naprakész."
 
 #: btd/copr/copr.c:135
 msgid "unsupported system: no REDHAT_SUPPORT_PRODUCT_VERSION in /etc/os-release"
@@ -187,37 +197,37 @@ msgstr "pontosan egy számot válasszon"
 #: btd/output/plan.c:198
 #, c-format
 msgid "Total size of inbound packages is %s. Need to download %s."
-msgstr ""
+msgstr "A bejövő csomagok teljes mérete %s. Letöltendő: %s."
 
 #: btd/output/plan.c:204
 #, c-format
 msgid "After this operation, %s extra will be used (install %s, remove %s)."
-msgstr ""
+msgstr "A művelet után további %s lesz használatban (telepítés %s, eltávolítás %s)."
 
 #: btd/output/plan.c:207
 #, c-format
 msgid "After this operation, %s will be freed (install %s, remove %s)."
-msgstr ""
+msgstr "A művelet után %s szabadul fel (telepítés %s, eltávolítás %s)."
 
 #: btd/output/progress.c:151
 msgid "Verifying the packages"
-msgstr ""
+msgstr "A csomagok ellenőrzése"
 
 #: btd/output/progress.c:152
 msgid "Preparing the transaction"
-msgstr ""
+msgstr "A tranzakció előkészítése"
 
 #: btd/output/progress.c:153
 msgid "Installing"
-msgstr ""
+msgstr "Telepítés:"
 
 #: btd/output/progress.c:154
 msgid "Removing"
-msgstr ""
+msgstr "Eltávolítás:"
 
 #: btd/output/progress.c:155
 msgid "Running the scripts of"
-msgstr ""
+msgstr "Szkriptek futtatása:"
 
 #: btd/settings/settings.c:75 btd/settings/settings.c:84
 #, c-format

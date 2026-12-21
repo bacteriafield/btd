@@ -86,6 +86,16 @@ msgid ""
 "\n"
 "Options these do not know, and every other command, go to dnf5.\n"
 msgstr ""
+"\n"
+"由 dnf5 的快取回答：\n"
+"  info, list, check-upgrade, provides, leaves, repo list\n"
+"\n"
+"透過 libdnf5 執行：\n"
+"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
+"  mark user|dependency|weak, group install|remove|upgrade,\n"
+"  history undo|redo|rollback, makecache, clean\n"
+"\n"
+"這些指令不認識的選項以及其他所有指令都交給 dnf5。\n"
 
 #: btd/cli/cli.c:286
 msgid "avoid running btd as root"
@@ -156,20 +166,20 @@ msgstr "要安裝的套件（例如 1 2 3, 1-3）："
 
 #: btd/cli/transact.c:175
 msgid "The packages will only be downloaded."
-msgstr ""
+msgstr "套件將只會下載。"
 
 #: btd/cli/transact.c:177
 msgid "Is this ok?"
-msgstr ""
+msgstr "確定嗎？"
 
 #: btd/cli/transact.c:449
 #, c-format
 msgid "Removed %zu files and %zu directories, %s in total. %zu errors."
-msgstr ""
+msgstr "已刪除 %zu 個檔案和 %zu 個目錄，共 %s。%zu 個錯誤。"
 
 #: btd/cli/transact.c:453
 msgid "The metadata cache is up to date."
-msgstr ""
+msgstr "中繼資料快取已是最新。"
 
 #: btd/copr/copr.c:135
 msgid "unsupported system: no REDHAT_SUPPORT_PRODUCT_VERSION in /etc/os-release"
@@ -187,37 +197,37 @@ msgstr "請只選擇一個編號"
 #: btd/output/plan.c:198
 #, c-format
 msgid "Total size of inbound packages is %s. Need to download %s."
-msgstr ""
+msgstr "傳入套件的總大小為 %s。需要下載 %s。"
 
 #: btd/output/plan.c:204
 #, c-format
 msgid "After this operation, %s extra will be used (install %s, remove %s)."
-msgstr ""
+msgstr "此操作後，將額外使用 %s（安裝 %s，移除 %s）。"
 
 #: btd/output/plan.c:207
 #, c-format
 msgid "After this operation, %s will be freed (install %s, remove %s)."
-msgstr ""
+msgstr "此操作後，將釋放 %s（安裝 %s，移除 %s）。"
 
 #: btd/output/progress.c:151
 msgid "Verifying the packages"
-msgstr ""
+msgstr "正在驗證套件"
 
 #: btd/output/progress.c:152
 msgid "Preparing the transaction"
-msgstr ""
+msgstr "正在準備交易"
 
 #: btd/output/progress.c:153
 msgid "Installing"
-msgstr ""
+msgstr "正在安裝"
 
 #: btd/output/progress.c:154
 msgid "Removing"
-msgstr ""
+msgstr "正在移除"
 
 #: btd/output/progress.c:155
 msgid "Running the scripts of"
-msgstr ""
+msgstr "正在執行指令稿："
 
 #: btd/settings/settings.c:75 btd/settings/settings.c:84
 #, c-format
