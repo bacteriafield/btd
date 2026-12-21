@@ -14,7 +14,7 @@ from collections.abc import Callable
 from functools import cache, wraps
 from typing import Annotated, Any, Final, TypeAliasType, cast, get_args, get_origin
 
-from btd_harness.paths import built
+from harness.paths import built
 
 # Python types with the C type each one is passed as.
 type Size = Annotated[int, ctypes.c_size_t]

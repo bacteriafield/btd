@@ -8,7 +8,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from btd_harness.native import U64, Error, NativeError, OutPointer, Size, bind, check
+from harness.native import U64, Error, NativeError, OutPointer, Size, bind, check
 
 
 @bind

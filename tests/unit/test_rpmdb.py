@@ -13,8 +13,8 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from btd_harness.native import I64, Error, NativeError, OutPointer, bind, check
-from btd_harness.process import run
+from harness.native import I64, Error, NativeError, OutPointer, bind, check
+from harness.process import run
 
 
 @bind

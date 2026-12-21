@@ -7,7 +7,7 @@ license = "MIT"
 dependencies = []
 
 [project.scripts]
-btd-bench = "btd_harness.bench:main"
+btd-bench = "benchmark.bench:main"
 
 [dependency-groups]
 dev = ["hypothesis>=6.140", "mypy>=1.18", "pytest>=9.0", "pytest-xdist>=3.8", "ruff>=0.14"]
@@ -17,7 +17,10 @@ requires = ["uv_build>=0.9,<0.13"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
-module-root = "harness"
+# Two packages at the root: harness, the tools tests and benchmark share, and
+# benchmark, btd against dnf5.
+module-root = ""
+module-name = ["harness", "benchmark"]
 
 [tool.pytest]
 minversion = "9.0"
@@ -32,7 +35,7 @@ markers = [
 [tool.mypy]
 strict = true
 python_version = "3.14"
-files = ["harness", "tests"]
+files = ["harness", "benchmark", "tests"]
 enable_error_code = ["exhaustive-match", "explicit-override", "ignore-without-code", "possibly-undefined", "redundant-expr", "truthy-bool"]
 warn_unreachable = true
 disable_error_code = ["empty-body"] # native.bind stubs have no body
@@ -58,7 +61,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["btd_harness"]
+known-first-party = ["harness", "benchmark"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = [

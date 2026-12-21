@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from btd_harness.native import Error, NativeError, OutI64, OutPointer, Pointer, bind, check
+from harness.native import Error, NativeError, OutI64, OutPointer, Pointer, bind, check
 
 
 @bind

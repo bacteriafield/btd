@@ -12,7 +12,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from btd_harness.native import U32, Error, NativeError, OutBuffer, OutPointer, Pointer, Size, bind, check
+from harness.native import U32, Error, NativeError, OutBuffer, OutPointer, Pointer, Size, bind, check
 
 PAGE: Final = 1 << 15
 

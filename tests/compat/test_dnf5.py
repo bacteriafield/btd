@@ -8,8 +8,8 @@ from dataclasses import dataclass
 
 import pytest
 
-from btd_harness.process import Output, run
-from btd_harness.terminal import run_in_terminal
+from harness.process import Output, run
+from harness.terminal import run_in_terminal
 
 pytestmark = pytest.mark.fedora
 

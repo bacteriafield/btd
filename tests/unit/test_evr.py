@@ -9,8 +9,8 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from btd_harness.native import bind
-from btd_harness.process import run
+from harness.native import bind
+from harness.process import run
 
 
 class Rel(IntFlag):

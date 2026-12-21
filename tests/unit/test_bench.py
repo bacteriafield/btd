@@ -6,9 +6,9 @@ from collections.abc import Sequence
 
 import pytest
 
-from btd_harness import bench
-from btd_harness.bench import Format, Results, Sample, by_scenario, parse_arguments, report
-from btd_harness.process import Usage, measure
+from benchmark import bench
+from benchmark.bench import Format, Results, Sample, by_scenario, parse_arguments, report
+from harness.process import Usage, measure
 
 
 def sample(scenario: str, tool: str, milliseconds: Sequence[int]) -> Sample:
