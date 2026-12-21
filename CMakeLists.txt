@@ -45,6 +45,7 @@ add_library(btdcore OBJECT
   src/install.c
   src/menu.c
   src/output.c
+  src/plan.c
   src/progress.c
   src/queries.c
   src/rpmdb.c
