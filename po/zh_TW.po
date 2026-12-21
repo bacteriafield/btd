@@ -11,8 +11,8 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #: main.go:309
-msgid "%[1]s is not in the enabled repositories; use owner/project/%[1]s to install it from Copr with -y"
-msgstr "%[1]s 不在已啟用的軟體庫中；若要使用 -y 從 Copr 安裝，請使用 owner/project/%[1]s"
+msgid "%1$s is not in the enabled repositories; use owner/project/%1$s to install it from Copr with -y"
+msgstr "%1$s 不在已啟用的軟體庫中；若要使用 -y 從 Copr 安裝，請使用 owner/project/%1$s"
 
 #: main.go:439
 msgid "%s is a third-party Copr repository: once enabled, it can replace any package on your system."
@@ -72,7 +72,7 @@ msgstr "無效的選擇：%s"
 
 #: main.go:356
 msgid "no package named %s in %s"
-msgstr "%[2]s 中沒有名為 %[1]s 的套件"
+msgstr "%2$s 中沒有名為 %1$s 的套件"
 
 #: main.go:224
 #: main.go:238

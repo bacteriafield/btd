@@ -11,8 +11,8 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
 #: main.go:309
-msgid "%[1]s is not in the enabled repositories; use owner/project/%[1]s to install it from Copr with -y"
-msgstr "%[1]s отсутствует во включённых репозиториях; используйте owner/project/%[1]s, чтобы установить его из Copr с -y"
+msgid "%1$s is not in the enabled repositories; use owner/project/%1$s to install it from Copr with -y"
+msgstr "%1$s отсутствует во включённых репозиториях; используйте owner/project/%1$s, чтобы установить его из Copr с -y"
 
 #: main.go:439
 msgid "%s is a third-party Copr repository: once enabled, it can replace any package on your system."

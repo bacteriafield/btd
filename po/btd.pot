@@ -8,7 +8,7 @@ msgstr ""
 "X-Generator: xgotext\n"
 
 #: main.go:309
-msgid "%[1]s is not in the enabled repositories; use owner/project/%[1]s to install it from Copr with -y"
+msgid "%1$s is not in the enabled repositories; use owner/project/%1$s to install it from Copr with -y"
 msgstr ""
 
 #: main.go:439

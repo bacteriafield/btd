@@ -11,8 +11,8 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: main.go:309
-msgid "%[1]s is not in the enabled repositories; use owner/project/%[1]s to install it from Copr with -y"
-msgstr "%[1]s सक्षम रिपॉज़िटरी में नहीं है; -y के साथ Copr से इंस्टॉल करने के लिए owner/project/%[1]s का उपयोग करें"
+msgid "%1$s is not in the enabled repositories; use owner/project/%1$s to install it from Copr with -y"
+msgstr "%1$s सक्षम रिपॉज़िटरी में नहीं है; -y के साथ Copr से इंस्टॉल करने के लिए owner/project/%1$s का उपयोग करें"
 
 #: main.go:439
 msgid "%s is a third-party Copr repository: once enabled, it can replace any package on your system."
@@ -72,7 +72,7 @@ msgstr "अमान्य चयन: %s"
 
 #: main.go:356
 msgid "no package named %s in %s"
-msgstr "%[2]s में %[1]s नाम का कोई पैकेज नहीं है"
+msgstr "%2$s में %1$s नाम का कोई पैकेज नहीं है"
 
 #: main.go:224
 #: main.go:238
