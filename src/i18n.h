@@ -27,6 +27,3 @@ const char *dnf_plural(const char *domain, const char *one, const char *many, un
 // columns a string takes on a terminal.
 bool i18n_utf8(void);
 size_t text_width(const char *s);
-
-// Undoes what i18n_init changed in the environment, for programs btd runs.
-void i18n_restore_env(void);
