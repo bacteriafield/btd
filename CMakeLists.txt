@@ -36,27 +36,38 @@ pkg_check_modules(LIBDNF5 REQUIRED IMPORTED_TARGET libdnf5>=5.4)
 
 # Everything but main(), so the tests can load it too.
 add_library(btdcore OBJECT
-  btd/cli.c
-  btd/copr.c
-  btd/deps.c
-  btd/dnfconf.c
-  btd/evr.c
-  btd/i18n.c
-  btd/install.c
-  btd/menu.c
-  btd/output.c
-  btd/plan.c
-  btd/progress.c
-  btd/queries.c
-  btd/rpmdb.c
-  btd/run.c
-  btd/sack.c
-  btd/search.c
-  btd/settings.c
+  # The commands: parsing them, and the ones btd answers or runs itself.
+  btd/cli/cli.c
+  btd/cli/install.c
+  btd/cli/queries.c
+  btd/cli/search.c
+  btd/cli/transact.c
+  # The Copr API.
+  btd/copr/copr.c
+  # Translations, btd's own and dnf5's.
+  btd/i18n/i18n.c
+  # Numbered results and the answers picking them.
+  btd/menu/menu.c
+  # Printing packages, transactions and their progress like dnf5.
+  btd/output/output.c
+  btd/output/plan.c
+  btd/output/progress.c
+  # The installed packages, from the rpmdb.
+  btd/rpmdb/rpmdb.c
+  # Running dnf5, and btd itself as root.
+  btd/run/run.c
+  # Queries on dnf5's data: its configuration, caches, versions and the
+  # dependency graph autoremove and leaves walk.
+  btd/sack/deps.c
+  btd/sack/dnfconf.c
+  btd/sack/evr.c
+  btd/sack/sack.c
+  # config.json and the flags that override it.
+  btd/settings/settings.c
+  # Reading dnf5's .solv cache files.
+  btd/solv/solv.c
   btd/sha256.c
-  btd/solv.c
   btd/sqlite.c
-  btd/transact.c
   btd/util.c
 )
 target_compile_options(btdcore PRIVATE -Wconversion)
@@ -125,7 +136,7 @@ endif()
 # .clang-format; format-check only reports what it would change.
 find_program(CLANG_FORMAT clang-format)
 if(CLANG_FORMAT)
-  file(GLOB format_sources CONFIGURE_DEPENDS btd/*.c btd/bridge/*.cpp includes/*.h tests/native/*.[ch])
+  file(GLOB_RECURSE format_sources CONFIGURE_DEPENDS btd/*.c btd/*.cpp includes/*.h tests/native/*.[ch])
   add_custom_target(format COMMAND ${CLANG_FORMAT} -i ${format_sources} VERBATIM)
   add_custom_target(format-check COMMAND ${CLANG_FORMAT} --dry-run -Werror ${format_sources} VERBATIM)
 endif()
