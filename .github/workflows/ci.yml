@@ -12,7 +12,7 @@ permissions:
 
 env:
     # What building btd takes; scripts/deps.sh --build installs the same.
-    BUILD_DEPS: cmake gcc gettext json-c-devel libcurl-devel ninja-build
+    BUILD_DEPS: cmake gcc-c++ gettext json-c-devel libcurl-devel libdnf5-devel ninja-build
 
 jobs:
     lint:

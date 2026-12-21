@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project(btd VERSION 1.0.1 DESCRIPTION "Better Than DNF, an RPM helper" LANGUAGES C)
+project(btd VERSION 1.0.1 DESCRIPTION "Better Than DNF, an RPM helper" LANGUAGES C CXX)
 
 include(GNUInstallDirs)
 include(CTest) # defines BUILD_TESTING
@@ -13,19 +13,26 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 set(CMAKE_C_STANDARD 17)
 set(CMAKE_C_EXTENSIONS OFF)
+set(CMAKE_CXX_STANDARD 20) # for the libdnf5 module, the only part that is not C
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 add_compile_definitions(_GNU_SOURCE)
-add_compile_options(-Wall -Wextra -Wshadow)
+add_compile_options(-Wall -Wextra $<$<COMPILE_LANGUAGE:C>:-Wshadow>)
 if(BTD_SANITIZE)
   add_compile_options(-fsanitize=${BTD_SANITIZE} -fno-omit-frame-pointer -g)
   add_link_options(-fsanitize=${BTD_SANITIZE})
 endif()
 
+# Where btd looks for the libdnf5 module.
+set(BTD_LIBDIR "${CMAKE_INSTALL_FULL_LIBDIR}/btd")
+
 find_package(Threads REQUIRED)
 find_package(PkgConfig REQUIRED)
 find_package(CURL REQUIRED) # only its header: libcurl is loaded when used
 pkg_check_modules(JSONC REQUIRED IMPORTED_TARGET json-c)
+pkg_check_modules(LIBDNF5 REQUIRED IMPORTED_TARGET libdnf5>=5.4)
 
 # Everything but main(), so the tests can load it too.
 add_library(btdcore OBJECT
@@ -52,6 +59,7 @@ add_library(btdcore OBJECT
 target_compile_options(btdcore PRIVATE -Wconversion)
 target_compile_definitions(btdcore PRIVATE
   BTD_VERSION="${BTD_VERSION}"
+  BTD_LIBDIR="${BTD_LIBDIR}"
   LOCALEDIR="${CMAKE_INSTALL_FULL_LOCALEDIR}"
 )
 target_include_directories(btdcore PUBLIC src PRIVATE ${CURL_INCLUDE_DIRS})
@@ -61,6 +69,12 @@ set_target_properties(btdcore PROPERTIES POSITION_INDEPENDENT_CODE ON)
 add_executable(btd src/main.c)
 target_link_libraries(btd PRIVATE btdcore)
 install(TARGETS btd)
+
+# libdnf5 behind a C interface, loaded only for transactions.
+add_library(btd-dnf MODULE src/bridge/bridge.cpp)
+target_link_libraries(btd-dnf PRIVATE PkgConfig::LIBDNF5)
+set_target_properties(btd-dnf PROPERTIES PREFIX "" CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
+install(TARGETS btd-dnf DESTINATION ${CMAKE_INSTALL_LIBDIR}/btd)
 
 # Translations: po/<lang>.po becomes <localedir>/<lang>/LC_MESSAGES/btd.mo.
 find_program(MSGFMT msgfmt REQUIRED)
@@ -107,7 +121,7 @@ endif()
 # .clang-format; format-check only reports what it would change.
 find_program(CLANG_FORMAT clang-format)
 if(CLANG_FORMAT)
-  file(GLOB format_sources CONFIGURE_DEPENDS src/*.[ch] src/*.cpp tests/native/*.[ch])
+  file(GLOB format_sources CONFIGURE_DEPENDS src/*.[ch] src/bridge/*.h src/bridge/*.cpp tests/native/*.[ch])
   add_custom_target(format COMMAND ${CLANG_FORMAT} -i ${format_sources} VERBATIM)
   add_custom_target(format-check COMMAND ${CLANG_FORMAT} --dry-run -Werror ${format_sources} VERBATIM)
 endif()

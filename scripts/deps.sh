@@ -13,7 +13,7 @@ fi
 # dnf5-plugins ships `dnf copr`, which btd uses to enable Copr projects.
 pkgs=(dnf5 dnf5-plugins json-c libcurl)
 if [ "${1:-}" = --build ]; then
-    pkgs+=(cmake gcc gettext json-c-devel libcurl-devel ninja-build)
+    pkgs+=(cmake gcc-c++ gettext json-c-devel libcurl-devel libdnf5-devel ninja-build)
 fi
 
 sudo=()
