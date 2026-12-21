@@ -36,6 +36,7 @@ add_library(btdcore OBJECT
   src/output.c
   src/rpmdb.c
   src/sack.c
+  src/settings.c
   src/sha256.c
   src/solv.c
   src/sqlite.c
