@@ -1,6 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: btd\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 18:38+0000\n"
 "PO-Revision-Date: 2026-10-26 00:00+0000\n"
 "Last-Translator: machine translation, needs review by a native speaker\n"
 "Language-Team: none\n"
@@ -10,100 +12,106 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: main.go:309
+#: src/install.c:89
+#, c-format
 msgid "%1$s is not in the enabled repositories; use owner/project/%1$s to install it from Copr with -y"
 msgstr "%1$s отсутствует во включённых репозиториях; используйте owner/project/%1$s, чтобы установить его из Copr с -y"
 
-#: main.go:439
+#: src/install.c:27
+#, c-format
 msgid "%s is a third-party Copr repository: once enabled, it can replace any package on your system."
 msgstr "%s — сторонний репозиторий Copr: после включения он может заменить любой пакет в вашей системе."
 
-#: main.go:312
+#: src/install.c:93
+#, c-format
 msgid "%s is not in the enabled repositories, searching Copr..."
 msgstr "%s отсутствует во включённых репозиториях, поиск в Copr..."
 
-#: main.go:328
+#: src/install.c:107
 msgid "Copr project to use: "
 msgstr "Проект Copr для использования: "
 
-#: main.go:186
+#: src/search.c:122
+#, c-format
 msgid "Copr search failed, showing the enabled repositories only: %s"
 msgstr "Поиск в Copr не удался, показаны только включённые репозитории: %s"
 
-#: main.go:440
+#: src/install.c:29
+#, c-format
 msgid "Enable %s?"
 msgstr "Включить %s?"
 
-#: main.go:364
+#: src/install.c:63
 msgid "Package to install: "
 msgstr "Пакет для установки: "
 
-#: main.go:243
+#: src/search.c:156
 msgid "Packages to install (e.g. 1 2 3, 1-3): "
 msgstr "Пакеты для установки (например, 1 2 3, 1-3): "
 
-#: main.go:167
+#: src/search.c:106
 msgid "Searching the repositories and Copr..."
 msgstr "Поиск в репозиториях и Copr..."
 
-#: main.go:441
+#: src/install.c:29
 msgid "aborted"
 msgstr "прервано"
 
-#: main.go:103
+#: src/cli.c:267
 msgid "avoid running btd as root"
 msgstr "не запускайте btd от имени root"
 
-#: main.go:565
+#: src/settings.c:184
 msgid "error:"
 msgstr "ошибка:"
 
-#: pkg/settings/config.go:116
+#: src/settings.c:75 src/settings.c:84
+#, c-format
 msgid "failed to read config file '%s': %s"
 msgstr "не удалось прочитать файл конфигурации '%s': %s"
 
-#: main.go:469
+#: src/cli.c:193
+#, c-format
 msgid "flag %s requires a value"
 msgstr "параметру %s требуется значение"
 
-#: pkg/menu/menu.go:53
+#: src/menu.c:51
+#, c-format
 msgid "invalid selection: %s"
 msgstr "неверный выбор: %s"
 
-#: main.go:356
+#: src/install.c:54
+#, c-format
 msgid "no package named %s in %s"
 msgstr "нет пакета с именем %s в %s"
 
-#: main.go:224
-#: main.go:238
+#: src/search.c:136
 msgid "no packages found"
 msgstr "пакеты не найдены"
 
-#: pkg/settings/errors.go:10
+#: src/settings.c:164
+#, c-format
 msgid "no privilege elevator found (tried %s, sudo, run0, doas and pkexec)"
 msgstr "не найдено средство повышения привилегий (проверены %s, sudo, run0, doas и pkexec)"
 
-#: main.go:164
+#: src/search.c:104
 msgid "no search terms given"
 msgstr "не заданы условия поиска"
 
-#: main.go:96
-msgid "panic: %v"
-msgstr "паника: %v"
-
-#: main.go:422
+#: src/menu.c:77
 msgid "pick exactly one number"
 msgstr "выберите ровно один номер"
 
-#: main.go:318
+#: src/install.c:101
+#, c-format
 msgid "target not found: %s"
 msgstr "цель не найдена: %s"
 
-#: pkg/copr/copr.go:109
+#: src/copr.c:135
 msgid "unsupported system: no REDHAT_SUPPORT_PRODUCT_VERSION in /etc/os-release"
 msgstr "неподдерживаемая система: в /etc/os-release нет REDHAT_SUPPORT_PRODUCT_VERSION"
 
-#: main.go:532
+#: src/cli.c:122
 msgid ""
 "usage: btd [command] [options] [targets]\n"
 "\n"
@@ -159,6 +167,6 @@ msgstr ""
 "  --[no-]single-line-results показывает каждый результат в одной строке\n"
 "  --[no-]debug               выводит команды и URL, которые запускает btd\n"
 
-#: main.go:561
+#: src/settings.c:179
 msgid "warning:"
 msgstr "предупреждение:"

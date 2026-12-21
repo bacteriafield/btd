@@ -1,6 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: btd\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 18:38+0000\n"
 "PO-Revision-Date: 2026-10-26 00:00+0000\n"
 "Last-Translator: machine translation, needs review by a native speaker\n"
 "Language-Team: none\n"
@@ -10,100 +12,106 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: main.go:309
+#: src/install.c:89
+#, c-format
 msgid "%1$s is not in the enabled repositories; use owner/project/%1$s to install it from Copr with -y"
 msgstr "%1$s staat niet in de ingeschakelde repository's; gebruik owner/project/%1$s om het met -y uit Copr te installeren"
 
-#: main.go:439
+#: src/install.c:27
+#, c-format
 msgid "%s is a third-party Copr repository: once enabled, it can replace any package on your system."
 msgstr "%s is een Copr-repository van derden: eenmaal ingeschakeld kan het elk pakket op je systeem vervangen."
 
-#: main.go:312
+#: src/install.c:93
+#, c-format
 msgid "%s is not in the enabled repositories, searching Copr..."
 msgstr "%s staat niet in de ingeschakelde repository's, Copr wordt doorzocht..."
 
-#: main.go:328
+#: src/install.c:107
 msgid "Copr project to use: "
 msgstr "Te gebruiken Copr-project: "
 
-#: main.go:186
+#: src/search.c:122
+#, c-format
 msgid "Copr search failed, showing the enabled repositories only: %s"
 msgstr "Zoeken in Copr mislukt, alleen de ingeschakelde repository's worden getoond: %s"
 
-#: main.go:440
+#: src/install.c:29
+#, c-format
 msgid "Enable %s?"
 msgstr "%s inschakelen?"
 
-#: main.go:364
+#: src/install.c:63
 msgid "Package to install: "
 msgstr "Te installeren pakket: "
 
-#: main.go:243
+#: src/search.c:156
 msgid "Packages to install (e.g. 1 2 3, 1-3): "
 msgstr "Te installeren pakketten (bijv. 1 2 3, 1-3): "
 
-#: main.go:167
+#: src/search.c:106
 msgid "Searching the repositories and Copr..."
 msgstr "Repository's en Copr worden doorzocht..."
 
-#: main.go:441
+#: src/install.c:29
 msgid "aborted"
 msgstr "afgebroken"
 
-#: main.go:103
+#: src/cli.c:267
 msgid "avoid running btd as root"
 msgstr "voer btd liever niet uit als root"
 
-#: main.go:565
+#: src/settings.c:184
 msgid "error:"
 msgstr "fout:"
 
-#: pkg/settings/config.go:116
+#: src/settings.c:75 src/settings.c:84
+#, c-format
 msgid "failed to read config file '%s': %s"
 msgstr "kan configuratiebestand '%s' niet lezen: %s"
 
-#: main.go:469
+#: src/cli.c:193
+#, c-format
 msgid "flag %s requires a value"
 msgstr "optie %s vereist een waarde"
 
-#: pkg/menu/menu.go:53
+#: src/menu.c:51
+#, c-format
 msgid "invalid selection: %s"
 msgstr "ongeldige selectie: %s"
 
-#: main.go:356
+#: src/install.c:54
+#, c-format
 msgid "no package named %s in %s"
 msgstr "geen pakket met de naam %s in %s"
 
-#: main.go:224
-#: main.go:238
+#: src/search.c:136
 msgid "no packages found"
 msgstr "geen pakketten gevonden"
 
-#: pkg/settings/errors.go:10
+#: src/settings.c:164
+#, c-format
 msgid "no privilege elevator found (tried %s, sudo, run0, doas and pkexec)"
 msgstr "geen hulpmiddel voor rechtenverhoging gevonden (geprobeerd: %s, sudo, run0, doas en pkexec)"
 
-#: main.go:164
+#: src/search.c:104
 msgid "no search terms given"
 msgstr "geen zoektermen opgegeven"
 
-#: main.go:96
-msgid "panic: %v"
-msgstr "paniek: %v"
-
-#: main.go:422
+#: src/menu.c:77
 msgid "pick exactly one number"
 msgstr "kies precies één nummer"
 
-#: main.go:318
+#: src/install.c:101
+#, c-format
 msgid "target not found: %s"
 msgstr "doel niet gevonden: %s"
 
-#: pkg/copr/copr.go:109
+#: src/copr.c:135
 msgid "unsupported system: no REDHAT_SUPPORT_PRODUCT_VERSION in /etc/os-release"
 msgstr "niet-ondersteund systeem: REDHAT_SUPPORT_PRODUCT_VERSION ontbreekt in /etc/os-release"
 
-#: main.go:532
+#: src/cli.c:122
 msgid ""
 "usage: btd [command] [options] [targets]\n"
 "\n"
@@ -159,6 +167,6 @@ msgstr ""
 "  --[no-]single-line-results toont elk resultaat op één regel\n"
 "  --[no-]debug               toont de opdrachten en URL's die btd uitvoert\n"
 
-#: main.go:561
+#: src/settings.c:179
 msgid "warning:"
 msgstr "waarschuwing:"

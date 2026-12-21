@@ -1,6 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: btd\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 18:38+0000\n"
 "PO-Revision-Date: 2026-10-26 00:00+0000\n"
 "Last-Translator: machine translation, needs review by a native speaker\n"
 "Language-Team: none\n"
@@ -10,100 +12,106 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: main.go:309
+#: src/install.c:89
+#, c-format
 msgid "%1$s is not in the enabled repositories; use owner/project/%1$s to install it from Copr with -y"
 msgstr "%1$s findes ikke i de aktiverede depoter; brug owner/project/%1$s for at installere det fra Copr med -y"
 
-#: main.go:439
+#: src/install.c:27
+#, c-format
 msgid "%s is a third-party Copr repository: once enabled, it can replace any package on your system."
 msgstr "%s er et Copr-depot fra tredjepart: når det er aktiveret, kan det erstatte enhver pakke på dit system."
 
-#: main.go:312
+#: src/install.c:93
+#, c-format
 msgid "%s is not in the enabled repositories, searching Copr..."
 msgstr "%s findes ikke i de aktiverede depoter, søger i Copr..."
 
-#: main.go:328
+#: src/install.c:107
 msgid "Copr project to use: "
 msgstr "Copr-projekt, der skal bruges: "
 
-#: main.go:186
+#: src/search.c:122
+#, c-format
 msgid "Copr search failed, showing the enabled repositories only: %s"
 msgstr "Søgning i Copr mislykkedes, viser kun de aktiverede depoter: %s"
 
-#: main.go:440
+#: src/install.c:29
+#, c-format
 msgid "Enable %s?"
 msgstr "Aktivér %s?"
 
-#: main.go:364
+#: src/install.c:63
 msgid "Package to install: "
 msgstr "Pakke, der skal installeres: "
 
-#: main.go:243
+#: src/search.c:156
 msgid "Packages to install (e.g. 1 2 3, 1-3): "
 msgstr "Pakker, der skal installeres (f.eks. 1 2 3, 1-3): "
 
-#: main.go:167
+#: src/search.c:106
 msgid "Searching the repositories and Copr..."
 msgstr "Søger i depoterne og i Copr..."
 
-#: main.go:441
+#: src/install.c:29
 msgid "aborted"
 msgstr "afbrudt"
 
-#: main.go:103
+#: src/cli.c:267
 msgid "avoid running btd as root"
 msgstr "undgå at køre btd som root"
 
-#: main.go:565
+#: src/settings.c:184
 msgid "error:"
 msgstr "fejl:"
 
-#: pkg/settings/config.go:116
+#: src/settings.c:75 src/settings.c:84
+#, c-format
 msgid "failed to read config file '%s': %s"
 msgstr "kunne ikke læse konfigurationsfilen '%s': %s"
 
-#: main.go:469
+#: src/cli.c:193
+#, c-format
 msgid "flag %s requires a value"
 msgstr "flaget %s kræver en værdi"
 
-#: pkg/menu/menu.go:53
+#: src/menu.c:51
+#, c-format
 msgid "invalid selection: %s"
 msgstr "ugyldigt valg: %s"
 
-#: main.go:356
+#: src/install.c:54
+#, c-format
 msgid "no package named %s in %s"
 msgstr "ingen pakke med navnet %s i %s"
 
-#: main.go:224
-#: main.go:238
+#: src/search.c:136
 msgid "no packages found"
 msgstr "ingen pakker fundet"
 
-#: pkg/settings/errors.go:10
+#: src/settings.c:164
+#, c-format
 msgid "no privilege elevator found (tried %s, sudo, run0, doas and pkexec)"
 msgstr "intet værktøj til rettighedsforøgelse fundet (prøvede %s, sudo, run0, doas og pkexec)"
 
-#: main.go:164
+#: src/search.c:104
 msgid "no search terms given"
 msgstr "ingen søgeord angivet"
 
-#: main.go:96
-msgid "panic: %v"
-msgstr "panik: %v"
-
-#: main.go:422
+#: src/menu.c:77
 msgid "pick exactly one number"
 msgstr "vælg præcis ét nummer"
 
-#: main.go:318
+#: src/install.c:101
+#, c-format
 msgid "target not found: %s"
 msgstr "mål ikke fundet: %s"
 
-#: pkg/copr/copr.go:109
+#: src/copr.c:135
 msgid "unsupported system: no REDHAT_SUPPORT_PRODUCT_VERSION in /etc/os-release"
 msgstr "system ikke understøttet: REDHAT_SUPPORT_PRODUCT_VERSION mangler i /etc/os-release"
 
-#: main.go:532
+#: src/cli.c:122
 msgid ""
 "usage: btd [command] [options] [targets]\n"
 "\n"
@@ -159,6 +167,6 @@ msgstr ""
 "  --[no-]single-line-results viser hvert resultat på én linje\n"
 "  --[no-]debug               udskriver de kommandoer og URL'er, btd kører\n"
 
-#: main.go:561
+#: src/settings.c:179
 msgid "warning:"
 msgstr "advarsel:"

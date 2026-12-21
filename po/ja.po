@@ -1,6 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: btd\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 18:38+0000\n"
 "PO-Revision-Date: 2026-10-26 00:00+0000\n"
 "Last-Translator: machine translation, needs review by a native speaker\n"
 "Language-Team: none\n"
@@ -10,100 +12,106 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: main.go:309
+#: src/install.c:89
+#, c-format
 msgid "%1$s is not in the enabled repositories; use owner/project/%1$s to install it from Copr with -y"
 msgstr "%1$s は有効なリポジトリにありません。-y で Copr からインストールするには owner/project/%1$s を使用してください"
 
-#: main.go:439
+#: src/install.c:27
+#, c-format
 msgid "%s is a third-party Copr repository: once enabled, it can replace any package on your system."
 msgstr "%s はサードパーティの Copr リポジトリです。有効にすると、システム上のどのパッケージでも置き換えられる可能性があります。"
 
-#: main.go:312
+#: src/install.c:93
+#, c-format
 msgid "%s is not in the enabled repositories, searching Copr..."
 msgstr "%s は有効なリポジトリにありません。Copr を検索しています..."
 
-#: main.go:328
+#: src/install.c:107
 msgid "Copr project to use: "
 msgstr "使用する Copr プロジェクト: "
 
-#: main.go:186
+#: src/search.c:122
+#, c-format
 msgid "Copr search failed, showing the enabled repositories only: %s"
 msgstr "Copr の検索に失敗しました。有効なリポジトリのみを表示します: %s"
 
-#: main.go:440
+#: src/install.c:29
+#, c-format
 msgid "Enable %s?"
 msgstr "%s を有効にしますか?"
 
-#: main.go:364
+#: src/install.c:63
 msgid "Package to install: "
 msgstr "インストールするパッケージ: "
 
-#: main.go:243
+#: src/search.c:156
 msgid "Packages to install (e.g. 1 2 3, 1-3): "
 msgstr "インストールするパッケージ (例: 1 2 3, 1-3): "
 
-#: main.go:167
+#: src/search.c:106
 msgid "Searching the repositories and Copr..."
 msgstr "リポジトリと Copr を検索しています..."
 
-#: main.go:441
+#: src/install.c:29
 msgid "aborted"
 msgstr "中止しました"
 
-#: main.go:103
+#: src/cli.c:267
 msgid "avoid running btd as root"
 msgstr "btd を root で実行しないでください"
 
-#: main.go:565
+#: src/settings.c:184
 msgid "error:"
 msgstr "エラー:"
 
-#: pkg/settings/config.go:116
+#: src/settings.c:75 src/settings.c:84
+#, c-format
 msgid "failed to read config file '%s': %s"
 msgstr "設定ファイル '%s' を読み込めませんでした: %s"
 
-#: main.go:469
+#: src/cli.c:193
+#, c-format
 msgid "flag %s requires a value"
 msgstr "フラグ %s には値が必要です"
 
-#: pkg/menu/menu.go:53
+#: src/menu.c:51
+#, c-format
 msgid "invalid selection: %s"
 msgstr "無効な選択です: %s"
 
-#: main.go:356
+#: src/install.c:54
+#, c-format
 msgid "no package named %s in %s"
 msgstr "%s という名前のパッケージは %s にありません"
 
-#: main.go:224
-#: main.go:238
+#: src/search.c:136
 msgid "no packages found"
 msgstr "パッケージが見つかりません"
 
-#: pkg/settings/errors.go:10
+#: src/settings.c:164
+#, c-format
 msgid "no privilege elevator found (tried %s, sudo, run0, doas and pkexec)"
 msgstr "権限昇格ツールが見つかりません (%s, sudo, run0, doas, pkexec を試しました)"
 
-#: main.go:164
+#: src/search.c:104
 msgid "no search terms given"
 msgstr "検索語が指定されていません"
 
-#: main.go:96
-msgid "panic: %v"
-msgstr "パニック: %v"
-
-#: main.go:422
+#: src/menu.c:77
 msgid "pick exactly one number"
 msgstr "番号を 1 つだけ選んでください"
 
-#: main.go:318
+#: src/install.c:101
+#, c-format
 msgid "target not found: %s"
 msgstr "対象が見つかりません: %s"
 
-#: pkg/copr/copr.go:109
+#: src/copr.c:135
 msgid "unsupported system: no REDHAT_SUPPORT_PRODUCT_VERSION in /etc/os-release"
 msgstr "サポートされていないシステムです: /etc/os-release に REDHAT_SUPPORT_PRODUCT_VERSION がありません"
 
-#: main.go:532
+#: src/cli.c:122
 msgid ""
 "usage: btd [command] [options] [targets]\n"
 "\n"
@@ -159,6 +167,6 @@ msgstr ""
 "  --[no-]single-line-results 各結果を 1 行で表示します\n"
 "  --[no-]debug               btd が実行するコマンドと URL を表示します\n"
 
-#: main.go:561
+#: src/settings.c:179
 msgid "warning:"
 msgstr "警告:"

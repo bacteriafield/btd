@@ -1,6 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: btd\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 18:38+0000\n"
 "PO-Revision-Date: 2026-10-26 00:00+0000\n"
 "Last-Translator: machine translation, needs review by a native speaker\n"
 "Language-Team: none\n"
@@ -10,100 +12,106 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: main.go:309
+#: src/install.c:89
+#, c-format
 msgid "%1$s is not in the enabled repositories; use owner/project/%1$s to install it from Copr with -y"
 msgstr "%1$s no está en los repositorios habilitados; use owner/project/%1$s para instalarlo desde Copr con -y"
 
-#: main.go:439
+#: src/install.c:27
+#, c-format
 msgid "%s is a third-party Copr repository: once enabled, it can replace any package on your system."
 msgstr "%s es un repositorio Copr de terceros: una vez habilitado, puede reemplazar cualquier paquete de su sistema."
 
-#: main.go:312
+#: src/install.c:93
+#, c-format
 msgid "%s is not in the enabled repositories, searching Copr..."
 msgstr "%s no está en los repositorios habilitados, buscando en Copr..."
 
-#: main.go:328
+#: src/install.c:107
 msgid "Copr project to use: "
 msgstr "Proyecto Copr a usar: "
 
-#: main.go:186
+#: src/search.c:122
+#, c-format
 msgid "Copr search failed, showing the enabled repositories only: %s"
 msgstr "La búsqueda en Copr falló, mostrando solo los repositorios habilitados: %s"
 
-#: main.go:440
+#: src/install.c:29
+#, c-format
 msgid "Enable %s?"
 msgstr "¿Habilitar %s?"
 
-#: main.go:364
+#: src/install.c:63
 msgid "Package to install: "
 msgstr "Paquete a instalar: "
 
-#: main.go:243
+#: src/search.c:156
 msgid "Packages to install (e.g. 1 2 3, 1-3): "
 msgstr "Paquetes a instalar (p. ej. 1 2 3, 1-3): "
 
-#: main.go:167
+#: src/search.c:106
 msgid "Searching the repositories and Copr..."
 msgstr "Buscando en los repositorios y en Copr..."
 
-#: main.go:441
+#: src/install.c:29
 msgid "aborted"
 msgstr "cancelado"
 
-#: main.go:103
+#: src/cli.c:267
 msgid "avoid running btd as root"
 msgstr "evite ejecutar btd como root"
 
-#: main.go:565
+#: src/settings.c:184
 msgid "error:"
 msgstr "error:"
 
-#: pkg/settings/config.go:116
+#: src/settings.c:75 src/settings.c:84
+#, c-format
 msgid "failed to read config file '%s': %s"
 msgstr "no se pudo leer el archivo de configuración '%s': %s"
 
-#: main.go:469
+#: src/cli.c:193
+#, c-format
 msgid "flag %s requires a value"
 msgstr "la opción %s requiere un valor"
 
-#: pkg/menu/menu.go:53
+#: src/menu.c:51
+#, c-format
 msgid "invalid selection: %s"
 msgstr "selección no válida: %s"
 
-#: main.go:356
+#: src/install.c:54
+#, c-format
 msgid "no package named %s in %s"
 msgstr "no hay ningún paquete llamado %s en %s"
 
-#: main.go:224
-#: main.go:238
+#: src/search.c:136
 msgid "no packages found"
 msgstr "no se encontraron paquetes"
 
-#: pkg/settings/errors.go:10
+#: src/settings.c:164
+#, c-format
 msgid "no privilege elevator found (tried %s, sudo, run0, doas and pkexec)"
 msgstr "no se encontró ninguna herramienta de elevación de privilegios (se probó %s, sudo, run0, doas y pkexec)"
 
-#: main.go:164
+#: src/search.c:104
 msgid "no search terms given"
 msgstr "no se indicaron términos de búsqueda"
 
-#: main.go:96
-msgid "panic: %v"
-msgstr "pánico: %v"
-
-#: main.go:422
+#: src/menu.c:77
 msgid "pick exactly one number"
 msgstr "elija exactamente un número"
 
-#: main.go:318
+#: src/install.c:101
+#, c-format
 msgid "target not found: %s"
 msgstr "objetivo no encontrado: %s"
 
-#: pkg/copr/copr.go:109
+#: src/copr.c:135
 msgid "unsupported system: no REDHAT_SUPPORT_PRODUCT_VERSION in /etc/os-release"
 msgstr "sistema no compatible: falta REDHAT_SUPPORT_PRODUCT_VERSION en /etc/os-release"
 
-#: main.go:532
+#: src/cli.c:122
 msgid ""
 "usage: btd [command] [options] [targets]\n"
 "\n"
@@ -159,6 +167,6 @@ msgstr ""
 "  --[no-]single-line-results muestra cada resultado en una línea\n"
 "  --[no-]debug               muestra los comandos y URLs que ejecuta btd\n"
 
-#: main.go:561
+#: src/settings.c:179
 msgid "warning:"
 msgstr "aviso:"
