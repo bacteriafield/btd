@@ -304,8 +304,12 @@ int cmd_leaves(struct settings *s, const strvec *args) {
         debugf(s, "running dnf5 leaves: %s", err);
         return LET_DNF5;
     }
+    bool weak;
+    if (parse_bool(map_str(&sack.conf.main, "install_weak_deps"), true, &weak)) {
+        return LET_DNF5;
+    }
     struct leaves l = {.pkgs = &installed};
-    depgraph_leaves(g, print_leaves, &l);
+    depgraph_leaves(g, weak, print_leaves, &l);
     return 0;
 }
 

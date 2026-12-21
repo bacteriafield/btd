@@ -82,7 +82,7 @@ static void add_group(void *arg, const uint32_t *members, size_t n) {
 
 const char *ut_graph_leaves(struct builder *b) {
     struct strbuf out = {0};
-    depgraph_leaves(b->g, add_group, &out);
+    depgraph_leaves(b->g, true, add_group, &out);
     return sb_str(&out);
 }
 

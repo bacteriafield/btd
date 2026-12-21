@@ -35,10 +35,12 @@ void depgraph_own(struct depgraph *g, const char *path, uint32_t index);
 // Sets needed[i] for every package reached from those it is already set for.
 void depgraph_needed(struct depgraph *g, bool *needed);
 
-// Groups of packages that no package outside the group requires or
-// recommends: a single package, or several that depend on each other. Calls
-// fn with the members of each.
-void depgraph_leaves(struct depgraph *g, void (*fn)(void *arg, const uint32_t *members, size_t n), void *arg);
+// Groups of packages that no package outside the group requires, or
+// recommends when weak is set: a single package, or several that depend on
+// each other. A dependency that several installed packages satisfy counts for
+// none of them, because any one could go. Calls fn with the members of each.
+void depgraph_leaves(struct depgraph *g, bool weak, void (*fn)(void *arg, const uint32_t *members, size_t n),
+                     void *arg);
 
 // Parses a rich dependency such as "(a >= 1 or (b if c))"; NULL when it is
 // malformed. A single dependency in parentheses is fine too.

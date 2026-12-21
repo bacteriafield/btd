@@ -209,8 +209,13 @@ def test_leaves() -> None:
         Pkg("ping", needs=("pong", "lib")),
         Pkg("pong", needs=("ping",)),
         Pkg("alone", needs=("alone",)),
+        Pkg("libc", needs=("langpack",)),
+        Pkg("portuguese", provides=("langpack",)),
+        Pkg("spanish", provides=("langpack",)),
     ]
-    want = {frozenset({"app"}), frozenset({"ping", "pong"}), frozenset({"alone"})}
+    want = {frozenset({"ping", "pong"})} | {
+        frozenset({name}) for name in ("app", "alone", "libc", "portuguese", "spanish")
+    }
     assert System.of(packages).leaves() == want
 
 
