@@ -102,6 +102,15 @@ def test_same_answer_in_the_c_locale(btd: str, command: str) -> None:
     assert ours == theirs
 
 
+@pytest.mark.parametrize("command", ["info neovim", "list bash neovim", "provides bash"])
+def test_same_answer_in_another_language(btd: str, command: str) -> None:
+    ours, theirs = both(btd, Query(command), env={"LC_ALL": "pt_BR.UTF-8"})
+    assert (sorted(ours.stdout.split("\n\n")), ours.code) == (
+        sorted(theirs.stdout.split("\n\n")),
+        theirs.code,
+    )
+
+
 @pytest.mark.parametrize("command", ["info bash neovim", "list bash curl neovim", "list --installed py*"])
 @pytest.mark.parametrize("columns", [50, 100])
 def test_same_answer_in_a_terminal(btd: str, command: str, columns: int) -> None:
