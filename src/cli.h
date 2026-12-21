@@ -30,8 +30,8 @@ int interactive(struct settings *s, const strvec *terms);
 // install.c
 command_fn cmd_install, cmd_autoremove;
 // transact.c
-command_fn cmd_remove, cmd_upgrade, cmd_downgrade, cmd_reinstall, cmd_distro_sync;
-command_fn cmd_makecache, cmd_clean;
+command_fn cmd_remove, cmd_upgrade, cmd_downgrade, cmd_reinstall, cmd_distro_sync, cmd_swap, cmd_mark;
+command_fn cmd_group, cmd_history, cmd_makecache, cmd_clean;
 // install without looking for Copr projects, and autoremove without checking
 // first whether there is anything to remove.
 command_fn transact_install;
