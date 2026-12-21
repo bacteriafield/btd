@@ -8,7 +8,7 @@ repo=bacteriafield/btd
 "$(dirname "$(readlink -f "$0")")/deps.sh"
 
 if [ "$(uname -m)" != x86_64 ]; then
-    echo "btd releases are x86_64 only; build it with: scripts/deps.sh --build && sudo make install PREFIX=/usr" >&2
+    echo "btd releases are x86_64 only; build it with: scripts/deps.sh --build && cmake -B build -DCMAKE_INSTALL_PREFIX=/usr && cmake --build build && sudo cmake --install build" >&2
     exit 1
 fi
 

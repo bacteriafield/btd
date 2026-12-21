@@ -1,16 +1,14 @@
-# Fedora test box with btd and its translations: make docker-run
-FROM golang:1.27 AS build
+# Fedora test box with btd and its translations:
+#   docker build -t btd . && docker run --rm -it btd
+FROM fedora:latest AS build
+RUN dnf5 -yq install cmake gcc gettext json-c-devel libcurl-devel ninja-build
 WORKDIR /src
 COPY . .
-# PREFIX=/usr points btd at /usr/share/locale, where the .po files go below.
-RUN CGO_ENABLED=0 make build PREFIX=/usr
+RUN cmake -G Ninja -B /build -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_TESTING=OFF && \
+    cmake --build /build && \
+    DESTDIR=/out cmake --install /build --strip
 
 FROM fedora:latest
-COPY --from=build /src/btd /usr/local/bin/btd
-COPY po /tmp/po
-# gotext reads .po files directly, so no msgfmt needed here.
-RUN for po in /tmp/po/*.po; do \
-        dir=/usr/share/locale/$(basename "$po" .po)/LC_MESSAGES; \
-        mkdir -p "$dir" && cp "$po" "$dir/btd.po"; \
-    done && rm -r /tmp/po
+RUN dnf5 -yq install dnf5-plugins json-c && dnf5 clean all
+COPY --from=build /out/ /
 CMD ["bash"]

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs what btd needs to run on Fedora; --build adds what `make install` needs.
+# Installs what btd needs to run on Fedora; --build adds what building it needs.
 #   scripts/deps.sh [--build]
 set -euo pipefail
 
@@ -11,9 +11,9 @@ if [ "${ID:-}" != fedora ]; then
 fi
 
 # dnf5-plugins ships `dnf copr`, which btd uses to enable Copr projects.
-pkgs=(dnf5 dnf5-plugins)
+pkgs=(dnf5 dnf5-plugins json-c libcurl)
 if [ "${1:-}" = --build ]; then
-    pkgs+=(golang make gettext)
+    pkgs+=(cmake gcc gettext json-c-devel libcurl-devel ninja-build)
 fi
 
 sudo=()
