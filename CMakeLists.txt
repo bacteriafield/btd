@@ -48,6 +48,7 @@ install(TARGETS btd)
 # Python tests load. `ctest` runs them all through uv.
 if(BUILD_TESTING)
   add_library(btdtest SHARED
+    tests/native/dnfconf.c
     tests/native/rpmdb.c
     tests/native/solv.c
     tests/native/util.c
