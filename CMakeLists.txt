@@ -33,6 +33,7 @@ add_library(btdcore OBJECT
   src/dnfconf.c
   src/evr.c
   src/i18n.c
+  src/menu.c
   src/output.c
   src/rpmdb.c
   src/sack.c
