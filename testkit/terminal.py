@@ -8,7 +8,7 @@ import termios
 from contextlib import closing
 from io import FileIO
 
-from harness.process import Argv, environment
+from testkit.process import Argv, environment
 
 
 def run_in_terminal(argv: Argv, columns: int, rows: int = 50) -> str:

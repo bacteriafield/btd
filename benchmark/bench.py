@@ -24,8 +24,8 @@ from pathlib import Path
 from typing import Final, NamedTuple, assert_never
 
 from benchmark.chart import Bar, Group, render
-from harness.paths import built
-from harness.process import Argv, Usage, measure, run
+from testkit.paths import built
+from testkit.process import Argv, Usage, measure, run
 
 # btd's Copr search takes 10-17s on Copr's side and dnf5 has nothing to
 # compare it with, so it goes to a closed port and fails at once.

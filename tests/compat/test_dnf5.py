@@ -8,8 +8,8 @@ from dataclasses import dataclass
 
 import pytest
 
-from harness.process import Output, run
-from harness.terminal import run_in_terminal
+from testkit.process import Output, run
+from testkit.terminal import run_in_terminal
 
 pytestmark = pytest.mark.fedora
 

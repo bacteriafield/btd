@@ -11,9 +11,9 @@ from pathlib import Path
 
 import pytest
 
-from harness.paths import build_dir
-from harness.process import Output, run
-from harness.rpmrepo import Package, Repository, SigningKey
+from testkit.paths import build_dir
+from testkit.process import Output, run
+from testkit.rpmrepo import Package, Repository, SigningKey
 
 pytestmark = [pytest.mark.fedora, pytest.mark.root, pytest.mark.changes_system]
 

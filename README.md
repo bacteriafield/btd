@@ -325,7 +325,7 @@ docker build -t btd . && docker run --rm -it btd   # Fedora box with btd
 | `tests/system` | real transactions with packages built on the spot; they change the system, so they only run in a container |
 
 What needs Fedora, root or a container is skipped elsewhere. `tests/native`
-has the C entry points that make internals callable, `harness/` the typed
+has the C entry points that make internals callable, `testkit/` the typed
 tools the tests and the benchmark share, and `benchmark/` the benchmark
 (`btd-bench`) and the chart above.
 

@@ -9,8 +9,8 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from harness.native import U32, Error, NativeError, OutPointer, Pointer, bind, check
-from harness.process import run
+from testkit.native import U32, Error, NativeError, OutPointer, Pointer, bind, check
+from testkit.process import run
 
 
 @bind

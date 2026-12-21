@@ -9,7 +9,7 @@ from typing import Final
 import pytest
 from hypothesis import settings
 
-from harness.paths import built
+from testkit.paths import built
 
 # In CI the machine is set up for every test, so a skipped one would hide a
 # regression.

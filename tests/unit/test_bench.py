@@ -8,7 +8,7 @@ import pytest
 
 from benchmark import bench
 from benchmark.bench import Format, Results, Sample, by_scenario, parse_arguments, report
-from harness.process import Usage, measure
+from testkit.process import Usage, measure
 
 
 def sample(scenario: str, tool: str, milliseconds: Sequence[int]) -> Sample:

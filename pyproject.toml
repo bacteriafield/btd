@@ -1,5 +1,5 @@
 [project]
-name = "btd-harness"
+name = "btd-testkit"
 version = "0.1.0"
 description = "Tests and benchmarks for btd: native code through ctypes, and btd against dnf5"
 requires-python = ">=3.14"
@@ -17,10 +17,10 @@ requires = ["uv_build>=0.9,<0.13"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
-# Two packages at the root: harness, the tools tests and benchmark share, and
+# Two packages at the root: testkit, the tools tests and benchmark share, and
 # benchmark, btd against dnf5.
 module-root = ""
-module-name = ["harness", "benchmark"]
+module-name = ["testkit", "benchmark"]
 
 [tool.pytest]
 minversion = "9.0"
@@ -35,7 +35,7 @@ markers = [
 [tool.mypy]
 strict = true
 python_version = "3.14"
-files = ["harness", "benchmark", "tests"]
+files = ["testkit", "benchmark", "tests"]
 enable_error_code = ["exhaustive-match", "explicit-override", "ignore-without-code", "possibly-undefined", "redundant-expr", "truthy-bool"]
 warn_unreachable = true
 disable_error_code = ["empty-body"] # native.bind stubs have no body
@@ -52,7 +52,7 @@ ignore = [
     "D203",    # conflicts with D211
     "D213",    # conflicts with D212
     "INP001",  # test directories are not packages
-    "S404",    # running programs is what the harness is for
+    "S404",    # running programs is what the testkit is for
     "S603",    # with arguments it builds itself
     "S606",
     "S607",    # found through PATH, as a shell would
@@ -61,7 +61,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["harness", "benchmark"]
+known-first-party = ["testkit", "benchmark"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = [

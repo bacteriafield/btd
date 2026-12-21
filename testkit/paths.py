@@ -9,7 +9,7 @@ REPO: Final = Path(__file__).resolve().parents[1]
 
 
 class BuildNotFoundError(FileNotFoundError):
-    """btd has not been built where the harness looks for it."""
+    """btd has not been built where the tests look for it."""
 
     def __init__(self, path: Path) -> None:
         """Say which file is missing and how to build it."""
