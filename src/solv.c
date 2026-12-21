@@ -1,5 +1,7 @@
 #include "solv.h"
 
+#include <endian.h>
+#include <pthread.h>
 #include <stdlib.h>
 
 #define PAGE_SIZE (1u << 15) // size of a vertical data page
@@ -132,6 +134,29 @@ struct reader {
     bool err;
 };
 
+// Most of the file is only walked over, to find where the next value starts.
+// These look at 8 bytes at a time: a mask has the top bit of a byte set where
+// that byte is the one searched for, the first byte being the lowest.
+#define EACH_BYTE(x) (0x0101010101010101u * (x))
+
+static uint64_t load8(const void *p) {
+    uint64_t v;
+    memcpy(&v, p, 8);
+    return le64toh(v);
+}
+
+static void copy8(void *to, const void *from) {
+    memcpy(to, from, 8);
+}
+
+static uint64_t nul_bytes(uint64_t v) {
+    return (v - EACH_BYTE(1)) & ~v & EACH_BYTE(0x80);
+}
+
+static size_t first_byte(uint64_t mask) {
+    return (size_t)__builtin_ctzll(mask) / 8;
+}
+
 static uint8_t rd_u8(struct reader *r) {
     if (r->p >= r->end) {
         r->err = true;
@@ -207,43 +232,146 @@ static const char *rd_str(struct reader *r) {
     return s;
 }
 
-// Expands the string pool. Each string is stored as the number of bytes it
-// shares with the previous string plus the rest, NUL-terminated.
-static bool read_strings(struct solv *f, struct reader *r) {
-    uint32_t size = rd_u32(r), packed_size = rd_u32(r);
-    const uint8_t *p = rd_bytes(r, packed_size);
-    if (r->err || size >= 0xf0000000u) {
-        return false;
+// Moves past n varints: each ends with the only byte without 0x80.
+static void skip_varints(struct reader *r, uint64_t n) {
+    while (n && r->end - r->p >= 8) {
+        uint64_t ends = ~load8(r->p) >> 7 & EACH_BYTE(1);
+        uint64_t count = ends * EACH_BYTE(1) >> 56;
+        if (count > n) {
+            break;
+        }
+        n -= count;
+        r->p += 8;
     }
-    const uint8_t *end = p + packed_size;
-    f->strs = xmalloc((size_t)size + 1);
+    for (; n && r->p < r->end; r->p++) {
+        n -= !(*r->p & 0x80);
+    }
+    r->err |= n > 0;
+}
+
+// Moves past an id array: elements end with a byte without 0x80, and the
+// last one also lacks 0x40.
+static void skip_idarray(struct reader *r) {
+    for (; r->end - r->p >= 8; r->p += 8) {
+        uint64_t v = load8(r->p), last = ~(v | v << 1) & EACH_BYTE(0x80);
+        if (last) {
+            r->p += first_byte(last) + 1;
+            return;
+        }
+    }
+    while (r->p < r->end && *r->p & 0xc0) {
+        r->p++;
+    }
+    rd_u8(r);
+}
+
+// The string pool, as stored: each string is the number of bytes it shares
+// with the previous one, then the rest, NUL-terminated.
+struct pool {
+    struct solv *f;
+    const uint8_t *p, *end;
+    uint32_t size; // once expanded
+    bool ok;
+};
+
+// Expanding can write this far past the end, to copy 8 bytes at a time.
+#define POOL_SLACK 512
+
+// Appends the rest of a string at *p to out; returns the end of it, or NULL
+// when it does not fit before limit.
+static char *copy_rest(const struct pool *pool, const uint8_t **p, char *out, const char *limit) {
+    const uint8_t *file_end = pool->f->data + pool->f->len, *in = *p;
+    for (; file_end - in >= 8; in += 8, out += 8) {
+        if (out > limit) {
+            return NULL;
+        }
+        uint64_t nul = nul_bytes(load8(in));
+        copy8(out, in);
+        if (nul) {
+            *p = in + first_byte(nul) + 1;
+            out += first_byte(nul) + 1;
+            return *p <= pool->end && out <= limit ? out : NULL;
+        }
+    }
+    while (in < pool->end && out < limit) {
+        *out++ = (char)*in;
+        if (!*in++) {
+            *p = in;
+            return out;
+        }
+    }
+    return NULL;
+}
+
+// Expands the whole string pool, noting where each string starts.
+static void *expand_pool(void *arg) {
+    struct pool *pool = arg;
+    struct solv *f = pool->f;
+    f->strs = xmalloc((size_t)pool->size + POOL_SLACK);
     f->stroff = xmalloc(((size_t)f->numid + 1) * sizeof(uint32_t));
     f->strs[0] = '\0';
     f->stroff[0] = 0;
 
-    char *dest = f->strs, *prev = f->strs, *limit = f->strs + size;
+    char *dest = f->strs, *prev = f->strs, *limit = f->strs + pool->size;
+    const uint8_t *p = pool->p;
     for (uint32_t i = 1; i < f->numid; i++) {
-        if (p >= end) {
-            return false;
+        size_t same = p < pool->end ? *p++ : SIZE_MAX;
+        if (same > (size_t)(dest - prev)) {
+            return NULL;
         }
-        size_t same = *p++;
-        const uint8_t *nul = memchr(p, 0, (size_t)(end - p));
-        if (!nul) {
-            return false;
+        for (size_t k = 0; k < same; k += 8) {
+            copy8(dest + k, prev + k);
         }
-        size_t rest = (size_t)(nul - p) + 1;
-        if (same > (size_t)(dest - prev) || same + rest > (size_t)(limit - dest)) {
-            return false;
+        char *next = copy_rest(pool, &p, dest + same, limit);
+        if (!next) {
+            return NULL;
         }
         f->stroff[i] = (uint32_t)(dest - f->strs);
-        memcpy(dest, prev, same);
-        memcpy(dest + same, p, rest);
-        p = nul + 1;
         prev = dest;
-        dest += same + rest;
+        dest = next;
     }
-    f->stroff[f->numid] = size;
-    return dest == limit;
+    f->stroff[f->numid] = pool->size;
+    pool->ok = dest == limit;
+    return NULL;
+}
+
+// Finds a few strings by id without waiting for the whole pool. ids maps an
+// id to an index in found.
+static bool find_strings(const struct pool *pool, const uint32_t *ids, size_t n, char **found) {
+    uint32_t last = 0;
+    for (size_t i = 0; i < n; i++) {
+        last = ids[i] > last ? ids[i] : last;
+    }
+    if (last >= pool->f->numid) {
+        return false;
+    }
+    uint8_t *wanted = xcalloc((size_t)last + 1, 1);
+    for (size_t i = 0; i < n; i++) {
+        wanted[ids[i]] = 1;
+    }
+    struct strbuf cur = {0}; // the string being looked at, built over the previous one
+    cur.cap = 4096;
+    cur.s = xcalloc(cur.cap + POOL_SLACK, 1);
+    const uint8_t *p = pool->p;
+    bool ok = true;
+    for (uint32_t id = 1; id <= last && ok; id++) {
+        size_t same = p < pool->end ? *p++ : 0;
+        const uint8_t *start = p;
+        char *end = copy_rest(pool, &p, cur.s + same, cur.s + cur.cap);
+        if (!end) { // longer than any attribute name: only skip it
+            const uint8_t *nul = memchr(start, 0, (size_t)(pool->end - start));
+            ok = nul != NULL;
+            p = ok ? nul + 1 : p;
+        }
+        for (size_t i = 0; wanted[id] && i < n; i++) {
+            if (ids[i] == id) {
+                found[i] = xstrdup(cur.s);
+            }
+        }
+    }
+    free(cur.s);
+    free(wanted);
+    return ok;
 }
 
 // The directory tree: a parent marker (minus the parent's number), then the
@@ -268,16 +396,37 @@ static bool read_dirs(struct solv *f, struct reader *r) {
     return !r->err;
 }
 
-static err_t read_keys(struct solv *f, struct reader *r) {
+static err_t read_keys(struct solv *f, struct reader *r, const struct pool *pool) {
     f->keys = xcalloc(f->numkeys, sizeof(*f->keys));
     uint32_t vertical = 0;
+    u32vec ids = {0}; // the name and the type of each key
     for (uint32_t i = 1; i < f->numkeys; i++) {
         struct solv_key *k = &f->keys[i];
-        const char *name = solv_str(f, rd_id(r));
-        const char *type = solv_str(f, rd_id(r));
+        vec_push(&ids, rd_id(r));
+        vec_push(&ids, rd_id(r));
         k->size = rd_id(r);
         uint32_t storage = rd_id(r);
+        if (storage == STORAGE_VERTICAL) {
+            k->vertical = true;
+            k->vertoff = vertical;
+            if (__builtin_add_overflow(vertical, k->size, &vertical)) {
+                return CORRUPT;
+            }
+        } else if (storage != STORAGE_INCORE && storage != STORAGE_SOLVABLE) {
+            return errf("solv: unsupported key storage %u", storage);
+        }
+    }
+    f->npages = (uint32_t)(((uint64_t)vertical + PAGE_SIZE - 1) / PAGE_SIZE);
 
+    char **names = xcalloc(ids.n, sizeof(char *));
+    if (r->err || !find_strings(pool, ids.v, ids.n, names)) {
+        return CORRUPT;
+    }
+    for (uint32_t i = 1; i < f->numkeys; i++) {
+        struct solv_key *k = &f->keys[i];
+        const char *name = names[2 * (i - 1)], *type = names[2 * (i - 1) + 1];
+        name = name ? name : "";
+        type = type ? type : "";
         for (size_t a = 0; a < COUNT(attr_names); a++) {
             if (streq(attr_names[a].name, name)) {
                 k->attr = attr_names[a].attr;
@@ -295,23 +444,10 @@ static err_t read_keys(struct solv *f, struct reader *r) {
         if (k->type == T_UNKNOWN) {
             return errf("solv: unknown key type \"%s\"", type);
         }
-        switch (storage) {
-        case STORAGE_SOLVABLE:
-        case STORAGE_INCORE:
-            break;
-        case STORAGE_VERTICAL:
-            k->vertical = true;
-            k->vertoff = vertical;
-            if (__builtin_add_overflow(vertical, k->size, &vertical)) {
-                return CORRUPT;
-            }
-            break;
-        default:
-            return errf("solv: unsupported key storage %u", storage);
-        }
     }
-    f->npages = (uint32_t)(((uint64_t)vertical + PAGE_SIZE - 1) / PAGE_SIZE);
-    return r->err ? CORRUPT : NULL;
+    free(names);
+    free(ids.v);
+    return NULL;
 }
 
 // Schemata: each is an id array of key indexes; schema 0 is empty.
@@ -388,11 +524,7 @@ static void skip(const struct solv *f, struct reader *r, const struct solv_key *
         return;
     case T_IDARRAY:
     case T_RELIDARRAY:
-        // Elements end with a byte without 0x80; the last one also lacks 0x40.
-        while (r->p < r->end && *r->p & 0xc0) {
-            r->p++;
-        }
-        rd_u8(r);
+        skip_idarray(r);
         return;
     case T_DIRSTRARRAY: // (dir, string) pairs, the end flag on the dir
         while (!eof && !r->err) {
@@ -513,6 +645,33 @@ static bool read_incore(struct solv *f, uint32_t numsolv) {
     return !r.err;
 }
 
+// Everything after the string pool.
+static err_t read_rest(struct solv *f, struct reader *r, const struct pool *pool, uint32_t numsolv) {
+    // Relations are a name, an evr and flags, which are always below 0x80:
+    // for this purpose, three varints.
+    f->packed_rels = r->p;
+    skip_varints(r, 3 * (uint64_t)f->numrel);
+    f->packed_rels_end = r->p;
+    if (r->err || !read_dirs(f, r)) {
+        return CORRUPT;
+    }
+    err_t err = read_keys(f, r, pool);
+    if (err) {
+        return err;
+    }
+    if (!read_schemata(f, r)) {
+        return CORRUPT;
+    }
+    rd_id(r); // the largest record, a buffer size hint
+    f->incore_len = rd_id(r);
+    f->incore = rd_bytes(r, f->incore_len);
+    if (r->err) {
+        return CORRUPT;
+    }
+    err = read_pages(f, r);
+    return err ? err : read_incore(f, numsolv) ? NULL : CORRUPT;
+}
+
 err_t solv_parse(const uint8_t *data, size_t len, struct solv **out) {
     struct solv *f = xcalloc(1, sizeof(*f));
     struct reader r = {.p = data, .end = data + len};
@@ -549,53 +708,53 @@ err_t solv_parse(const uint8_t *data, size_t len, struct solv **out) {
         f->userdata_len = rd_u32(&r);
         f->userdata = rd_bytes(&r, f->userdata_len);
     }
-    if (r.err || !read_strings(f, &r)) {
+    struct pool pool = {.f = f, .size = rd_u32(&r)};
+    uint32_t packed = rd_u32(&r);
+    pool.p = rd_bytes(&r, packed);
+    pool.end = r.p;
+    // A string takes at least a byte once expanded, and shares at most 255.
+    if (r.err || pool.size >= 0xf0000000u || pool.size / 256 > packed) {
         return CORRUPT;
     }
 
-    // Relations: name and evr may point to strings or to earlier relations
-    // (rich dependencies nest).
-    f->rels = xmalloc(((size_t)f->numrel + 1) * sizeof(*f->rels));
-    for (uint32_t i = 0; i < f->numrel; i++) {
-        solv_id name = rd_id(&r), evr = rd_id(&r);
-        if (name >= f->numid + i || evr >= f->numid + i) {
-            return CORRUPT;
-        }
-        f->rels[i] = (struct solv_rel){.name = name, .evr = evr, .flags = rd_u8(&r)};
-    }
-
-    if (!read_dirs(f, &r)) {
-        return CORRUPT;
-    }
-    err_t err = read_keys(f, &r);
-    if (err) {
-        return err;
-    }
-    if (!read_schemata(f, &r)) {
-        return CORRUPT;
-    }
-    rd_id(&r); // the largest record, a buffer size hint
-    f->incore_len = rd_id(&r);
-    f->incore = rd_bytes(&r, f->incore_len);
-    if (r.err) {
-        return CORRUPT;
-    }
-    if ((err = read_pages(f, &r))) {
-        return err;
-    }
-    if (!read_incore(f, numsolv)) {
-        return CORRUPT;
+    // Expanding the strings and walking the packages take about as long and
+    // do not depend on each other: big files do both at once.
+    pthread_t thread;
+    bool threaded = packed > 1 << 18 && pthread_create(&thread, NULL, expand_pool, &pool) == 0;
+    err_t err = read_rest(f, &r, &pool, numsolv);
+    if (threaded) {
+        pthread_join(thread, NULL);
+    } else {
+        expand_pool(&pool);
     }
     *out = f;
-    return NULL;
+    return err ? err : pool.ok ? NULL : CORRUPT;
 }
 
 const char *solv_str(const struct solv *f, solv_id id) {
     return id && id < f->numid ? f->strs + f->stroff[id] : "";
 }
 
+// Name and evr may point to strings or to earlier relations (rich
+// dependencies nest); anything else is read as empty.
+static void decode_rels(struct solv *f) {
+    struct reader r = {.p = f->packed_rels, .end = f->packed_rels_end};
+    f->rels = xmalloc(((size_t)f->numrel + 1) * sizeof(*f->rels));
+    for (uint32_t i = 0; i < f->numrel; i++) {
+        solv_id name = rd_id(&r), evr = rd_id(&r);
+        f->rels[i] = (struct solv_rel){
+            .name = name < f->numid + i ? name : 0, .evr = evr < f->numid + i ? evr : 0, .flags = rd_u8(&r)};
+    }
+}
+
 const struct solv_rel *solv_rel(const struct solv *f, solv_id id) {
-    return id >= f->numid && id - f->numid < f->numrel ? &f->rels[id - f->numid] : NULL;
+    if (id < f->numid || id - f->numid >= f->numrel) {
+        return NULL;
+    }
+    if (!f->rels) {
+        decode_rels((struct solv *)f);
+    }
+    return &f->rels[id - f->numid];
 }
 
 const char *solv_dep_name(const struct solv *f, solv_id id) {

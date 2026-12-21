@@ -16,13 +16,16 @@ set(CMAKE_C_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 add_compile_definitions(_GNU_SOURCE)
-add_compile_options(-Wall -Wextra -Wpedantic -Wshadow)
+add_compile_options(-Wall -Wextra -Wshadow)
 if(BTD_SANITIZE)
   add_compile_options(-fsanitize=${BTD_SANITIZE} -fno-omit-frame-pointer -g)
   add_link_options(-fsanitize=${BTD_SANITIZE})
 endif()
 
 find_package(Threads REQUIRED)
+find_package(PkgConfig REQUIRED)
+find_package(CURL REQUIRED) # only its header: libcurl is loaded when used
+pkg_check_modules(JSONC REQUIRED IMPORTED_TARGET json-c)
 
 # Everything but main(), so the tests can load it too.
 add_library(btdcore OBJECT
@@ -37,8 +40,12 @@ add_library(btdcore OBJECT
   src/util.c
 )
 target_compile_options(btdcore PRIVATE -Wconversion)
-target_include_directories(btdcore PUBLIC src)
-target_link_libraries(btdcore PUBLIC Threads::Threads)
+target_compile_definitions(btdcore PRIVATE
+  BTD_VERSION="${BTD_VERSION}"
+  LOCALEDIR="${CMAKE_INSTALL_FULL_LOCALEDIR}"
+)
+target_include_directories(btdcore PUBLIC src PRIVATE ${CURL_INCLUDE_DIRS})
+target_link_libraries(btdcore PUBLIC Threads::Threads PkgConfig::JSONC ${CMAKE_DL_LIBS})
 set_target_properties(btdcore PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_executable(btd src/main.c)

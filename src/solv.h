@@ -87,8 +87,8 @@ struct solvable {
     uint32_t files_off, files_len; // its file list in the vertical data
 };
 
-// A parsed .solv file. Nothing changes after solv_parse, so threads can
-// share it.
+// A parsed .solv file. Its relations are decoded when a dependency is first
+// looked at, so only one thread at a time can use it.
 struct solv {
     const uint8_t *userdata;
     size_t userdata_len;
@@ -100,7 +100,8 @@ struct solv {
     char *strs;       // expanded string pool, strings separated by NUL
     uint32_t *stroff; // where each string starts in strs
     uint32_t numid;   // number of strings; ids from here on are relations
-    struct solv_rel *rels;
+    const uint8_t *packed_rels, *packed_rels_end;
+    struct solv_rel *rels; // NULL until needed
     uint32_t numrel;
     int32_t *dirs; // per directory: its component's string id, or minus the
                    // parent directory of the entries that follow
