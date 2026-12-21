@@ -1,0 +1,81 @@
+"""Running programs: what they print, how long they take, how much memory they use."""
+
+import os
+import subprocess
+import time
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from typing import Final, Self
+
+type Argv = Sequence[str]
+
+# Lines on stderr that say nothing about the answer: dnf5's progress while it
+# loads repositories, and btd's warning when run as root.
+NOISE: Final = frozenset(
+    {
+        "Updating and loading repositories:",
+        "Repositories loaded.",
+        "warning: avoid running btd as root",
+    }
+)
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Output:
+    """What a program printed and returned."""
+
+    stdout: str
+    stderr: str
+    code: int
+
+    def without_noise(self) -> Self:
+        """Drop the stderr lines that differ on purpose."""
+        kept = (line for line in self.stderr.splitlines(keepends=True) if line.rstrip("\n") not in NOISE)
+        return type(self)(stdout=self.stdout, stderr="".join(kept), code=self.code)
+
+
+def environment(extra: Mapping[str, str] | None = None) -> dict[str, str]:
+    """Return this process's environment in the C locale, plus ``extra``."""
+    return {**os.environ, "LC_ALL": "C.UTF-8", **(extra or {})}
+
+
+def run(argv: Argv, *, stdin: str = "", env: Mapping[str, str] | None = None, timeout: float = 300) -> Output:
+    """Run a program to its end, whatever it returns."""
+    done = subprocess.run(
+        argv,
+        input=stdin,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=timeout,
+        env=environment(env),
+    )
+    return Output(stdout=done.stdout, stderr=done.stderr, code=done.returncode)
+
+
+@dataclass(frozen=True, slots=True, order=True)
+class Usage:
+    """The cost of one run."""
+
+    seconds: float
+    max_rss_kib: int
+
+
+def measure(argv: Argv) -> Usage:
+    """Time one run of a program that must succeed, with its output discarded.
+
+    ``wait4`` reports the peak memory of exactly that child, which
+    ``getrusage`` cannot: it keeps the highest value of every child so far.
+    """
+    null = os.open(os.devnull, os.O_RDWR)
+    try:
+        redirect = [(os.POSIX_SPAWN_DUP2, null, fd) for fd in (0, 1, 2)]
+        start = time.perf_counter()
+        pid = os.posix_spawnp(argv[0], list(argv), environment(), file_actions=redirect)
+        _, status, usage = os.wait4(pid, 0)
+        elapsed = time.perf_counter() - start
+    finally:
+        os.close(null)
+    if code := os.waitstatus_to_exitcode(status):
+        raise subprocess.CalledProcessError(code, list(argv))
+    return Usage(elapsed, usage.ru_maxrss)
