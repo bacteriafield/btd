@@ -16,7 +16,7 @@
 
 #define SYSTEM_CACHE "/var/cache/libdnf5"
 // dnf5 would download metadata before using such a cache.
-#define STALE "repository cache needs a refresh"
+static const char STALE[] = "repository cache needs a refresh";
 
 // Maps a file read-only. dnf5 replaces cache files by renaming new ones over
 // them, so the mapping never changes under btd; it stays until btd exits.
@@ -113,6 +113,7 @@ struct loader {
     struct repo *repo;
     pthread_t thread;
     err_t err;
+    bool stale;
 };
 
 // Finds a usable cache of a repository: the user's own first, then the
@@ -139,6 +140,7 @@ static void *load_repo(void *arg) {
         l->err = open_cache(xasprintf(SYSTEM_CACHE "/%s", name), r, expire, check_age, &l->repo->file);
     }
     if (l->err) {
+        l->stale = l->err == STALE;
         l->err = errf("%s: %s", r->id, l->err);
     }
     return NULL;
@@ -168,12 +170,15 @@ err_t sack_load(struct sack *s) {
             l->thread = 0;
         }
     }
+    s->stale = true;
     for (size_t i = 0; i < s->repos.n; i++) {
         if (loaders[i].thread) {
             pthread_join(loaders[i].thread, NULL);
         }
         err = err ? err : loaders[i].err;
+        s->stale &= !loaders[i].err || loaders[i].stale;
     }
+    s->stale &= err != NULL;
     free(loaders);
     return err;
 }
@@ -378,10 +383,42 @@ struct provided {
     u32vec deps;
 };
 
+// Whether spec names a package: name, name.arch, name-version,
+// name-version-release or name-version-release.arch, the version with or
+// without its epoch.
+static bool names_package(const char *spec, struct pkg p) {
+    const char *name = pkg_name(p);
+    size_t n = strlen(name);
+    if (strncmp(spec, name, n) != 0) {
+        return false;
+    }
+    const char *rest = spec + n, *arch = pkg_arch(p);
+    if (!*rest || (*rest == '.' && streq(rest + 1, arch))) {
+        return true;
+    }
+    if (*rest++ != '-') {
+        return false;
+    }
+    rest += has_prefix(rest, "0:") ? 2 : 0; // the cache leaves out an epoch of 0
+    const char *evr = pkg_evr(p), *vr = evr_no_epoch(evr);
+    const char *forms[] = {evr, vr};
+    for (size_t i = 0; i < COUNT(forms); i++) {
+        size_t full = strlen(forms[i]), version = strcspn(forms[i], "-");
+        if (strncmp(rest, forms[i], full) == 0 &&
+            (!rest[full] || (rest[full] == '.' && streq(rest + full + 1, arch)))) {
+            return true;
+        }
+        if (strlen(rest) == version && strncmp(rest, forms[i], version) == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
 static bool provided_pkg(void *arg, struct pkg p) {
     struct provided *want = arg;
     if (want->names_only) {
-        want->found = streq(pkg_name(p), want->spec);
+        want->found = names_package(want->spec, p);
         return !want->found;
     }
     solv_lookup_deps(p.repo->file, p.s, ATTR_PROVIDES, &want->deps);

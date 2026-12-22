@@ -55,6 +55,7 @@ add_library(btdcore OBJECT
   src/sha256.c
   src/solv.c
   src/sqlite.c
+  src/transact.c
   src/util.c
 )
 target_compile_options(btdcore PRIVATE -Wconversion)

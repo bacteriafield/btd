@@ -13,6 +13,10 @@ int cli_main(int argc, char **argv);
 // dnf5's data read directly, or NULL when dnf5 has to be run instead: stale
 // cache, unsupported configuration... It is loaded once.
 struct sack *native_sack(const struct settings *s);
+// The same, but downloads the repositories' metadata when it is old.
+struct sack *fresh_sack(const struct settings *s);
+// Downloads what is missing or old, through libdnf5; false when it cannot.
+bool refresh_cache(const struct settings *s);
 
 // The commands btd answers itself: args are what follows the command. Each
 // returns an exit code or LET_DNF5.
@@ -25,6 +29,8 @@ command_fn cmd_search;
 int interactive(struct settings *s, const strvec *terms);
 // install.c
 command_fn cmd_install, cmd_autoremove;
+// transact.c
+command_fn cmd_makecache, cmd_clean;
 
 // A package or project to install: a spec, and the Copr project to enable
 // before, if any.

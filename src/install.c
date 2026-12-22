@@ -9,7 +9,7 @@
 // Reports whether an enabled repository provides spec, which covers package
 // names and capabilities such as pkgconfig(gtk4).
 static err_t provided(struct settings *s, const char *spec, bool *yes) {
-    struct sack *sack = native_sack(s);
+    struct sack *sack = fresh_sack(s);
     if (sack && !sack_provided(sack, spec, yes)) {
         return NULL;
     }

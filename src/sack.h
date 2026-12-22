@@ -36,6 +36,7 @@ struct sack {
     vec(struct repo) repos; // the enabled ones
     struct map from_repo;   // installed NEVRA -> the repository it came from
     bool has_from_repo;
+    bool stale; // loading failed only because a cache is missing or old
 };
 
 // Reads the configuration and opens the rpmdb.
@@ -72,9 +73,9 @@ err_t sack_installed(struct sack *s, enum rpm_fields fields, pkgs *out);
 // name.
 void sack_search(const struct sack *s, const strvec *terms, pkgs *out);
 
-// Whether an enabled repository has a package providing spec, a name or
-// capability such as pkgconfig(gtk4). Specs with versions or globs are not
-// supported.
+// Whether an enabled repository has a package that spec is about: its name,
+// with a version or an arch or not, or a capability such as pkgconfig(gtk4).
+// Comparisons and globs are not supported.
 err_t sack_provided(const struct sack *s, const char *spec, bool *provided);
 
 // What list and info show.
