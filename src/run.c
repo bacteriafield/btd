@@ -33,7 +33,6 @@ static _Noreturn void exec_program(const strvec *args) {
     strvec argv = {0};
     argv_add(&argv, args);
     vec_push(&argv, NULL);
-    i18n_restore_env();
     execvp(argv.v[0], argv.v);
     dprintf(STDERR_FILENO, "%s: %s\n", argv.v[0], strerror(errno));
     _exit(errno == ENOENT ? 127 : 126);

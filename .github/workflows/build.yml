@@ -11,36 +11,29 @@ permissions:
 jobs:
     build-x86_64:
         runs-on: ubuntu-latest
+        # btd links Fedora's json-c, so it is built where it runs.
+        container: fedora:latest
 
         steps:
+            - name: Install dependencies
+              run: dnf5 -yq install cmake gcc gettext json-c-devel libcurl-devel ninja-build
+
             - name: Checkout
               uses: actions/checkout@v7
-
-            - name: Install dependencies
-              # msgfmt compiles the translations.
-              run: sudo apt-get update && sudo apt-get install -y gettext
-
-            - name: Install Go
-              uses: actions/setup-go@v7
-              with:
-                  go-version-file: go.mod
 
             - name: Read version
               run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
 
             - name: Build
-              run: make build VERSION="$VERSION" PREFIX=/usr
-              env:
-                  CGO_ENABLED: "0"
-
-            - name: Strip binary
-              run: strip btd
+              run: |
+                  cmake -G Ninja -B build -DCMAKE_INSTALL_PREFIX=/usr -DBTD_VERSION="$VERSION" -DBUILD_TESTING=OFF
+                  cmake --build build
 
             - name: Create archive
               # Laid out from /; scripts/install.sh copies it file by file, since
               # untarring over / would chown / and /usr to the runner user.
               run: |
-                  make install DESTDIR=dist PREFIX=/usr
+                  DESTDIR=dist cmake --install build --strip
                   install -Dm644 LICENSE dist/usr/share/licenses/btd/LICENSE
                   install -Dm644 README.md dist/usr/share/doc/btd/README.md
                   tar -czf "btd-$VERSION-x86_64.tar.gz" -C dist .

@@ -1,6 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: btd\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 18:38+0000\n"
 "PO-Revision-Date: 2026-10-26 00:00+0000\n"
 "Last-Translator: machine translation, needs review by a native speaker\n"
 "Language-Team: none\n"
@@ -10,100 +12,106 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: main.go:309
+#: src/install.c:89
+#, c-format
 msgid "%1$s is not in the enabled repositories; use owner/project/%1$s to install it from Copr with -y"
 msgstr "%1$s ei ole käytössä olevissa ohjelmistolähteissä; käytä owner/project/%1$s asentaaksesi sen Coprista valitsimella -y"
 
-#: main.go:439
+#: src/install.c:27
+#, c-format
 msgid "%s is a third-party Copr repository: once enabled, it can replace any package on your system."
 msgstr "%s on kolmannen osapuolen Copr-ohjelmistolähde: käyttöön otettuna se voi korvata minkä tahansa järjestelmäsi paketin."
 
-#: main.go:312
+#: src/install.c:93
+#, c-format
 msgid "%s is not in the enabled repositories, searching Copr..."
 msgstr "%s ei ole käytössä olevissa ohjelmistolähteissä, haetaan Coprista..."
 
-#: main.go:328
+#: src/install.c:107
 msgid "Copr project to use: "
 msgstr "Käytettävä Copr-projekti: "
 
-#: main.go:186
+#: src/search.c:122
+#, c-format
 msgid "Copr search failed, showing the enabled repositories only: %s"
 msgstr "Haku Coprista epäonnistui, näytetään vain käytössä olevat ohjelmistolähteet: %s"
 
-#: main.go:440
+#: src/install.c:29
+#, c-format
 msgid "Enable %s?"
 msgstr "Otetaanko %s käyttöön?"
 
-#: main.go:364
+#: src/install.c:63
 msgid "Package to install: "
 msgstr "Asennettava paketti: "
 
-#: main.go:243
+#: src/search.c:156
 msgid "Packages to install (e.g. 1 2 3, 1-3): "
 msgstr "Asennettavat paketit (esim. 1 2 3, 1-3): "
 
-#: main.go:167
+#: src/search.c:106
 msgid "Searching the repositories and Copr..."
 msgstr "Haetaan ohjelmistolähteistä ja Coprista..."
 
-#: main.go:441
+#: src/install.c:29
 msgid "aborted"
 msgstr "keskeytetty"
 
-#: main.go:103
+#: src/cli.c:267
 msgid "avoid running btd as root"
 msgstr "vältä btd:n suorittamista root-käyttäjänä"
 
-#: main.go:565
+#: src/settings.c:184
 msgid "error:"
 msgstr "virhe:"
 
-#: pkg/settings/config.go:116
+#: src/settings.c:75 src/settings.c:84
+#, c-format
 msgid "failed to read config file '%s': %s"
 msgstr "asetustiedoston '%s' lukeminen epäonnistui: %s"
 
-#: main.go:469
+#: src/cli.c:193
+#, c-format
 msgid "flag %s requires a value"
 msgstr "valitsin %s vaatii arvon"
 
-#: pkg/menu/menu.go:53
+#: src/menu.c:51
+#, c-format
 msgid "invalid selection: %s"
 msgstr "virheellinen valinta: %s"
 
-#: main.go:356
+#: src/install.c:54
+#, c-format
 msgid "no package named %s in %s"
 msgstr "pakettia nimeltä %s ei ole projektissa %s"
 
-#: main.go:224
-#: main.go:238
+#: src/search.c:136
 msgid "no packages found"
 msgstr "paketteja ei löytynyt"
 
-#: pkg/settings/errors.go:10
+#: src/settings.c:164
+#, c-format
 msgid "no privilege elevator found (tried %s, sudo, run0, doas and pkexec)"
 msgstr "oikeuksien korotustyökalua ei löytynyt (kokeiltiin %s, sudo, run0, doas ja pkexec)"
 
-#: main.go:164
+#: src/search.c:104
 msgid "no search terms given"
 msgstr "hakusanoja ei annettu"
 
-#: main.go:96
-msgid "panic: %v"
-msgstr "paniikki: %v"
-
-#: main.go:422
+#: src/menu.c:77
 msgid "pick exactly one number"
 msgstr "valitse täsmälleen yksi numero"
 
-#: main.go:318
+#: src/install.c:101
+#, c-format
 msgid "target not found: %s"
 msgstr "kohdetta ei löytynyt: %s"
 
-#: pkg/copr/copr.go:109
+#: src/copr.c:135
 msgid "unsupported system: no REDHAT_SUPPORT_PRODUCT_VERSION in /etc/os-release"
 msgstr "järjestelmää ei tueta: REDHAT_SUPPORT_PRODUCT_VERSION puuttuu tiedostosta /etc/os-release"
 
-#: main.go:532
+#: src/cli.c:122
 msgid ""
 "usage: btd [command] [options] [targets]\n"
 "\n"
@@ -159,6 +167,6 @@ msgstr ""
 "  --[no-]single-line-results näyttää jokaisen tuloksen yhdellä rivillä\n"
 "  --[no-]debug               tulostaa btd:n suorittamat komennot ja URL-osoitteet\n"
 
-#: main.go:561
+#: src/settings.c:179
 msgid "warning:"
 msgstr "varoitus:"

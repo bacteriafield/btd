@@ -62,6 +62,28 @@ add_executable(btd src/main.c)
 target_link_libraries(btd PRIVATE btdcore)
 install(TARGETS btd)
 
+# Translations: po/<lang>.po becomes <localedir>/<lang>/LC_MESSAGES/btd.mo.
+find_program(MSGFMT msgfmt REQUIRED)
+file(GLOB po_files CONFIGURE_DEPENDS po/*.po)
+foreach(po IN LISTS po_files)
+  cmake_path(GET po STEM lang)
+  set(mo ${CMAKE_BINARY_DIR}/locale/${lang}/LC_MESSAGES/btd.mo)
+  file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/locale/${lang}/LC_MESSAGES)
+  add_custom_command(OUTPUT ${mo} COMMAND ${MSGFMT} -c -o ${mo} ${po} DEPENDS ${po} VERBATIM)
+  list(APPEND mo_files ${mo})
+endforeach()
+add_custom_target(translations ALL DEPENDS ${mo_files})
+install(DIRECTORY ${CMAKE_BINARY_DIR}/locale/ DESTINATION ${CMAKE_INSTALL_LOCALEDIR})
+
+# `cmake --build build --target pot` collects the messages into po/btd.pot.
+find_program(XGETTEXT xgettext)
+if(XGETTEXT)
+  add_custom_target(pot
+    COMMAND ${XGETTEXT} --from-code=UTF-8 --add-comments=TRANSLATORS --keyword=_ --keyword=N_
+      --package-name=btd --sort-output --no-wrap -o po/btd.pot $<TARGET_PROPERTY:btdcore,SOURCES>
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR} COMMAND_EXPAND_LISTS VERBATIM)
+endif()
+
 # The modules plus the tests' own entry points as a shared library, which the
 # Python tests load. `ctest` runs them all through uv.
 if(BUILD_TESTING)

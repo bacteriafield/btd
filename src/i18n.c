@@ -6,25 +6,11 @@
 #include <wchar.h>
 
 static bool locale_installed;
-static bool set_language;
 
 void i18n_init(void) {
-    const char *language = getenv("LANGUAGE");
     locale_installed = setlocale(LC_ALL, "") != NULL;
-    if (!locale_installed) {
-        // dnf5 falls back to C.UTF-8 and stays untranslated. btd's messages
-        // do not need the locale itself, only to know the language.
+    if (!locale_installed) { // dnf5 falls back to this too, untranslated
         setlocale(LC_ALL, "C.UTF-8");
-        static const char *const vars[] = {"LC_ALL", "LC_MESSAGES", "LANG"};
-        for (size_t i = 0; i < COUNT(vars) && !(language && *language); i++) {
-            language = getenv(vars[i]);
-        }
-        if (language && *language && !getenv("LANGUAGE")) {
-            char *name = xstrndup(language, strcspn(language, ".@")); // pt_BR.UTF-8 -> pt_BR
-            setenv("LANGUAGE", name, 1);
-            free(name);
-            set_language = true;
-        }
     }
     const char *dir = getenv("LOCALE"); // where to look for btd's catalogs instead
     bindtextdomain("btd", dir && *dir ? dir : LOCALEDIR);
@@ -32,12 +18,6 @@ void i18n_init(void) {
     static const char *const domains[] = {DNF5, LIBDNF5, LIBDNF5_CLI};
     for (size_t i = 0; i < COUNT(domains); i++) {
         bindtextdomain(domains[i], "/usr/share/locale");
-    }
-}
-
-void i18n_restore_env(void) {
-    if (set_language) {
-        unsetenv("LANGUAGE");
     }
 }
 

@@ -10,89 +10,82 @@ on:
 permissions:
     contents: read
 
+env:
+    # What building btd takes; scripts/deps.sh --build installs the same.
+    BUILD_DEPS: cmake gcc gettext json-c-devel libcurl-devel ninja-build
+
 jobs:
     lint:
         runs-on: ubuntu-latest
+        container: fedora:latest
         steps:
+            - name: Install tools
+              run: dnf5 -yq install $BUILD_DEPS clang-tools-extra uv
+
             - uses: actions/checkout@v7
 
-            - uses: actions/setup-go@v7
-              with:
-                  go-version-file: go.mod
+            - name: clang-format
+              run: cmake -G Ninja -B build && cmake --build build --target format-check
 
-            - name: gofmt
+            - name: Python style and types
               run: |
-                  unformatted=$(gofmt -l .)
-                  if [ -n "$unformatted" ]; then
-                      echo "not gofmt-formatted:"; echo "$unformatted"; exit 1
-                  fi
-
-            - name: go vet
-              run: go vet ./...
-
-            - uses: golangci/golangci-lint-action@v9
-              with:
-                  version: v2.15
-
-    # Unit tests run anywhere; the ones that need dnf5's cache or an rpmdb skip.
-    test:
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/checkout@v7
-
-            - uses: actions/setup-go@v7
-              with:
-                  go-version-file: go.mod
-
-            - name: Test
-              run: go test -race ./...
+                  uv run ruff check .
+                  uv run ruff format --check .
+                  uv run mypy
 
     # On Fedora, as root, every test runs: the solv and rpmdb readers on the
-    # real cache and database, the comparisons of btd's answers with dnf5's
-    # (benchmark/compat_test.go), and the benchmarks against dnf5.
-    fedora:
+    # real cache and database, and the comparisons of btd's answers with
+    # dnf5's.
+    test:
         runs-on: ubuntu-latest
         container: fedora:latest
         env:
-            # The checkout belongs to another user in the container, so git
-            # cannot stamp the build.
-            GOFLAGS: -buildvcs=false
+            BTD_BUILD_DIR: build
         steps:
-            - name: Install Go and fill dnf5's metadata cache
-              run: dnf -yq install golang && dnf5 -q makecache
+            - name: Install tools and fill dnf5's metadata cache
+              run: dnf5 -yq install $BUILD_DEPS uv && dnf5 -q makecache
 
             - uses: actions/checkout@v7
 
+            - name: Build
+              run: cmake -G Ninja -B build && cmake --build build
+
             - name: Test
-              run: go test -race -v ./...
+              run: uv run pytest -n auto
 
             - name: Benchmark against dnf5
-              run: go test -run '^$' -bench . -benchtime 5x -short ./benchmark | tee bench.txt
-
-            - name: Benchmark summary
-              run: |
-                  awk '
-                  /^Benchmark/ {
-                      split($1, p, "/"); name = substr(p[1], 10); tool = p[2]; sub(/-[0-9]+$/, "", tool)
-                      if (!(name in seen)) { seen[name] = 1; order[++n] = name }
-                      ms[name, tool] = $3 / 1e6
-                  }
-                  END {
-                      print "| Benchmark | dnf5 | btd | Speedup |"
-                      print "|---|---:|---:|---:|"
-                      for (i = 1; i <= n; i++) {
-                          k = order[i]
-                          if (ms[k, "btd"] > 0)
-                              printf "| %s | %.0f ms | %.0f ms | %.1fx |\n", k, ms[k, "dnf5"], ms[k, "btd"], ms[k, "dnf5"] / ms[k, "btd"]
-                      }
-                  }' bench.txt >> "$GITHUB_STEP_SUMMARY"
+              run: uv run btd-bench --format markdown | tee -a "$GITHUB_STEP_SUMMARY"
 
             # The steps above run on a system with nothing to autoremove, as
-            # the autoremove benchmark needs. This one gives it packages to
-            # remove, with rich dependencies and supplements among them, and
-            # checks btd finds exactly the ones dnf5 would remove.
+            # the benchmark needs. This one gives it packages to remove, with
+            # rich dependencies and supplements among them, and checks btd
+            # finds exactly the ones dnf5 would remove.
             - name: Compare autoremove with dnf5 after changing install reasons
               run: |
                   dnf5 -yq install NetworkManager langpacks-pt_BR vim-enhanced
-                  dnf5 -yq mark dependency golang NetworkManager langpacks-pt_BR
-                  go test -count=1 -v -run UnneededMatchesDNF5 ./pkg/sack
+                  dnf5 -yq mark dependency cmake NetworkManager langpacks-pt_BR
+                  uv run pytest tests/unit/test_deps.py -k matches_dnf5
+
+    # The unit tests again with the sanitizers watching every memory access.
+    # Leaks are fine: btd answers one command and exits.
+    sanitizers:
+        runs-on: ubuntu-latest
+        container: fedora:latest
+        env:
+            BTD_BUILD_DIR: build
+            ASAN_OPTIONS: detect_leaks=0
+            UBSAN_OPTIONS: halt_on_error=1
+        steps:
+            - name: Install tools and fill dnf5's metadata cache
+              run: dnf5 -yq install $BUILD_DEPS libasan libubsan uv && dnf5 -q makecache
+
+            - uses: actions/checkout@v7
+
+            - name: Build
+              run: cmake -G Ninja -B build -DBTD_SANITIZE=address,undefined && cmake --build build
+
+            - name: Test
+              run: |
+                  uv sync
+                  libs=$(ldd build/libbtdtest.so | awk '/lib(a|ub)san/ { print $3 }')
+                  LD_PRELOAD=$(echo $libs) .venv/bin/pytest tests/unit

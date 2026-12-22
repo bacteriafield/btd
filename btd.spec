@@ -1,10 +1,3 @@
-# Packaging notes
-#
-#
-# Network: Copr builds run offline by default. Enable "internet access during
-# builds" on the Copr project so go can download the modules from GOPROXY.
-%global debug_package %{nil}
-
 Name:           btd
 Version:        0.0.1
 Release:        1%{?dist}
@@ -14,18 +7,20 @@ URL:            https://github.com/bacteriafield/btd
 # The GitHub archive of tag v<version>; it unpacks to btd-<version>/.
 Source:         %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
 
-# go.mod requires go 1.27, newer than Fedora 44's golang (1.26): %build sets
-# GOTOOLCHAIN=auto, so go downloads the toolchain go.mod names. 1.21 is the
-# first go that can.
-BuildRequires:  golang >= 1.21
+BuildRequires:  cmake
+BuildRequires:  gcc
 # msgfmt compiles the translations in po/ into .mo catalogs.
 BuildRequires:  gettext
-BuildRequires:  make
+BuildRequires:  ninja-build
+BuildRequires:  pkgconfig(json-c)
+BuildRequires:  pkgconfig(libcurl)
 
 # Transactions, and every query btd cannot answer from the cache, go to dnf5.
 Requires:       dnf5
 # `dnf copr enable`, which btd runs to enable a package's Copr project.
 Requires:       dnf5-plugins
+# Loaded at run time, only to talk to Copr.
+Requires:       libcurl%{?_isa}
 
 %description
 btd wraps dnf5 on Fedora: one search over the enabled repositories and
@@ -47,27 +42,19 @@ exactly what dnf5 info prints, with labels from dnf5's own translations.
 
 btd never changes the system itself: installs, upgrades and removals are
 dnf5 transactions, elevated with sudo, run0, doas or pkexec, and any other
-dnf5 command is passed through as is. btd is pure Go: it links neither
-libsolv nor librpm.
+dnf5 command is passed through as is. btd is written in C and links
+neither libsolv nor librpm.
 
 %prep
 %autosetup
 
 %build
-# Modules come from the Go proxy, which is why Copr needs network access.
-export GOPROXY=https://proxy.golang.org,direct
-# Fedora's go.env sets GOTOOLCHAIN=local; auto builds with go.mod's toolchain
-# line (go1.27.2, verified against sum.golang.org), whatever golang the
-# chroot has.
-export GOTOOLCHAIN=auto
-export GOFLAGS=-buildmode=pie
-# PREFIX sets where btd looks for its translations (main.locale), VERSION
-# what btd --version prints (main.btdVersion).
-%make_build PREFIX=%{_prefix} VERSION=%{version}
+# BTD_VERSION is what btd --version prints.
+%cmake -G Ninja -DBTD_VERSION=%{version} -DBUILD_TESTING=OFF
+%cmake_build
 
 %install
-# Installs /usr/bin/btd and /usr/share/locale/<lang>/LC_MESSAGES/btd.mo.
-%make_install PREFIX=%{_prefix}
+%cmake_install
 %find_lang %{name}
 
 %files -f %{name}.lang
