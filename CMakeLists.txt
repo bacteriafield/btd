@@ -26,6 +26,9 @@ find_package(Threads REQUIRED)
 
 # Everything but main(), so the tests can load it too.
 add_library(btdcore OBJECT
+  src/evr.c
+  src/sha256.c
+  src/solv.c
   src/util.c
 )
 target_compile_options(btdcore PRIVATE -Wconversion)
@@ -42,6 +45,7 @@ install(TARGETS btd)
 # Python tests load. `ctest` runs them all through uv.
 if(BUILD_TESTING)
   add_library(btdtest SHARED
+    tests/native/solv.c
     tests/native/util.c
   )
   target_link_libraries(btdtest PRIVATE btdcore)
