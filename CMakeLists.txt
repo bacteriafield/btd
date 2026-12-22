@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.28)
 project(btd VERSION 1.0.1 DESCRIPTION "Better Than DNF, an RPM helper" LANGUAGES C)
 
 include(GNUInstallDirs)
+include(CTest) # defines BUILD_TESTING
 
 # What `btd --version` prints; packages pass the version they build.
 set(BTD_VERSION "${PROJECT_VERSION}" CACHE STRING "Version btd reports")
@@ -37,11 +38,25 @@ target_link_libraries(btd PRIVATE btdcore)
 target_compile_definitions(btd PRIVATE BTD_VERSION="${BTD_VERSION}")
 install(TARGETS btd)
 
+# The modules plus the tests' own entry points as a shared library, which the
+# Python tests load. `ctest` runs them all through uv.
+if(BUILD_TESTING)
+  add_library(btdtest SHARED
+    tests/native/util.c
+  )
+  target_link_libraries(btdtest PRIVATE btdcore)
+  find_program(UV uv)
+  if(UV)
+    add_test(NAME pytest COMMAND ${UV} run pytest WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+    set_tests_properties(pytest PROPERTIES ENVIRONMENT BTD_BUILD_DIR=${CMAKE_BINARY_DIR})
+  endif()
+endif()
+
 # `cmake --build build --target format` rewrites the sources in the style of
 # .clang-format; format-check only reports what it would change.
 find_program(CLANG_FORMAT clang-format)
 if(CLANG_FORMAT)
-  file(GLOB format_sources CONFIGURE_DEPENDS src/*.[ch] src/*.cpp)
+  file(GLOB format_sources CONFIGURE_DEPENDS src/*.[ch] src/*.cpp tests/native/*.[ch])
   add_custom_target(format COMMAND ${CLANG_FORMAT} -i ${format_sources} VERBATIM)
   add_custom_target(format-check COMMAND ${CLANG_FORMAT} --dry-run -Werror ${format_sources} VERBATIM)
 endif()

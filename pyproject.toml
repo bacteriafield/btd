@@ -1,0 +1,67 @@
+[project]
+name = "btd-harness"
+version = "0.1.0"
+description = "Tests and benchmarks for btd: native code through ctypes, and btd against dnf5"
+requires-python = ">=3.14"
+license = "MIT"
+dependencies = []
+
+[project.scripts]
+btd-bench = "btd_harness.bench:main"
+
+[dependency-groups]
+dev = ["hypothesis>=6.140", "mypy>=1.18", "pytest>=9.0", "pytest-xdist>=3.8", "ruff>=0.14"]
+
+[build-system]
+requires = ["uv_build>=0.9,<0.13"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = "harness"
+
+[tool.pytest]
+minversion = "9.0"
+testpaths = ["tests"]
+addopts = ["--strict-markers", "--strict-config", "-ra"]
+markers = [
+    "fedora: needs Fedora with dnf5 and a fresh metadata cache",
+    "root: needs root, for commands that only root may run",
+    "changes_system: installs or removes packages; only run it in a container",
+]
+
+[tool.mypy]
+strict = true
+python_version = "3.14"
+files = ["harness", "tests"]
+enable_error_code = ["exhaustive-match", "explicit-override", "ignore-without-code", "possibly-undefined", "redundant-expr", "truthy-bool"]
+warn_unreachable = true
+disable_error_code = ["empty-body"] # native.bind stubs have no body
+
+[tool.ruff]
+target-version = "py314"
+line-length = 110
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "COM812",  # the formatter places commas
+    "CPY001",  # the license is in LICENSE
+    "D203",    # conflicts with D211
+    "D213",    # conflicts with D212
+    "INP001",  # test directories are not packages
+    "S404",    # running programs is what the harness is for
+    "S603",    # with arguments it builds itself
+    "S607",    # found through PATH, as a shell would
+    "T201",    # the benchmark prints its report
+    "TC",      # annotations are read at run time, by native.bind among others
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["btd_harness"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+    "D103",     # a test's name says what it checks
+    "PLR2004",  # expected values are literals
+    "S101",     # assert is how pytest checks
+]
