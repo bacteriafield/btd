@@ -9,14 +9,17 @@ from typing import Final, Self
 
 type Argv = Sequence[str]
 
+# dnf5's progress while it loads repositories, which depends on what its cache
+# already had: the lines opening and closing it, and between them the progress
+# bars and mirror errors of what it downloads (filelists, the first time a
+# `provides` needs them).
+LOADING: Final = "Updating and loading repositories:"
+LOADED: Final = "Repositories loaded."
+DOWNLOADS: Final = (" ", ">>> ")
+
 # Starts of the stderr lines that say nothing about the answer: dnf5's
 # progress while it loads repositories, and btd's warning when run as root.
-NOISE: Final = (
-    "Updating and loading repositories:",
-    "Last metadata expiration check:",
-    "Repositories loaded.",
-    "warning: avoid running btd as root",
-)
+NOISE: Final = (LOADING, "Last metadata expiration check:", LOADED, "warning: avoid running btd as root")
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -29,7 +32,12 @@ class Output:
 
     def without_noise(self) -> Self:
         """Drop the stderr lines that differ on purpose."""
-        kept = (line for line in self.stderr.splitlines(keepends=True) if not line.startswith(NOISE))
+        kept: list[str] = []
+        loading = False
+        for line in self.stderr.splitlines(keepends=True):
+            loading = line.startswith(LOADING) or (loading and not line.startswith(LOADED))
+            if not line.startswith(NOISE) and not (loading and line.startswith(DOWNLOADS)):
+                kept.append(line)
         return type(self)(stdout=self.stdout, stderr="".join(kept), code=self.code)
 
 
