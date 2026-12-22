@@ -2,6 +2,7 @@
 #include "../../includes/deps.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 
 struct builder {
     struct depgraph *g;
@@ -15,6 +16,7 @@ void ut_graph_own(struct builder *b, const char *path, uint32_t index);
 const char *ut_graph_unneeded(struct builder *b, const char *user);
 const char *ut_graph_leaves(struct builder *b);
 const char *ut_parse_rich(const char *s);
+const char *ut_sort_installed(const char *packages);
 err_t ut_unneeded(char **out);
 
 struct builder *ut_graph_new(void) {
@@ -89,6 +91,26 @@ const char *ut_graph_leaves(struct builder *b) {
 const char *ut_parse_rich(const char *s) {
     const struct dep *d = dep_parse_rich(depgraph_new(), s);
     return d ? dep_str(d) : "";
+}
+
+// packages: words "name:evr:arch:hnum"; the answer: the same words, sorted
+// as installed packages are.
+const char *ut_sort_installed(const char *packages) {
+    strvec words = split(packages, " ");
+    rpmpkgs pkgs = {0};
+    for (size_t i = 0; i < words.n; i++) {
+        strvec f = split(words.v[i], ":");
+        struct rpmpkg *p = xcalloc(1, sizeof(*p));
+        *p = (struct rpmpkg){.name = f.v[0], .evr = f.v[1], .arch = f.v[2], .hnum = (uint32_t)atol(f.v[3])};
+        vec_push(&pkgs, p);
+    }
+    rpmpkgs_sort_installed(&pkgs);
+    struct strbuf out = {0};
+    for (size_t i = 0; i < pkgs.n; i++) {
+        const struct rpmpkg *p = pkgs.v[i];
+        sb_addf(&out, "%s%s:%s:%s:%u", i ? " " : "", p->name, p->evr, p->arch, p->hnum);
+    }
+    return sb_str(&out);
 }
 
 err_t ut_unneeded(char **out) {
