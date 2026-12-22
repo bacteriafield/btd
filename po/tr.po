@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btd\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 19:09+0000\n"
+"POT-Creation-Date: 2026-12-21 22:48+0000\n"
 "PO-Revision-Date: 2026-10-26 00:00+0000\n"
 "Last-Translator: machine translation, needs review by a native speaker\n"
 "Language-Team: none\n"
@@ -12,172 +12,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/cli.c:243
-msgid ""
-"\n"
-"answered from dnf5's cache:\n"
-"  info, list, check-upgrade, provides, leaves, repo list\n"
-"\n"
-"run through libdnf5:\n"
-"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
-"  mark user|dependency|weak, group install|remove|upgrade,\n"
-"  history undo|redo|rollback, makecache, clean\n"
-"\n"
-"Options these do not know, and every other command, go to dnf5.\n"
-msgstr ""
-
-#: src/install.c:89
-#, c-format
-msgid "%1$s is not in the enabled repositories; use owner/project/%1$s to install it from Copr with -y"
-msgstr "%1$s etkin depolarda yok; -y ile Copr'dan kurmak için owner/project/%1$s kullanın"
-
-#: src/install.c:27
-#, c-format
-msgid "%s is a third-party Copr repository: once enabled, it can replace any package on your system."
-msgstr "%s üçüncü taraf bir Copr deposudur: etkinleştirildiğinde sisteminizdeki herhangi bir paketin yerini alabilir."
-
-#: src/install.c:93
-#, c-format
-msgid "%s is not in the enabled repositories, searching Copr..."
-msgstr "%s etkin depolarda yok, Copr'da aranıyor..."
-
-#: src/plan.c:204
-#, c-format
-msgid "After this operation, %s extra will be used (install %s, remove %s)."
-msgstr ""
-
-#: src/plan.c:207
-#, c-format
-msgid "After this operation, %s will be freed (install %s, remove %s)."
-msgstr ""
-
-#: src/install.c:107
-msgid "Copr project to use: "
-msgstr "Kullanılacak Copr projesi: "
-
-#: src/search.c:122
-#, c-format
-msgid "Copr search failed, showing the enabled repositories only: %s"
-msgstr "Copr araması başarısız oldu, yalnızca etkin depolar gösteriliyor: %s"
-
-#: src/install.c:29
-#, c-format
-msgid "Enable %s?"
-msgstr "%s etkinleştirilsin mi?"
-
-#: src/progress.c:153
-msgid "Installing"
-msgstr ""
-
-#: src/transact.c:177
-msgid "Is this ok?"
-msgstr ""
-
-#: src/install.c:63
-msgid "Package to install: "
-msgstr "Kurulacak paket: "
-
-#: src/search.c:156
-msgid "Packages to install (e.g. 1 2 3, 1-3): "
-msgstr "Kurulacak paketler (örn. 1 2 3, 1-3): "
-
-#: src/progress.c:152
-msgid "Preparing the transaction"
-msgstr ""
-
-#: src/transact.c:449
-#, c-format
-msgid "Removed %zu files and %zu directories, %s in total. %zu errors."
-msgstr ""
-
-#: src/progress.c:154
-msgid "Removing"
-msgstr ""
-
-#: src/progress.c:155
-msgid "Running the scripts of"
-msgstr ""
-
-#: src/search.c:106
-msgid "Searching the repositories and Copr..."
-msgstr "Depolarda ve Copr'da aranıyor..."
-
-#: src/transact.c:453
-msgid "The metadata cache is up to date."
-msgstr ""
-
-#: src/transact.c:175
-msgid "The packages will only be downloaded."
-msgstr ""
-
-#: src/plan.c:198
-#, c-format
-msgid "Total size of inbound packages is %s. Need to download %s."
-msgstr ""
-
-#: src/progress.c:151
-msgid "Verifying the packages"
-msgstr ""
-
-#: src/install.c:29 src/transact.c:178
-msgid "aborted"
-msgstr "iptal edildi"
-
-#: src/cli.c:286
-msgid "avoid running btd as root"
-msgstr "btd'yi root olarak çalıştırmaktan kaçının"
-
-#: src/settings.c:184
-msgid "error:"
-msgstr "hata:"
-
-#: src/settings.c:75 src/settings.c:84
-#, c-format
-msgid "failed to read config file '%s': %s"
-msgstr "'%s' yapılandırma dosyası okunamadı: %s"
-
-#: src/cli.c:193
-#, c-format
-msgid "flag %s requires a value"
-msgstr "%s seçeneği bir değer gerektirir"
-
-#: src/menu.c:51
-#, c-format
-msgid "invalid selection: %s"
-msgstr "geçersiz seçim: %s"
-
-#: src/install.c:54
-#, c-format
-msgid "no package named %s in %s"
-msgstr "%s adlı paket %s içinde yok"
-
-#: src/search.c:136
-msgid "no packages found"
-msgstr "paket bulunamadı"
-
-#: src/settings.c:164
-#, c-format
-msgid "no privilege elevator found (tried %s, sudo, run0, doas and pkexec)"
-msgstr "yetki yükseltme aracı bulunamadı (denenenler: %s, sudo, run0, doas ve pkexec)"
-
-#: src/search.c:104
-msgid "no search terms given"
-msgstr "arama terimi verilmedi"
-
-#: src/menu.c:77
-msgid "pick exactly one number"
-msgstr "tam olarak bir numara seçin"
-
-#: src/install.c:101
-#, c-format
-msgid "target not found: %s"
-msgstr "hedef bulunamadı: %s"
-
-#: src/copr.c:135
-msgid "unsupported system: no REDHAT_SUPPORT_PRODUCT_VERSION in /etc/os-release"
-msgstr "desteklenmeyen sistem: /etc/os-release içinde REDHAT_SUPPORT_PRODUCT_VERSION yok"
-
-#: src/cli.c:122
+#: btd/cli/cli.c:122
 msgid ""
 "usage: btd [command] [options] [targets]\n"
 "\n"
@@ -233,6 +68,181 @@ msgstr ""
 "  --[no-]single-line-results her sonucu tek satırda gösterir\n"
 "  --[no-]debug               btd'nin çalıştırdığı komutları ve URL'leri yazdırır\n"
 
-#: src/settings.c:179
+#: btd/cli/cli.c:193
+#, c-format
+msgid "flag %s requires a value"
+msgstr "%s seçeneği bir değer gerektirir"
+
+#: btd/cli/cli.c:243
+msgid ""
+"\n"
+"answered from dnf5's cache:\n"
+"  info, list, check-upgrade, provides, leaves, repo list\n"
+"\n"
+"run through libdnf5:\n"
+"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
+"  mark user|dependency|weak, group install|remove|upgrade,\n"
+"  history undo|redo|rollback, makecache, clean\n"
+"\n"
+"Options these do not know, and every other command, go to dnf5.\n"
+msgstr ""
+"\n"
+"dnf5 önbelleğinden yanıtlanır:\n"
+"  info, list, check-upgrade, provides, leaves, repo list\n"
+"\n"
+"libdnf5 üzerinden çalıştırılır:\n"
+"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
+"  mark user|dependency|weak, group install|remove|upgrade,\n"
+"  history undo|redo|rollback, makecache, clean\n"
+"\n"
+"Bunların bilmediği seçenekler ve diğer tüm komutlar dnf5'e gider.\n"
+
+#: btd/cli/cli.c:286
+msgid "avoid running btd as root"
+msgstr "btd'yi root olarak çalıştırmaktan kaçının"
+
+#: btd/cli/install.c:27
+#, c-format
+msgid "%s is a third-party Copr repository: once enabled, it can replace any package on your system."
+msgstr "%s üçüncü taraf bir Copr deposudur: etkinleştirildiğinde sisteminizdeki herhangi bir paketin yerini alabilir."
+
+#: btd/cli/install.c:29
+#, c-format
+msgid "Enable %s?"
+msgstr "%s etkinleştirilsin mi?"
+
+#: btd/cli/install.c:29 btd/cli/transact.c:178
+msgid "aborted"
+msgstr "iptal edildi"
+
+#: btd/cli/install.c:54
+#, c-format
+msgid "no package named %s in %s"
+msgstr "%s adlı paket %s içinde yok"
+
+#: btd/cli/install.c:63
+msgid "Package to install: "
+msgstr "Kurulacak paket: "
+
+#: btd/cli/install.c:89
+#, c-format
+msgid "%1$s is not in the enabled repositories; use owner/project/%1$s to install it from Copr with -y"
+msgstr "%1$s etkin depolarda yok; -y ile Copr'dan kurmak için owner/project/%1$s kullanın"
+
+#: btd/cli/install.c:93
+#, c-format
+msgid "%s is not in the enabled repositories, searching Copr..."
+msgstr "%s etkin depolarda yok, Copr'da aranıyor..."
+
+#: btd/cli/install.c:101
+#, c-format
+msgid "target not found: %s"
+msgstr "hedef bulunamadı: %s"
+
+#: btd/cli/install.c:107
+msgid "Copr project to use: "
+msgstr "Kullanılacak Copr projesi: "
+
+#: btd/cli/search.c:104
+msgid "no search terms given"
+msgstr "arama terimi verilmedi"
+
+#: btd/cli/search.c:106
+msgid "Searching the repositories and Copr..."
+msgstr "Depolarda ve Copr'da aranıyor..."
+
+#: btd/cli/search.c:122
+#, c-format
+msgid "Copr search failed, showing the enabled repositories only: %s"
+msgstr "Copr araması başarısız oldu, yalnızca etkin depolar gösteriliyor: %s"
+
+#: btd/cli/search.c:136
+msgid "no packages found"
+msgstr "paket bulunamadı"
+
+#: btd/cli/search.c:156
+msgid "Packages to install (e.g. 1 2 3, 1-3): "
+msgstr "Kurulacak paketler (örn. 1 2 3, 1-3): "
+
+#: btd/cli/transact.c:175
+msgid "The packages will only be downloaded."
+msgstr "Paketler yalnızca indirilecek."
+
+#: btd/cli/transact.c:177
+msgid "Is this ok?"
+msgstr "Bu uygun mu?"
+
+#: btd/cli/transact.c:449
+#, c-format
+msgid "Removed %zu files and %zu directories, %s in total. %zu errors."
+msgstr "%zu dosya ve %zu dizin kaldırıldı, toplam %s. %zu hata."
+
+#: btd/cli/transact.c:453
+msgid "The metadata cache is up to date."
+msgstr "Üst veri önbelleği güncel."
+
+#: btd/copr/copr.c:135
+msgid "unsupported system: no REDHAT_SUPPORT_PRODUCT_VERSION in /etc/os-release"
+msgstr "desteklenmeyen sistem: /etc/os-release içinde REDHAT_SUPPORT_PRODUCT_VERSION yok"
+
+#: btd/menu/menu.c:51
+#, c-format
+msgid "invalid selection: %s"
+msgstr "geçersiz seçim: %s"
+
+#: btd/menu/menu.c:77
+msgid "pick exactly one number"
+msgstr "tam olarak bir numara seçin"
+
+#: btd/output/plan.c:198
+#, c-format
+msgid "Total size of inbound packages is %s. Need to download %s."
+msgstr "Gelen paketlerin toplam boyutu %s. %s indirilmesi gerekiyor."
+
+#: btd/output/plan.c:204
+#, c-format
+msgid "After this operation, %s extra will be used (install %s, remove %s)."
+msgstr "Bu işlemden sonra %s ek alan kullanılacak (kurulacak %s, kaldırılacak %s)."
+
+#: btd/output/plan.c:207
+#, c-format
+msgid "After this operation, %s will be freed (install %s, remove %s)."
+msgstr "Bu işlemden sonra %s alan boşalacak (kurulacak %s, kaldırılacak %s)."
+
+#: btd/output/progress.c:151
+msgid "Verifying the packages"
+msgstr "Paketler doğrulanıyor"
+
+#: btd/output/progress.c:152
+msgid "Preparing the transaction"
+msgstr "İşlem hazırlanıyor"
+
+#: btd/output/progress.c:153
+msgid "Installing"
+msgstr "Kuruluyor:"
+
+#: btd/output/progress.c:154
+msgid "Removing"
+msgstr "Kaldırılıyor:"
+
+#: btd/output/progress.c:155
+msgid "Running the scripts of"
+msgstr "Betikler çalıştırılıyor:"
+
+#: btd/settings/settings.c:75 btd/settings/settings.c:84
+#, c-format
+msgid "failed to read config file '%s': %s"
+msgstr "'%s' yapılandırma dosyası okunamadı: %s"
+
+#: btd/settings/settings.c:164
+#, c-format
+msgid "no privilege elevator found (tried %s, sudo, run0, doas and pkexec)"
+msgstr "yetki yükseltme aracı bulunamadı (denenenler: %s, sudo, run0, doas ve pkexec)"
+
+#: btd/settings/settings.c:179
 msgid "warning:"
 msgstr "uyarı:"
+
+#: btd/settings/settings.c:184
+msgid "error:"
+msgstr "hata:"

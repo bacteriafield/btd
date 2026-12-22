@@ -6,7 +6,7 @@ from pathlib import Path
 from hypothesis import given
 from hypothesis import strategies as st
 
-from btd_harness.native import Pointer, bind
+from testkit.native import Pointer, bind
 
 
 @bind

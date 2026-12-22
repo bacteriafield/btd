@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btd\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 19:09+0000\n"
+"POT-Creation-Date: 2026-12-21 22:48+0000\n"
 "PO-Revision-Date: 2026-10-26 00:00+0000\n"
 "Last-Translator: machine translation, needs review by a native speaker\n"
 "Language-Team: none\n"
@@ -12,172 +12,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: src/cli.c:243
-msgid ""
-"\n"
-"answered from dnf5's cache:\n"
-"  info, list, check-upgrade, provides, leaves, repo list\n"
-"\n"
-"run through libdnf5:\n"
-"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
-"  mark user|dependency|weak, group install|remove|upgrade,\n"
-"  history undo|redo|rollback, makecache, clean\n"
-"\n"
-"Options these do not know, and every other command, go to dnf5.\n"
-msgstr ""
-
-#: src/install.c:89
-#, c-format
-msgid "%1$s is not in the enabled repositories; use owner/project/%1$s to install it from Copr with -y"
-msgstr "%1$s은(는) 활성화된 저장소에 없습니다. -y로 Copr에서 설치하려면 owner/project/%1$s을(를) 사용하세요"
-
-#: src/install.c:27
-#, c-format
-msgid "%s is a third-party Copr repository: once enabled, it can replace any package on your system."
-msgstr "%s은(는) 서드파티 Copr 저장소입니다. 활성화하면 시스템의 어떤 패키지든 대체할 수 있습니다."
-
-#: src/install.c:93
-#, c-format
-msgid "%s is not in the enabled repositories, searching Copr..."
-msgstr "%s은(는) 활성화된 저장소에 없어 Copr를 검색합니다..."
-
-#: src/plan.c:204
-#, c-format
-msgid "After this operation, %s extra will be used (install %s, remove %s)."
-msgstr ""
-
-#: src/plan.c:207
-#, c-format
-msgid "After this operation, %s will be freed (install %s, remove %s)."
-msgstr ""
-
-#: src/install.c:107
-msgid "Copr project to use: "
-msgstr "사용할 Copr 프로젝트: "
-
-#: src/search.c:122
-#, c-format
-msgid "Copr search failed, showing the enabled repositories only: %s"
-msgstr "Copr 검색에 실패하여 활성화된 저장소만 표시합니다: %s"
-
-#: src/install.c:29
-#, c-format
-msgid "Enable %s?"
-msgstr "%s을(를) 활성화할까요?"
-
-#: src/progress.c:153
-msgid "Installing"
-msgstr ""
-
-#: src/transact.c:177
-msgid "Is this ok?"
-msgstr ""
-
-#: src/install.c:63
-msgid "Package to install: "
-msgstr "설치할 패키지: "
-
-#: src/search.c:156
-msgid "Packages to install (e.g. 1 2 3, 1-3): "
-msgstr "설치할 패키지 (예: 1 2 3, 1-3): "
-
-#: src/progress.c:152
-msgid "Preparing the transaction"
-msgstr ""
-
-#: src/transact.c:449
-#, c-format
-msgid "Removed %zu files and %zu directories, %s in total. %zu errors."
-msgstr ""
-
-#: src/progress.c:154
-msgid "Removing"
-msgstr ""
-
-#: src/progress.c:155
-msgid "Running the scripts of"
-msgstr ""
-
-#: src/search.c:106
-msgid "Searching the repositories and Copr..."
-msgstr "저장소와 Copr를 검색하는 중..."
-
-#: src/transact.c:453
-msgid "The metadata cache is up to date."
-msgstr ""
-
-#: src/transact.c:175
-msgid "The packages will only be downloaded."
-msgstr ""
-
-#: src/plan.c:198
-#, c-format
-msgid "Total size of inbound packages is %s. Need to download %s."
-msgstr ""
-
-#: src/progress.c:151
-msgid "Verifying the packages"
-msgstr ""
-
-#: src/install.c:29 src/transact.c:178
-msgid "aborted"
-msgstr "중단됨"
-
-#: src/cli.c:286
-msgid "avoid running btd as root"
-msgstr "btd를 root로 실행하지 마세요"
-
-#: src/settings.c:184
-msgid "error:"
-msgstr "오류:"
-
-#: src/settings.c:75 src/settings.c:84
-#, c-format
-msgid "failed to read config file '%s': %s"
-msgstr "설정 파일 '%s'을(를) 읽지 못했습니다: %s"
-
-#: src/cli.c:193
-#, c-format
-msgid "flag %s requires a value"
-msgstr "%s 플래그에는 값이 필요합니다"
-
-#: src/menu.c:51
-#, c-format
-msgid "invalid selection: %s"
-msgstr "잘못된 선택: %s"
-
-#: src/install.c:54
-#, c-format
-msgid "no package named %s in %s"
-msgstr "%s(이)라는 패키지가 %s에 없습니다"
-
-#: src/search.c:136
-msgid "no packages found"
-msgstr "패키지를 찾지 못했습니다"
-
-#: src/settings.c:164
-#, c-format
-msgid "no privilege elevator found (tried %s, sudo, run0, doas and pkexec)"
-msgstr "권한 상승 도구를 찾지 못했습니다 (%s, sudo, run0, doas, pkexec 시도함)"
-
-#: src/search.c:104
-msgid "no search terms given"
-msgstr "검색어가 없습니다"
-
-#: src/menu.c:77
-msgid "pick exactly one number"
-msgstr "번호를 정확히 하나만 고르세요"
-
-#: src/install.c:101
-#, c-format
-msgid "target not found: %s"
-msgstr "대상을 찾을 수 없습니다: %s"
-
-#: src/copr.c:135
-msgid "unsupported system: no REDHAT_SUPPORT_PRODUCT_VERSION in /etc/os-release"
-msgstr "지원하지 않는 시스템: /etc/os-release에 REDHAT_SUPPORT_PRODUCT_VERSION이 없습니다"
-
-#: src/cli.c:122
+#: btd/cli/cli.c:122
 msgid ""
 "usage: btd [command] [options] [targets]\n"
 "\n"
@@ -233,6 +68,181 @@ msgstr ""
 "  --[no-]single-line-results 각 결과를 한 줄로 표시합니다\n"
 "  --[no-]debug               btd가 실행하는 명령과 URL을 출력합니다\n"
 
-#: src/settings.c:179
+#: btd/cli/cli.c:193
+#, c-format
+msgid "flag %s requires a value"
+msgstr "%s 플래그에는 값이 필요합니다"
+
+#: btd/cli/cli.c:243
+msgid ""
+"\n"
+"answered from dnf5's cache:\n"
+"  info, list, check-upgrade, provides, leaves, repo list\n"
+"\n"
+"run through libdnf5:\n"
+"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
+"  mark user|dependency|weak, group install|remove|upgrade,\n"
+"  history undo|redo|rollback, makecache, clean\n"
+"\n"
+"Options these do not know, and every other command, go to dnf5.\n"
+msgstr ""
+"\n"
+"dnf5 캐시에서 응답:\n"
+"  info, list, check-upgrade, provides, leaves, repo list\n"
+"\n"
+"libdnf5로 실행:\n"
+"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
+"  mark user|dependency|weak, group install|remove|upgrade,\n"
+"  history undo|redo|rollback, makecache, clean\n"
+"\n"
+"이 명령들이 모르는 옵션과 다른 모든 명령은 dnf5로 전달됩니다.\n"
+
+#: btd/cli/cli.c:286
+msgid "avoid running btd as root"
+msgstr "btd를 root로 실행하지 마세요"
+
+#: btd/cli/install.c:27
+#, c-format
+msgid "%s is a third-party Copr repository: once enabled, it can replace any package on your system."
+msgstr "%s은(는) 서드파티 Copr 저장소입니다. 활성화하면 시스템의 어떤 패키지든 대체할 수 있습니다."
+
+#: btd/cli/install.c:29
+#, c-format
+msgid "Enable %s?"
+msgstr "%s을(를) 활성화할까요?"
+
+#: btd/cli/install.c:29 btd/cli/transact.c:178
+msgid "aborted"
+msgstr "중단됨"
+
+#: btd/cli/install.c:54
+#, c-format
+msgid "no package named %s in %s"
+msgstr "%s(이)라는 패키지가 %s에 없습니다"
+
+#: btd/cli/install.c:63
+msgid "Package to install: "
+msgstr "설치할 패키지: "
+
+#: btd/cli/install.c:89
+#, c-format
+msgid "%1$s is not in the enabled repositories; use owner/project/%1$s to install it from Copr with -y"
+msgstr "%1$s은(는) 활성화된 저장소에 없습니다. -y로 Copr에서 설치하려면 owner/project/%1$s을(를) 사용하세요"
+
+#: btd/cli/install.c:93
+#, c-format
+msgid "%s is not in the enabled repositories, searching Copr..."
+msgstr "%s은(는) 활성화된 저장소에 없어 Copr를 검색합니다..."
+
+#: btd/cli/install.c:101
+#, c-format
+msgid "target not found: %s"
+msgstr "대상을 찾을 수 없습니다: %s"
+
+#: btd/cli/install.c:107
+msgid "Copr project to use: "
+msgstr "사용할 Copr 프로젝트: "
+
+#: btd/cli/search.c:104
+msgid "no search terms given"
+msgstr "검색어가 없습니다"
+
+#: btd/cli/search.c:106
+msgid "Searching the repositories and Copr..."
+msgstr "저장소와 Copr를 검색하는 중..."
+
+#: btd/cli/search.c:122
+#, c-format
+msgid "Copr search failed, showing the enabled repositories only: %s"
+msgstr "Copr 검색에 실패하여 활성화된 저장소만 표시합니다: %s"
+
+#: btd/cli/search.c:136
+msgid "no packages found"
+msgstr "패키지를 찾지 못했습니다"
+
+#: btd/cli/search.c:156
+msgid "Packages to install (e.g. 1 2 3, 1-3): "
+msgstr "설치할 패키지 (예: 1 2 3, 1-3): "
+
+#: btd/cli/transact.c:175
+msgid "The packages will only be downloaded."
+msgstr "패키지는 다운로드만 합니다."
+
+#: btd/cli/transact.c:177
+msgid "Is this ok?"
+msgstr "계속하시겠습니까?"
+
+#: btd/cli/transact.c:449
+#, c-format
+msgid "Removed %zu files and %zu directories, %s in total. %zu errors."
+msgstr "파일 %zu개와 디렉터리 %zu개를 삭제했습니다. 총 %s. 오류 %zu개."
+
+#: btd/cli/transact.c:453
+msgid "The metadata cache is up to date."
+msgstr "메타데이터 캐시가 최신 상태입니다."
+
+#: btd/copr/copr.c:135
+msgid "unsupported system: no REDHAT_SUPPORT_PRODUCT_VERSION in /etc/os-release"
+msgstr "지원하지 않는 시스템: /etc/os-release에 REDHAT_SUPPORT_PRODUCT_VERSION이 없습니다"
+
+#: btd/menu/menu.c:51
+#, c-format
+msgid "invalid selection: %s"
+msgstr "잘못된 선택: %s"
+
+#: btd/menu/menu.c:77
+msgid "pick exactly one number"
+msgstr "번호를 정확히 하나만 고르세요"
+
+#: btd/output/plan.c:198
+#, c-format
+msgid "Total size of inbound packages is %s. Need to download %s."
+msgstr "받을 패키지의 전체 크기는 %s입니다. %s을(를) 다운로드해야 합니다."
+
+#: btd/output/plan.c:204
+#, c-format
+msgid "After this operation, %s extra will be used (install %s, remove %s)."
+msgstr "이 작업 후 %s이(가) 추가로 사용됩니다 (설치 %s, 제거 %s)."
+
+#: btd/output/plan.c:207
+#, c-format
+msgid "After this operation, %s will be freed (install %s, remove %s)."
+msgstr "이 작업 후 %s이(가) 확보됩니다 (설치 %s, 제거 %s)."
+
+#: btd/output/progress.c:151
+msgid "Verifying the packages"
+msgstr "패키지 확인 중"
+
+#: btd/output/progress.c:152
+msgid "Preparing the transaction"
+msgstr "트랜잭션 준비 중"
+
+#: btd/output/progress.c:153
+msgid "Installing"
+msgstr "설치 중"
+
+#: btd/output/progress.c:154
+msgid "Removing"
+msgstr "제거 중"
+
+#: btd/output/progress.c:155
+msgid "Running the scripts of"
+msgstr "스크립트 실행 중:"
+
+#: btd/settings/settings.c:75 btd/settings/settings.c:84
+#, c-format
+msgid "failed to read config file '%s': %s"
+msgstr "설정 파일 '%s'을(를) 읽지 못했습니다: %s"
+
+#: btd/settings/settings.c:164
+#, c-format
+msgid "no privilege elevator found (tried %s, sudo, run0, doas and pkexec)"
+msgstr "권한 상승 도구를 찾지 못했습니다 (%s, sudo, run0, doas, pkexec 시도함)"
+
+#: btd/settings/settings.c:179
 msgid "warning:"
 msgstr "경고:"
+
+#: btd/settings/settings.c:184
+msgid "error:"
+msgstr "오류:"

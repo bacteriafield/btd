@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btd\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 19:09+0000\n"
+"POT-Creation-Date: 2026-12-21 22:48+0000\n"
 "PO-Revision-Date: 2026-10-26 00:00+0000\n"
 "Last-Translator: machine translation, needs review by a native speaker\n"
 "Language-Team: none\n"
@@ -12,172 +12,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/cli.c:243
-msgid ""
-"\n"
-"answered from dnf5's cache:\n"
-"  info, list, check-upgrade, provides, leaves, repo list\n"
-"\n"
-"run through libdnf5:\n"
-"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
-"  mark user|dependency|weak, group install|remove|upgrade,\n"
-"  history undo|redo|rollback, makecache, clean\n"
-"\n"
-"Options these do not know, and every other command, go to dnf5.\n"
-msgstr ""
-
-#: src/install.c:89
-#, c-format
-msgid "%1$s is not in the enabled repositories; use owner/project/%1$s to install it from Copr with -y"
-msgstr "%1$s ei ole käytössä olevissa ohjelmistolähteissä; käytä owner/project/%1$s asentaaksesi sen Coprista valitsimella -y"
-
-#: src/install.c:27
-#, c-format
-msgid "%s is a third-party Copr repository: once enabled, it can replace any package on your system."
-msgstr "%s on kolmannen osapuolen Copr-ohjelmistolähde: käyttöön otettuna se voi korvata minkä tahansa järjestelmäsi paketin."
-
-#: src/install.c:93
-#, c-format
-msgid "%s is not in the enabled repositories, searching Copr..."
-msgstr "%s ei ole käytössä olevissa ohjelmistolähteissä, haetaan Coprista..."
-
-#: src/plan.c:204
-#, c-format
-msgid "After this operation, %s extra will be used (install %s, remove %s)."
-msgstr ""
-
-#: src/plan.c:207
-#, c-format
-msgid "After this operation, %s will be freed (install %s, remove %s)."
-msgstr ""
-
-#: src/install.c:107
-msgid "Copr project to use: "
-msgstr "Käytettävä Copr-projekti: "
-
-#: src/search.c:122
-#, c-format
-msgid "Copr search failed, showing the enabled repositories only: %s"
-msgstr "Haku Coprista epäonnistui, näytetään vain käytössä olevat ohjelmistolähteet: %s"
-
-#: src/install.c:29
-#, c-format
-msgid "Enable %s?"
-msgstr "Otetaanko %s käyttöön?"
-
-#: src/progress.c:153
-msgid "Installing"
-msgstr ""
-
-#: src/transact.c:177
-msgid "Is this ok?"
-msgstr ""
-
-#: src/install.c:63
-msgid "Package to install: "
-msgstr "Asennettava paketti: "
-
-#: src/search.c:156
-msgid "Packages to install (e.g. 1 2 3, 1-3): "
-msgstr "Asennettavat paketit (esim. 1 2 3, 1-3): "
-
-#: src/progress.c:152
-msgid "Preparing the transaction"
-msgstr ""
-
-#: src/transact.c:449
-#, c-format
-msgid "Removed %zu files and %zu directories, %s in total. %zu errors."
-msgstr ""
-
-#: src/progress.c:154
-msgid "Removing"
-msgstr ""
-
-#: src/progress.c:155
-msgid "Running the scripts of"
-msgstr ""
-
-#: src/search.c:106
-msgid "Searching the repositories and Copr..."
-msgstr "Haetaan ohjelmistolähteistä ja Coprista..."
-
-#: src/transact.c:453
-msgid "The metadata cache is up to date."
-msgstr ""
-
-#: src/transact.c:175
-msgid "The packages will only be downloaded."
-msgstr ""
-
-#: src/plan.c:198
-#, c-format
-msgid "Total size of inbound packages is %s. Need to download %s."
-msgstr ""
-
-#: src/progress.c:151
-msgid "Verifying the packages"
-msgstr ""
-
-#: src/install.c:29 src/transact.c:178
-msgid "aborted"
-msgstr "keskeytetty"
-
-#: src/cli.c:286
-msgid "avoid running btd as root"
-msgstr "vältä btd:n suorittamista root-käyttäjänä"
-
-#: src/settings.c:184
-msgid "error:"
-msgstr "virhe:"
-
-#: src/settings.c:75 src/settings.c:84
-#, c-format
-msgid "failed to read config file '%s': %s"
-msgstr "asetustiedoston '%s' lukeminen epäonnistui: %s"
-
-#: src/cli.c:193
-#, c-format
-msgid "flag %s requires a value"
-msgstr "valitsin %s vaatii arvon"
-
-#: src/menu.c:51
-#, c-format
-msgid "invalid selection: %s"
-msgstr "virheellinen valinta: %s"
-
-#: src/install.c:54
-#, c-format
-msgid "no package named %s in %s"
-msgstr "pakettia nimeltä %s ei ole projektissa %s"
-
-#: src/search.c:136
-msgid "no packages found"
-msgstr "paketteja ei löytynyt"
-
-#: src/settings.c:164
-#, c-format
-msgid "no privilege elevator found (tried %s, sudo, run0, doas and pkexec)"
-msgstr "oikeuksien korotustyökalua ei löytynyt (kokeiltiin %s, sudo, run0, doas ja pkexec)"
-
-#: src/search.c:104
-msgid "no search terms given"
-msgstr "hakusanoja ei annettu"
-
-#: src/menu.c:77
-msgid "pick exactly one number"
-msgstr "valitse täsmälleen yksi numero"
-
-#: src/install.c:101
-#, c-format
-msgid "target not found: %s"
-msgstr "kohdetta ei löytynyt: %s"
-
-#: src/copr.c:135
-msgid "unsupported system: no REDHAT_SUPPORT_PRODUCT_VERSION in /etc/os-release"
-msgstr "järjestelmää ei tueta: REDHAT_SUPPORT_PRODUCT_VERSION puuttuu tiedostosta /etc/os-release"
-
-#: src/cli.c:122
+#: btd/cli/cli.c:122
 msgid ""
 "usage: btd [command] [options] [targets]\n"
 "\n"
@@ -233,6 +68,181 @@ msgstr ""
 "  --[no-]single-line-results näyttää jokaisen tuloksen yhdellä rivillä\n"
 "  --[no-]debug               tulostaa btd:n suorittamat komennot ja URL-osoitteet\n"
 
-#: src/settings.c:179
+#: btd/cli/cli.c:193
+#, c-format
+msgid "flag %s requires a value"
+msgstr "valitsin %s vaatii arvon"
+
+#: btd/cli/cli.c:243
+msgid ""
+"\n"
+"answered from dnf5's cache:\n"
+"  info, list, check-upgrade, provides, leaves, repo list\n"
+"\n"
+"run through libdnf5:\n"
+"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
+"  mark user|dependency|weak, group install|remove|upgrade,\n"
+"  history undo|redo|rollback, makecache, clean\n"
+"\n"
+"Options these do not know, and every other command, go to dnf5.\n"
+msgstr ""
+"\n"
+"vastataan dnf5:n välimuistista:\n"
+"  info, list, check-upgrade, provides, leaves, repo list\n"
+"\n"
+"suoritetaan libdnf5:n kautta:\n"
+"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
+"  mark user|dependency|weak, group install|remove|upgrade,\n"
+"  history undo|redo|rollback, makecache, clean\n"
+"\n"
+"Valitsimet, joita nämä eivät tunne, ja kaikki muut komennot menevät dnf5:lle.\n"
+
+#: btd/cli/cli.c:286
+msgid "avoid running btd as root"
+msgstr "vältä btd:n suorittamista root-käyttäjänä"
+
+#: btd/cli/install.c:27
+#, c-format
+msgid "%s is a third-party Copr repository: once enabled, it can replace any package on your system."
+msgstr "%s on kolmannen osapuolen Copr-ohjelmistolähde: käyttöön otettuna se voi korvata minkä tahansa järjestelmäsi paketin."
+
+#: btd/cli/install.c:29
+#, c-format
+msgid "Enable %s?"
+msgstr "Otetaanko %s käyttöön?"
+
+#: btd/cli/install.c:29 btd/cli/transact.c:178
+msgid "aborted"
+msgstr "keskeytetty"
+
+#: btd/cli/install.c:54
+#, c-format
+msgid "no package named %s in %s"
+msgstr "pakettia nimeltä %s ei ole projektissa %s"
+
+#: btd/cli/install.c:63
+msgid "Package to install: "
+msgstr "Asennettava paketti: "
+
+#: btd/cli/install.c:89
+#, c-format
+msgid "%1$s is not in the enabled repositories; use owner/project/%1$s to install it from Copr with -y"
+msgstr "%1$s ei ole käytössä olevissa ohjelmistolähteissä; käytä owner/project/%1$s asentaaksesi sen Coprista valitsimella -y"
+
+#: btd/cli/install.c:93
+#, c-format
+msgid "%s is not in the enabled repositories, searching Copr..."
+msgstr "%s ei ole käytössä olevissa ohjelmistolähteissä, haetaan Coprista..."
+
+#: btd/cli/install.c:101
+#, c-format
+msgid "target not found: %s"
+msgstr "kohdetta ei löytynyt: %s"
+
+#: btd/cli/install.c:107
+msgid "Copr project to use: "
+msgstr "Käytettävä Copr-projekti: "
+
+#: btd/cli/search.c:104
+msgid "no search terms given"
+msgstr "hakusanoja ei annettu"
+
+#: btd/cli/search.c:106
+msgid "Searching the repositories and Copr..."
+msgstr "Haetaan ohjelmistolähteistä ja Coprista..."
+
+#: btd/cli/search.c:122
+#, c-format
+msgid "Copr search failed, showing the enabled repositories only: %s"
+msgstr "Haku Coprista epäonnistui, näytetään vain käytössä olevat ohjelmistolähteet: %s"
+
+#: btd/cli/search.c:136
+msgid "no packages found"
+msgstr "paketteja ei löytynyt"
+
+#: btd/cli/search.c:156
+msgid "Packages to install (e.g. 1 2 3, 1-3): "
+msgstr "Asennettavat paketit (esim. 1 2 3, 1-3): "
+
+#: btd/cli/transact.c:175
+msgid "The packages will only be downloaded."
+msgstr "Paketit vain ladataan."
+
+#: btd/cli/transact.c:177
+msgid "Is this ok?"
+msgstr "Onko tämä kunnossa?"
+
+#: btd/cli/transact.c:449
+#, c-format
+msgid "Removed %zu files and %zu directories, %s in total. %zu errors."
+msgstr "Poistettiin %zu tiedostoa ja %zu hakemistoa, yhteensä %s. Virheitä %zu."
+
+#: btd/cli/transact.c:453
+msgid "The metadata cache is up to date."
+msgstr "Metatietojen välimuisti on ajan tasalla."
+
+#: btd/copr/copr.c:135
+msgid "unsupported system: no REDHAT_SUPPORT_PRODUCT_VERSION in /etc/os-release"
+msgstr "järjestelmää ei tueta: REDHAT_SUPPORT_PRODUCT_VERSION puuttuu tiedostosta /etc/os-release"
+
+#: btd/menu/menu.c:51
+#, c-format
+msgid "invalid selection: %s"
+msgstr "virheellinen valinta: %s"
+
+#: btd/menu/menu.c:77
+msgid "pick exactly one number"
+msgstr "valitse täsmälleen yksi numero"
+
+#: btd/output/plan.c:198
+#, c-format
+msgid "Total size of inbound packages is %s. Need to download %s."
+msgstr "Saapuvien pakettien kokonaiskoko on %s. Ladattava %s."
+
+#: btd/output/plan.c:204
+#, c-format
+msgid "After this operation, %s extra will be used (install %s, remove %s)."
+msgstr "Tämän toiminnon jälkeen käytetään %s lisää (asennus %s, poisto %s)."
+
+#: btd/output/plan.c:207
+#, c-format
+msgid "After this operation, %s will be freed (install %s, remove %s)."
+msgstr "Tämän toiminnon jälkeen vapautuu %s (asennus %s, poisto %s)."
+
+#: btd/output/progress.c:151
+msgid "Verifying the packages"
+msgstr "Tarkistetaan paketit"
+
+#: btd/output/progress.c:152
+msgid "Preparing the transaction"
+msgstr "Valmistellaan transaktiota"
+
+#: btd/output/progress.c:153
+msgid "Installing"
+msgstr "Asennetaan"
+
+#: btd/output/progress.c:154
+msgid "Removing"
+msgstr "Poistetaan"
+
+#: btd/output/progress.c:155
+msgid "Running the scripts of"
+msgstr "Suoritetaan skriptit paketille"
+
+#: btd/settings/settings.c:75 btd/settings/settings.c:84
+#, c-format
+msgid "failed to read config file '%s': %s"
+msgstr "asetustiedoston '%s' lukeminen epäonnistui: %s"
+
+#: btd/settings/settings.c:164
+#, c-format
+msgid "no privilege elevator found (tried %s, sudo, run0, doas and pkexec)"
+msgstr "oikeuksien korotustyökalua ei löytynyt (kokeiltiin %s, sudo, run0, doas ja pkexec)"
+
+#: btd/settings/settings.c:179
 msgid "warning:"
 msgstr "varoitus:"
+
+#: btd/settings/settings.c:184
+msgid "error:"
+msgstr "virhe:"

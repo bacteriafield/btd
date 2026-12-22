@@ -1,5 +1,5 @@
 // Entry points for the tests of the SQLite reader and the rpmdb.
-#include "rpmdb.h"
+#include "../../includes/rpmdb.h"
 
 err_t ut_sqlite_dump(const char *path, const char *table, char **out);
 err_t ut_sqlite_get(const char *path, const char *table, int64_t rowid, char **out);

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btd\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 19:09+0000\n"
+"POT-Creation-Date: 2026-12-21 22:48+0000\n"
 "PO-Revision-Date: 2026-10-26 00:00+0000\n"
 "Last-Translator: machine translation, needs review by a native speaker\n"
 "Language-Team: none\n"
@@ -12,172 +12,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/cli.c:243
-msgid ""
-"\n"
-"answered from dnf5's cache:\n"
-"  info, list, check-upgrade, provides, leaves, repo list\n"
-"\n"
-"run through libdnf5:\n"
-"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
-"  mark user|dependency|weak, group install|remove|upgrade,\n"
-"  history undo|redo|rollback, makecache, clean\n"
-"\n"
-"Options these do not know, and every other command, go to dnf5.\n"
-msgstr ""
-
-#: src/install.c:89
-#, c-format
-msgid "%1$s is not in the enabled repositories; use owner/project/%1$s to install it from Copr with -y"
-msgstr "%1$s no és als repositoris habilitats; utilitzeu owner/project/%1$s per instal·lar-lo des de Copr amb -y"
-
-#: src/install.c:27
-#, c-format
-msgid "%s is a third-party Copr repository: once enabled, it can replace any package on your system."
-msgstr "%s és un repositori Copr de tercers: un cop habilitat, pot substituir qualsevol paquet del sistema."
-
-#: src/install.c:93
-#, c-format
-msgid "%s is not in the enabled repositories, searching Copr..."
-msgstr "%s no és als repositoris habilitats, s'està cercant a Copr..."
-
-#: src/plan.c:204
-#, c-format
-msgid "After this operation, %s extra will be used (install %s, remove %s)."
-msgstr ""
-
-#: src/plan.c:207
-#, c-format
-msgid "After this operation, %s will be freed (install %s, remove %s)."
-msgstr ""
-
-#: src/install.c:107
-msgid "Copr project to use: "
-msgstr "Projecte Copr a utilitzar: "
-
-#: src/search.c:122
-#, c-format
-msgid "Copr search failed, showing the enabled repositories only: %s"
-msgstr "La cerca a Copr ha fallat, només es mostren els repositoris habilitats: %s"
-
-#: src/install.c:29
-#, c-format
-msgid "Enable %s?"
-msgstr "Voleu habilitar %s?"
-
-#: src/progress.c:153
-msgid "Installing"
-msgstr ""
-
-#: src/transact.c:177
-msgid "Is this ok?"
-msgstr ""
-
-#: src/install.c:63
-msgid "Package to install: "
-msgstr "Paquet a instal·lar: "
-
-#: src/search.c:156
-msgid "Packages to install (e.g. 1 2 3, 1-3): "
-msgstr "Paquets a instal·lar (p. ex. 1 2 3, 1-3): "
-
-#: src/progress.c:152
-msgid "Preparing the transaction"
-msgstr ""
-
-#: src/transact.c:449
-#, c-format
-msgid "Removed %zu files and %zu directories, %s in total. %zu errors."
-msgstr ""
-
-#: src/progress.c:154
-msgid "Removing"
-msgstr ""
-
-#: src/progress.c:155
-msgid "Running the scripts of"
-msgstr ""
-
-#: src/search.c:106
-msgid "Searching the repositories and Copr..."
-msgstr "S'està cercant als repositoris i a Copr..."
-
-#: src/transact.c:453
-msgid "The metadata cache is up to date."
-msgstr ""
-
-#: src/transact.c:175
-msgid "The packages will only be downloaded."
-msgstr ""
-
-#: src/plan.c:198
-#, c-format
-msgid "Total size of inbound packages is %s. Need to download %s."
-msgstr ""
-
-#: src/progress.c:151
-msgid "Verifying the packages"
-msgstr ""
-
-#: src/install.c:29 src/transact.c:178
-msgid "aborted"
-msgstr "cancel·lat"
-
-#: src/cli.c:286
-msgid "avoid running btd as root"
-msgstr "eviteu executar btd com a root"
-
-#: src/settings.c:184
-msgid "error:"
-msgstr "error:"
-
-#: src/settings.c:75 src/settings.c:84
-#, c-format
-msgid "failed to read config file '%s': %s"
-msgstr "no s'ha pogut llegir el fitxer de configuració '%s': %s"
-
-#: src/cli.c:193
-#, c-format
-msgid "flag %s requires a value"
-msgstr "l'opció %s necessita un valor"
-
-#: src/menu.c:51
-#, c-format
-msgid "invalid selection: %s"
-msgstr "selecció no vàlida: %s"
-
-#: src/install.c:54
-#, c-format
-msgid "no package named %s in %s"
-msgstr "no hi ha cap paquet anomenat %s a %s"
-
-#: src/search.c:136
-msgid "no packages found"
-msgstr "no s'ha trobat cap paquet"
-
-#: src/settings.c:164
-#, c-format
-msgid "no privilege elevator found (tried %s, sudo, run0, doas and pkexec)"
-msgstr "no s'ha trobat cap eina d'elevació de privilegis (s'ha provat %s, sudo, run0, doas i pkexec)"
-
-#: src/search.c:104
-msgid "no search terms given"
-msgstr "no s'ha indicat cap terme de cerca"
-
-#: src/menu.c:77
-msgid "pick exactly one number"
-msgstr "trieu exactament un número"
-
-#: src/install.c:101
-#, c-format
-msgid "target not found: %s"
-msgstr "no s'ha trobat l'objectiu: %s"
-
-#: src/copr.c:135
-msgid "unsupported system: no REDHAT_SUPPORT_PRODUCT_VERSION in /etc/os-release"
-msgstr "sistema no compatible: falta REDHAT_SUPPORT_PRODUCT_VERSION a /etc/os-release"
-
-#: src/cli.c:122
+#: btd/cli/cli.c:122
 msgid ""
 "usage: btd [command] [options] [targets]\n"
 "\n"
@@ -233,6 +68,181 @@ msgstr ""
 "  --[no-]single-line-results mostra cada resultat en una línia\n"
 "  --[no-]debug               mostra les ordres i URL que executa btd\n"
 
-#: src/settings.c:179
+#: btd/cli/cli.c:193
+#, c-format
+msgid "flag %s requires a value"
+msgstr "l'opció %s necessita un valor"
+
+#: btd/cli/cli.c:243
+msgid ""
+"\n"
+"answered from dnf5's cache:\n"
+"  info, list, check-upgrade, provides, leaves, repo list\n"
+"\n"
+"run through libdnf5:\n"
+"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
+"  mark user|dependency|weak, group install|remove|upgrade,\n"
+"  history undo|redo|rollback, makecache, clean\n"
+"\n"
+"Options these do not know, and every other command, go to dnf5.\n"
+msgstr ""
+"\n"
+"es responen des de la memòria cau del dnf5:\n"
+"  info, list, check-upgrade, provides, leaves, repo list\n"
+"\n"
+"s'executen amb la libdnf5:\n"
+"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
+"  mark user|dependency|weak, group install|remove|upgrade,\n"
+"  history undo|redo|rollback, makecache, clean\n"
+"\n"
+"Les opcions que aquestes ordres no coneixen, i qualsevol altra ordre, van al dnf5.\n"
+
+#: btd/cli/cli.c:286
+msgid "avoid running btd as root"
+msgstr "eviteu executar btd com a root"
+
+#: btd/cli/install.c:27
+#, c-format
+msgid "%s is a third-party Copr repository: once enabled, it can replace any package on your system."
+msgstr "%s és un repositori Copr de tercers: un cop habilitat, pot substituir qualsevol paquet del sistema."
+
+#: btd/cli/install.c:29
+#, c-format
+msgid "Enable %s?"
+msgstr "Voleu habilitar %s?"
+
+#: btd/cli/install.c:29 btd/cli/transact.c:178
+msgid "aborted"
+msgstr "cancel·lat"
+
+#: btd/cli/install.c:54
+#, c-format
+msgid "no package named %s in %s"
+msgstr "no hi ha cap paquet anomenat %s a %s"
+
+#: btd/cli/install.c:63
+msgid "Package to install: "
+msgstr "Paquet a instal·lar: "
+
+#: btd/cli/install.c:89
+#, c-format
+msgid "%1$s is not in the enabled repositories; use owner/project/%1$s to install it from Copr with -y"
+msgstr "%1$s no és als repositoris habilitats; utilitzeu owner/project/%1$s per instal·lar-lo des de Copr amb -y"
+
+#: btd/cli/install.c:93
+#, c-format
+msgid "%s is not in the enabled repositories, searching Copr..."
+msgstr "%s no és als repositoris habilitats, s'està cercant a Copr..."
+
+#: btd/cli/install.c:101
+#, c-format
+msgid "target not found: %s"
+msgstr "no s'ha trobat l'objectiu: %s"
+
+#: btd/cli/install.c:107
+msgid "Copr project to use: "
+msgstr "Projecte Copr a utilitzar: "
+
+#: btd/cli/search.c:104
+msgid "no search terms given"
+msgstr "no s'ha indicat cap terme de cerca"
+
+#: btd/cli/search.c:106
+msgid "Searching the repositories and Copr..."
+msgstr "S'està cercant als repositoris i a Copr..."
+
+#: btd/cli/search.c:122
+#, c-format
+msgid "Copr search failed, showing the enabled repositories only: %s"
+msgstr "La cerca a Copr ha fallat, només es mostren els repositoris habilitats: %s"
+
+#: btd/cli/search.c:136
+msgid "no packages found"
+msgstr "no s'ha trobat cap paquet"
+
+#: btd/cli/search.c:156
+msgid "Packages to install (e.g. 1 2 3, 1-3): "
+msgstr "Paquets a instal·lar (p. ex. 1 2 3, 1-3): "
+
+#: btd/cli/transact.c:175
+msgid "The packages will only be downloaded."
+msgstr "Els paquets només es baixaran."
+
+#: btd/cli/transact.c:177
+msgid "Is this ok?"
+msgstr "És correcte?"
+
+#: btd/cli/transact.c:449
+#, c-format
+msgid "Removed %zu files and %zu directories, %s in total. %zu errors."
+msgstr "S'han eliminat %zu fitxers i %zu directoris, %s en total. %zu errors."
+
+#: btd/cli/transact.c:453
+msgid "The metadata cache is up to date."
+msgstr "La memòria cau de metadades està actualitzada."
+
+#: btd/copr/copr.c:135
+msgid "unsupported system: no REDHAT_SUPPORT_PRODUCT_VERSION in /etc/os-release"
+msgstr "sistema no compatible: falta REDHAT_SUPPORT_PRODUCT_VERSION a /etc/os-release"
+
+#: btd/menu/menu.c:51
+#, c-format
+msgid "invalid selection: %s"
+msgstr "selecció no vàlida: %s"
+
+#: btd/menu/menu.c:77
+msgid "pick exactly one number"
+msgstr "trieu exactament un número"
+
+#: btd/output/plan.c:198
+#, c-format
+msgid "Total size of inbound packages is %s. Need to download %s."
+msgstr "La mida total dels paquets entrants és %s. Cal baixar %s."
+
+#: btd/output/plan.c:204
+#, c-format
+msgid "After this operation, %s extra will be used (install %s, remove %s)."
+msgstr "Després d'aquesta operació, s'utilitzaran %s més (instal·lar %s, eliminar %s)."
+
+#: btd/output/plan.c:207
+#, c-format
+msgid "After this operation, %s will be freed (install %s, remove %s)."
+msgstr "Després d'aquesta operació, s'alliberaran %s (instal·lar %s, eliminar %s)."
+
+#: btd/output/progress.c:151
+msgid "Verifying the packages"
+msgstr "S'estan verificant els paquets"
+
+#: btd/output/progress.c:152
+msgid "Preparing the transaction"
+msgstr "S'està preparant la transacció"
+
+#: btd/output/progress.c:153
+msgid "Installing"
+msgstr "S'està instal·lant"
+
+#: btd/output/progress.c:154
+msgid "Removing"
+msgstr "S'està eliminant"
+
+#: btd/output/progress.c:155
+msgid "Running the scripts of"
+msgstr "S'estan executant els scripts de"
+
+#: btd/settings/settings.c:75 btd/settings/settings.c:84
+#, c-format
+msgid "failed to read config file '%s': %s"
+msgstr "no s'ha pogut llegir el fitxer de configuració '%s': %s"
+
+#: btd/settings/settings.c:164
+#, c-format
+msgid "no privilege elevator found (tried %s, sudo, run0, doas and pkexec)"
+msgstr "no s'ha trobat cap eina d'elevació de privilegis (s'ha provat %s, sudo, run0, doas i pkexec)"
+
+#: btd/settings/settings.c:179
 msgid "warning:"
 msgstr "avís:"
+
+#: btd/settings/settings.c:184
+msgid "error:"
+msgstr "error:"

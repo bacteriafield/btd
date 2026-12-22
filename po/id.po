@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btd\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 19:09+0000\n"
+"POT-Creation-Date: 2026-12-21 22:48+0000\n"
 "PO-Revision-Date: 2026-10-26 00:00+0000\n"
 "Last-Translator: machine translation, needs review by a native speaker\n"
 "Language-Team: none\n"
@@ -12,172 +12,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: src/cli.c:243
-msgid ""
-"\n"
-"answered from dnf5's cache:\n"
-"  info, list, check-upgrade, provides, leaves, repo list\n"
-"\n"
-"run through libdnf5:\n"
-"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
-"  mark user|dependency|weak, group install|remove|upgrade,\n"
-"  history undo|redo|rollback, makecache, clean\n"
-"\n"
-"Options these do not know, and every other command, go to dnf5.\n"
-msgstr ""
-
-#: src/install.c:89
-#, c-format
-msgid "%1$s is not in the enabled repositories; use owner/project/%1$s to install it from Copr with -y"
-msgstr "%1$s tidak ada di repositori yang aktif; gunakan owner/project/%1$s untuk memasangnya dari Copr dengan -y"
-
-#: src/install.c:27
-#, c-format
-msgid "%s is a third-party Copr repository: once enabled, it can replace any package on your system."
-msgstr "%s adalah repositori Copr pihak ketiga: setelah diaktifkan, repositori ini dapat menggantikan paket apa pun di sistem Anda."
-
-#: src/install.c:93
-#, c-format
-msgid "%s is not in the enabled repositories, searching Copr..."
-msgstr "%s tidak ada di repositori yang aktif, mencari di Copr..."
-
-#: src/plan.c:204
-#, c-format
-msgid "After this operation, %s extra will be used (install %s, remove %s)."
-msgstr ""
-
-#: src/plan.c:207
-#, c-format
-msgid "After this operation, %s will be freed (install %s, remove %s)."
-msgstr ""
-
-#: src/install.c:107
-msgid "Copr project to use: "
-msgstr "Proyek Copr yang digunakan: "
-
-#: src/search.c:122
-#, c-format
-msgid "Copr search failed, showing the enabled repositories only: %s"
-msgstr "Pencarian Copr gagal, hanya menampilkan repositori yang aktif: %s"
-
-#: src/install.c:29
-#, c-format
-msgid "Enable %s?"
-msgstr "Aktifkan %s?"
-
-#: src/progress.c:153
-msgid "Installing"
-msgstr ""
-
-#: src/transact.c:177
-msgid "Is this ok?"
-msgstr ""
-
-#: src/install.c:63
-msgid "Package to install: "
-msgstr "Paket yang akan dipasang: "
-
-#: src/search.c:156
-msgid "Packages to install (e.g. 1 2 3, 1-3): "
-msgstr "Paket yang akan dipasang (mis. 1 2 3, 1-3): "
-
-#: src/progress.c:152
-msgid "Preparing the transaction"
-msgstr ""
-
-#: src/transact.c:449
-#, c-format
-msgid "Removed %zu files and %zu directories, %s in total. %zu errors."
-msgstr ""
-
-#: src/progress.c:154
-msgid "Removing"
-msgstr ""
-
-#: src/progress.c:155
-msgid "Running the scripts of"
-msgstr ""
-
-#: src/search.c:106
-msgid "Searching the repositories and Copr..."
-msgstr "Mencari di repositori dan Copr..."
-
-#: src/transact.c:453
-msgid "The metadata cache is up to date."
-msgstr ""
-
-#: src/transact.c:175
-msgid "The packages will only be downloaded."
-msgstr ""
-
-#: src/plan.c:198
-#, c-format
-msgid "Total size of inbound packages is %s. Need to download %s."
-msgstr ""
-
-#: src/progress.c:151
-msgid "Verifying the packages"
-msgstr ""
-
-#: src/install.c:29 src/transact.c:178
-msgid "aborted"
-msgstr "dibatalkan"
-
-#: src/cli.c:286
-msgid "avoid running btd as root"
-msgstr "hindari menjalankan btd sebagai root"
-
-#: src/settings.c:184
-msgid "error:"
-msgstr "galat:"
-
-#: src/settings.c:75 src/settings.c:84
-#, c-format
-msgid "failed to read config file '%s': %s"
-msgstr "gagal membaca berkas konfigurasi '%s': %s"
-
-#: src/cli.c:193
-#, c-format
-msgid "flag %s requires a value"
-msgstr "opsi %s memerlukan nilai"
-
-#: src/menu.c:51
-#, c-format
-msgid "invalid selection: %s"
-msgstr "pilihan tidak valid: %s"
-
-#: src/install.c:54
-#, c-format
-msgid "no package named %s in %s"
-msgstr "tidak ada paket bernama %s di %s"
-
-#: src/search.c:136
-msgid "no packages found"
-msgstr "tidak ada paket yang ditemukan"
-
-#: src/settings.c:164
-#, c-format
-msgid "no privilege elevator found (tried %s, sudo, run0, doas and pkexec)"
-msgstr "alat peningkatan hak akses tidak ditemukan (sudah dicoba %s, sudo, run0, doas, dan pkexec)"
-
-#: src/search.c:104
-msgid "no search terms given"
-msgstr "tidak ada kata kunci pencarian"
-
-#: src/menu.c:77
-msgid "pick exactly one number"
-msgstr "pilih tepat satu nomor"
-
-#: src/install.c:101
-#, c-format
-msgid "target not found: %s"
-msgstr "target tidak ditemukan: %s"
-
-#: src/copr.c:135
-msgid "unsupported system: no REDHAT_SUPPORT_PRODUCT_VERSION in /etc/os-release"
-msgstr "sistem tidak didukung: REDHAT_SUPPORT_PRODUCT_VERSION tidak ada di /etc/os-release"
-
-#: src/cli.c:122
+#: btd/cli/cli.c:122
 msgid ""
 "usage: btd [command] [options] [targets]\n"
 "\n"
@@ -233,6 +68,181 @@ msgstr ""
 "  --[no-]single-line-results menampilkan setiap hasil dalam satu baris\n"
 "  --[no-]debug               mencetak perintah dan URL yang dijalankan btd\n"
 
-#: src/settings.c:179
+#: btd/cli/cli.c:193
+#, c-format
+msgid "flag %s requires a value"
+msgstr "opsi %s memerlukan nilai"
+
+#: btd/cli/cli.c:243
+msgid ""
+"\n"
+"answered from dnf5's cache:\n"
+"  info, list, check-upgrade, provides, leaves, repo list\n"
+"\n"
+"run through libdnf5:\n"
+"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
+"  mark user|dependency|weak, group install|remove|upgrade,\n"
+"  history undo|redo|rollback, makecache, clean\n"
+"\n"
+"Options these do not know, and every other command, go to dnf5.\n"
+msgstr ""
+"\n"
+"dijawab dari cache dnf5:\n"
+"  info, list, check-upgrade, provides, leaves, repo list\n"
+"\n"
+"dijalankan melalui libdnf5:\n"
+"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
+"  mark user|dependency|weak, group install|remove|upgrade,\n"
+"  history undo|redo|rollback, makecache, clean\n"
+"\n"
+"Opsi yang tidak dikenal perintah-perintah ini, dan semua perintah lain, diteruskan ke dnf5.\n"
+
+#: btd/cli/cli.c:286
+msgid "avoid running btd as root"
+msgstr "hindari menjalankan btd sebagai root"
+
+#: btd/cli/install.c:27
+#, c-format
+msgid "%s is a third-party Copr repository: once enabled, it can replace any package on your system."
+msgstr "%s adalah repositori Copr pihak ketiga: setelah diaktifkan, repositori ini dapat menggantikan paket apa pun di sistem Anda."
+
+#: btd/cli/install.c:29
+#, c-format
+msgid "Enable %s?"
+msgstr "Aktifkan %s?"
+
+#: btd/cli/install.c:29 btd/cli/transact.c:178
+msgid "aborted"
+msgstr "dibatalkan"
+
+#: btd/cli/install.c:54
+#, c-format
+msgid "no package named %s in %s"
+msgstr "tidak ada paket bernama %s di %s"
+
+#: btd/cli/install.c:63
+msgid "Package to install: "
+msgstr "Paket yang akan dipasang: "
+
+#: btd/cli/install.c:89
+#, c-format
+msgid "%1$s is not in the enabled repositories; use owner/project/%1$s to install it from Copr with -y"
+msgstr "%1$s tidak ada di repositori yang aktif; gunakan owner/project/%1$s untuk memasangnya dari Copr dengan -y"
+
+#: btd/cli/install.c:93
+#, c-format
+msgid "%s is not in the enabled repositories, searching Copr..."
+msgstr "%s tidak ada di repositori yang aktif, mencari di Copr..."
+
+#: btd/cli/install.c:101
+#, c-format
+msgid "target not found: %s"
+msgstr "target tidak ditemukan: %s"
+
+#: btd/cli/install.c:107
+msgid "Copr project to use: "
+msgstr "Proyek Copr yang digunakan: "
+
+#: btd/cli/search.c:104
+msgid "no search terms given"
+msgstr "tidak ada kata kunci pencarian"
+
+#: btd/cli/search.c:106
+msgid "Searching the repositories and Copr..."
+msgstr "Mencari di repositori dan Copr..."
+
+#: btd/cli/search.c:122
+#, c-format
+msgid "Copr search failed, showing the enabled repositories only: %s"
+msgstr "Pencarian Copr gagal, hanya menampilkan repositori yang aktif: %s"
+
+#: btd/cli/search.c:136
+msgid "no packages found"
+msgstr "tidak ada paket yang ditemukan"
+
+#: btd/cli/search.c:156
+msgid "Packages to install (e.g. 1 2 3, 1-3): "
+msgstr "Paket yang akan dipasang (mis. 1 2 3, 1-3): "
+
+#: btd/cli/transact.c:175
+msgid "The packages will only be downloaded."
+msgstr "Paket hanya akan diunduh."
+
+#: btd/cli/transact.c:177
+msgid "Is this ok?"
+msgstr "Apakah ini benar?"
+
+#: btd/cli/transact.c:449
+#, c-format
+msgid "Removed %zu files and %zu directories, %s in total. %zu errors."
+msgstr "Menghapus %zu berkas dan %zu direktori, total %s. %zu galat."
+
+#: btd/cli/transact.c:453
+msgid "The metadata cache is up to date."
+msgstr "Cache metadata sudah mutakhir."
+
+#: btd/copr/copr.c:135
+msgid "unsupported system: no REDHAT_SUPPORT_PRODUCT_VERSION in /etc/os-release"
+msgstr "sistem tidak didukung: REDHAT_SUPPORT_PRODUCT_VERSION tidak ada di /etc/os-release"
+
+#: btd/menu/menu.c:51
+#, c-format
+msgid "invalid selection: %s"
+msgstr "pilihan tidak valid: %s"
+
+#: btd/menu/menu.c:77
+msgid "pick exactly one number"
+msgstr "pilih tepat satu nomor"
+
+#: btd/output/plan.c:198
+#, c-format
+msgid "Total size of inbound packages is %s. Need to download %s."
+msgstr "Ukuran total paket masuk adalah %s. Perlu mengunduh %s."
+
+#: btd/output/plan.c:204
+#, c-format
+msgid "After this operation, %s extra will be used (install %s, remove %s)."
+msgstr "Setelah operasi ini, %s tambahan akan digunakan (pasang %s, hapus %s)."
+
+#: btd/output/plan.c:207
+#, c-format
+msgid "After this operation, %s will be freed (install %s, remove %s)."
+msgstr "Setelah operasi ini, %s akan dibebaskan (pasang %s, hapus %s)."
+
+#: btd/output/progress.c:151
+msgid "Verifying the packages"
+msgstr "Memverifikasi paket"
+
+#: btd/output/progress.c:152
+msgid "Preparing the transaction"
+msgstr "Menyiapkan transaksi"
+
+#: btd/output/progress.c:153
+msgid "Installing"
+msgstr "Memasang"
+
+#: btd/output/progress.c:154
+msgid "Removing"
+msgstr "Menghapus"
+
+#: btd/output/progress.c:155
+msgid "Running the scripts of"
+msgstr "Menjalankan skrip dari"
+
+#: btd/settings/settings.c:75 btd/settings/settings.c:84
+#, c-format
+msgid "failed to read config file '%s': %s"
+msgstr "gagal membaca berkas konfigurasi '%s': %s"
+
+#: btd/settings/settings.c:164
+#, c-format
+msgid "no privilege elevator found (tried %s, sudo, run0, doas and pkexec)"
+msgstr "alat peningkatan hak akses tidak ditemukan (sudah dicoba %s, sudo, run0, doas, dan pkexec)"
+
+#: btd/settings/settings.c:179
 msgid "warning:"
 msgstr "peringatan:"
+
+#: btd/settings/settings.c:184
+msgid "error:"
+msgstr "galat:"

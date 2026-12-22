@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btd\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 19:09+0000\n"
+"POT-Creation-Date: 2026-12-21 22:48+0000\n"
 "PO-Revision-Date: 2026-10-26 00:00+0000\n"
 "Last-Translator: machine translation, needs review by a native speaker\n"
 "Language-Team: none\n"
@@ -12,172 +12,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/cli.c:243
-msgid ""
-"\n"
-"answered from dnf5's cache:\n"
-"  info, list, check-upgrade, provides, leaves, repo list\n"
-"\n"
-"run through libdnf5:\n"
-"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
-"  mark user|dependency|weak, group install|remove|upgrade,\n"
-"  history undo|redo|rollback, makecache, clean\n"
-"\n"
-"Options these do not know, and every other command, go to dnf5.\n"
-msgstr ""
-
-#: src/install.c:89
-#, c-format
-msgid "%1$s is not in the enabled repositories; use owner/project/%1$s to install it from Copr with -y"
-msgstr "%1$s staat niet in de ingeschakelde repository's; gebruik owner/project/%1$s om het met -y uit Copr te installeren"
-
-#: src/install.c:27
-#, c-format
-msgid "%s is a third-party Copr repository: once enabled, it can replace any package on your system."
-msgstr "%s is een Copr-repository van derden: eenmaal ingeschakeld kan het elk pakket op je systeem vervangen."
-
-#: src/install.c:93
-#, c-format
-msgid "%s is not in the enabled repositories, searching Copr..."
-msgstr "%s staat niet in de ingeschakelde repository's, Copr wordt doorzocht..."
-
-#: src/plan.c:204
-#, c-format
-msgid "After this operation, %s extra will be used (install %s, remove %s)."
-msgstr ""
-
-#: src/plan.c:207
-#, c-format
-msgid "After this operation, %s will be freed (install %s, remove %s)."
-msgstr ""
-
-#: src/install.c:107
-msgid "Copr project to use: "
-msgstr "Te gebruiken Copr-project: "
-
-#: src/search.c:122
-#, c-format
-msgid "Copr search failed, showing the enabled repositories only: %s"
-msgstr "Zoeken in Copr mislukt, alleen de ingeschakelde repository's worden getoond: %s"
-
-#: src/install.c:29
-#, c-format
-msgid "Enable %s?"
-msgstr "%s inschakelen?"
-
-#: src/progress.c:153
-msgid "Installing"
-msgstr ""
-
-#: src/transact.c:177
-msgid "Is this ok?"
-msgstr ""
-
-#: src/install.c:63
-msgid "Package to install: "
-msgstr "Te installeren pakket: "
-
-#: src/search.c:156
-msgid "Packages to install (e.g. 1 2 3, 1-3): "
-msgstr "Te installeren pakketten (bijv. 1 2 3, 1-3): "
-
-#: src/progress.c:152
-msgid "Preparing the transaction"
-msgstr ""
-
-#: src/transact.c:449
-#, c-format
-msgid "Removed %zu files and %zu directories, %s in total. %zu errors."
-msgstr ""
-
-#: src/progress.c:154
-msgid "Removing"
-msgstr ""
-
-#: src/progress.c:155
-msgid "Running the scripts of"
-msgstr ""
-
-#: src/search.c:106
-msgid "Searching the repositories and Copr..."
-msgstr "Repository's en Copr worden doorzocht..."
-
-#: src/transact.c:453
-msgid "The metadata cache is up to date."
-msgstr ""
-
-#: src/transact.c:175
-msgid "The packages will only be downloaded."
-msgstr ""
-
-#: src/plan.c:198
-#, c-format
-msgid "Total size of inbound packages is %s. Need to download %s."
-msgstr ""
-
-#: src/progress.c:151
-msgid "Verifying the packages"
-msgstr ""
-
-#: src/install.c:29 src/transact.c:178
-msgid "aborted"
-msgstr "afgebroken"
-
-#: src/cli.c:286
-msgid "avoid running btd as root"
-msgstr "voer btd liever niet uit als root"
-
-#: src/settings.c:184
-msgid "error:"
-msgstr "fout:"
-
-#: src/settings.c:75 src/settings.c:84
-#, c-format
-msgid "failed to read config file '%s': %s"
-msgstr "kan configuratiebestand '%s' niet lezen: %s"
-
-#: src/cli.c:193
-#, c-format
-msgid "flag %s requires a value"
-msgstr "optie %s vereist een waarde"
-
-#: src/menu.c:51
-#, c-format
-msgid "invalid selection: %s"
-msgstr "ongeldige selectie: %s"
-
-#: src/install.c:54
-#, c-format
-msgid "no package named %s in %s"
-msgstr "geen pakket met de naam %s in %s"
-
-#: src/search.c:136
-msgid "no packages found"
-msgstr "geen pakketten gevonden"
-
-#: src/settings.c:164
-#, c-format
-msgid "no privilege elevator found (tried %s, sudo, run0, doas and pkexec)"
-msgstr "geen hulpmiddel voor rechtenverhoging gevonden (geprobeerd: %s, sudo, run0, doas en pkexec)"
-
-#: src/search.c:104
-msgid "no search terms given"
-msgstr "geen zoektermen opgegeven"
-
-#: src/menu.c:77
-msgid "pick exactly one number"
-msgstr "kies precies één nummer"
-
-#: src/install.c:101
-#, c-format
-msgid "target not found: %s"
-msgstr "doel niet gevonden: %s"
-
-#: src/copr.c:135
-msgid "unsupported system: no REDHAT_SUPPORT_PRODUCT_VERSION in /etc/os-release"
-msgstr "niet-ondersteund systeem: REDHAT_SUPPORT_PRODUCT_VERSION ontbreekt in /etc/os-release"
-
-#: src/cli.c:122
+#: btd/cli/cli.c:122
 msgid ""
 "usage: btd [command] [options] [targets]\n"
 "\n"
@@ -233,6 +68,181 @@ msgstr ""
 "  --[no-]single-line-results toont elk resultaat op één regel\n"
 "  --[no-]debug               toont de opdrachten en URL's die btd uitvoert\n"
 
-#: src/settings.c:179
+#: btd/cli/cli.c:193
+#, c-format
+msgid "flag %s requires a value"
+msgstr "optie %s vereist een waarde"
+
+#: btd/cli/cli.c:243
+msgid ""
+"\n"
+"answered from dnf5's cache:\n"
+"  info, list, check-upgrade, provides, leaves, repo list\n"
+"\n"
+"run through libdnf5:\n"
+"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
+"  mark user|dependency|weak, group install|remove|upgrade,\n"
+"  history undo|redo|rollback, makecache, clean\n"
+"\n"
+"Options these do not know, and every other command, go to dnf5.\n"
+msgstr ""
+"\n"
+"beantwoord uit de cache van dnf5:\n"
+"  info, list, check-upgrade, provides, leaves, repo list\n"
+"\n"
+"uitgevoerd via libdnf5:\n"
+"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
+"  mark user|dependency|weak, group install|remove|upgrade,\n"
+"  history undo|redo|rollback, makecache, clean\n"
+"\n"
+"Opties die deze niet kennen, en elke andere opdracht, gaan naar dnf5.\n"
+
+#: btd/cli/cli.c:286
+msgid "avoid running btd as root"
+msgstr "voer btd liever niet uit als root"
+
+#: btd/cli/install.c:27
+#, c-format
+msgid "%s is a third-party Copr repository: once enabled, it can replace any package on your system."
+msgstr "%s is een Copr-repository van derden: eenmaal ingeschakeld kan het elk pakket op je systeem vervangen."
+
+#: btd/cli/install.c:29
+#, c-format
+msgid "Enable %s?"
+msgstr "%s inschakelen?"
+
+#: btd/cli/install.c:29 btd/cli/transact.c:178
+msgid "aborted"
+msgstr "afgebroken"
+
+#: btd/cli/install.c:54
+#, c-format
+msgid "no package named %s in %s"
+msgstr "geen pakket met de naam %s in %s"
+
+#: btd/cli/install.c:63
+msgid "Package to install: "
+msgstr "Te installeren pakket: "
+
+#: btd/cli/install.c:89
+#, c-format
+msgid "%1$s is not in the enabled repositories; use owner/project/%1$s to install it from Copr with -y"
+msgstr "%1$s staat niet in de ingeschakelde repository's; gebruik owner/project/%1$s om het met -y uit Copr te installeren"
+
+#: btd/cli/install.c:93
+#, c-format
+msgid "%s is not in the enabled repositories, searching Copr..."
+msgstr "%s staat niet in de ingeschakelde repository's, Copr wordt doorzocht..."
+
+#: btd/cli/install.c:101
+#, c-format
+msgid "target not found: %s"
+msgstr "doel niet gevonden: %s"
+
+#: btd/cli/install.c:107
+msgid "Copr project to use: "
+msgstr "Te gebruiken Copr-project: "
+
+#: btd/cli/search.c:104
+msgid "no search terms given"
+msgstr "geen zoektermen opgegeven"
+
+#: btd/cli/search.c:106
+msgid "Searching the repositories and Copr..."
+msgstr "Repository's en Copr worden doorzocht..."
+
+#: btd/cli/search.c:122
+#, c-format
+msgid "Copr search failed, showing the enabled repositories only: %s"
+msgstr "Zoeken in Copr mislukt, alleen de ingeschakelde repository's worden getoond: %s"
+
+#: btd/cli/search.c:136
+msgid "no packages found"
+msgstr "geen pakketten gevonden"
+
+#: btd/cli/search.c:156
+msgid "Packages to install (e.g. 1 2 3, 1-3): "
+msgstr "Te installeren pakketten (bijv. 1 2 3, 1-3): "
+
+#: btd/cli/transact.c:175
+msgid "The packages will only be downloaded."
+msgstr "De pakketten worden alleen gedownload."
+
+#: btd/cli/transact.c:177
+msgid "Is this ok?"
+msgstr "Is dit in orde?"
+
+#: btd/cli/transact.c:449
+#, c-format
+msgid "Removed %zu files and %zu directories, %s in total. %zu errors."
+msgstr "%zu bestanden en %zu mappen verwijderd, %s in totaal. %zu fouten."
+
+#: btd/cli/transact.c:453
+msgid "The metadata cache is up to date."
+msgstr "De metadatacache is actueel."
+
+#: btd/copr/copr.c:135
+msgid "unsupported system: no REDHAT_SUPPORT_PRODUCT_VERSION in /etc/os-release"
+msgstr "niet-ondersteund systeem: REDHAT_SUPPORT_PRODUCT_VERSION ontbreekt in /etc/os-release"
+
+#: btd/menu/menu.c:51
+#, c-format
+msgid "invalid selection: %s"
+msgstr "ongeldige selectie: %s"
+
+#: btd/menu/menu.c:77
+msgid "pick exactly one number"
+msgstr "kies precies één nummer"
+
+#: btd/output/plan.c:198
+#, c-format
+msgid "Total size of inbound packages is %s. Need to download %s."
+msgstr "De totale grootte van de inkomende pakketten is %s. Er moet %s gedownload worden."
+
+#: btd/output/plan.c:204
+#, c-format
+msgid "After this operation, %s extra will be used (install %s, remove %s)."
+msgstr "Na deze bewerking wordt %s extra gebruikt (installeren %s, verwijderen %s)."
+
+#: btd/output/plan.c:207
+#, c-format
+msgid "After this operation, %s will be freed (install %s, remove %s)."
+msgstr "Na deze bewerking komt %s vrij (installeren %s, verwijderen %s)."
+
+#: btd/output/progress.c:151
+msgid "Verifying the packages"
+msgstr "Pakketten verifiëren"
+
+#: btd/output/progress.c:152
+msgid "Preparing the transaction"
+msgstr "Transactie voorbereiden"
+
+#: btd/output/progress.c:153
+msgid "Installing"
+msgstr "Installeren"
+
+#: btd/output/progress.c:154
+msgid "Removing"
+msgstr "Verwijderen"
+
+#: btd/output/progress.c:155
+msgid "Running the scripts of"
+msgstr "Scripts uitvoeren van"
+
+#: btd/settings/settings.c:75 btd/settings/settings.c:84
+#, c-format
+msgid "failed to read config file '%s': %s"
+msgstr "kan configuratiebestand '%s' niet lezen: %s"
+
+#: btd/settings/settings.c:164
+#, c-format
+msgid "no privilege elevator found (tried %s, sudo, run0, doas and pkexec)"
+msgstr "geen hulpmiddel voor rechtenverhoging gevonden (geprobeerd: %s, sudo, run0, doas en pkexec)"
+
+#: btd/settings/settings.c:179
 msgid "warning:"
 msgstr "waarschuwing:"
+
+#: btd/settings/settings.c:184
+msgid "error:"
+msgstr "fout:"

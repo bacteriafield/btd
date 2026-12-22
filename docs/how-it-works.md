@@ -82,19 +82,18 @@ the same queries and compares every byte, including `btd list` with its
 
 ## Architecture
 
-| Files in `src/` | Role |
+| Folder | Role |
 |---|---|
-| `cli.c` | flags, the command table, what goes to dnf5 |
-| `search.c`, `install.c`, `copr.c`, `menu.c` | the search menu, where a package comes from, the Copr API |
-| `queries.c`, `output.c` | `info`, `list`, `check-upgrade`, `provides`, `leaves`, `repo list`, and dnf5's table layouts |
-| `transact.c`, `plan.c`, `progress.c` | transactions: options, the table of changes, the questions, the progress |
-| `bridge/` | libdnf5 behind a C interface, as a module of its own |
-| `sack.c`, `dnfconf.c` | dnf5's configuration, cache checks and package queries |
-| `deps.c` | the dependency graph behind `autoremove` and `leaves` |
-| `solv.c` | reader for dnf5's .solv cache files (format versions 8 and 9), all bounds checked |
-| `rpmdb.c`, `sqlite.c` | read-only SQLite table reader and rpm header parser |
-| `evr.c`, `sha256.c`, `util.c` | rpm version comparison, checksums, containers and strings |
-| `settings.c`, `i18n.c`, `run.c` | `config.json`, translations, running programs and elevating |
+| `btd/main.c` | the entry point |
+| `btd/cli/` | flags, the command table and what goes to dnf5 (`cli.c`); the search menu and where a package comes from (`search.c`, `install.c`); `info`, `list`, `check-upgrade`, `provides`, `leaves` and `repo list` (`queries.c`); transaction options (`transact.c`) |
+| `btd/copr/`, `btd/menu/` | the Copr API; numbered results and the answers that pick them |
+| `btd/output/` | dnf5's table layouts (`output.c`), the table of changes and its questions (`plan.c`), the progress (`progress.c`) |
+| `btd/sack/` | dnf5's configuration, cache checks and package queries (`sack.c`, `dnfconf.c`), rpm version comparison (`evr.c`), and the dependency graph behind `autoremove` and `leaves` (`deps.c`) |
+| `btd/solv/` | reader for dnf5's .solv cache files (format versions 8 and 9), all bounds checked |
+| `btd/rpmdb/` | the installed packages: rpm headers read from the rpmdb |
+| `btd/settings/`, `btd/i18n/`, `btd/run/` | `config.json`, translations, running programs and elevating |
+| `lib/` | generic code, nothing btd-specific: `util` (containers and strings), `sha256`, `sqlite` (a read-only table reader), and `bridge` (libdnf5 behind a C interface, as a module of its own) |
+| `includes/` | the headers of all of the above |
 
 btd is C17. The one exception is the bridge: libdnf5 only has a C++ API, so
 one thin C++ file turns it into a C interface. It is built as a module,

@@ -56,8 +56,6 @@ Mkfile.old
 *.test
 
 # btd binary
-/btd
-btd
 po/*.mo
 *.txt
 !CMakeLists.txt
@@ -252,7 +250,6 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
 lib64/
 parts/
 sdist/

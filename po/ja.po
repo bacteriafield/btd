@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btd\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 19:09+0000\n"
+"POT-Creation-Date: 2026-12-21 22:48+0000\n"
 "PO-Revision-Date: 2026-10-26 00:00+0000\n"
 "Last-Translator: machine translation, needs review by a native speaker\n"
 "Language-Team: none\n"
@@ -12,172 +12,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: src/cli.c:243
-msgid ""
-"\n"
-"answered from dnf5's cache:\n"
-"  info, list, check-upgrade, provides, leaves, repo list\n"
-"\n"
-"run through libdnf5:\n"
-"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
-"  mark user|dependency|weak, group install|remove|upgrade,\n"
-"  history undo|redo|rollback, makecache, clean\n"
-"\n"
-"Options these do not know, and every other command, go to dnf5.\n"
-msgstr ""
-
-#: src/install.c:89
-#, c-format
-msgid "%1$s is not in the enabled repositories; use owner/project/%1$s to install it from Copr with -y"
-msgstr "%1$s は有効なリポジトリにありません。-y で Copr からインストールするには owner/project/%1$s を使用してください"
-
-#: src/install.c:27
-#, c-format
-msgid "%s is a third-party Copr repository: once enabled, it can replace any package on your system."
-msgstr "%s はサードパーティの Copr リポジトリです。有効にすると、システム上のどのパッケージでも置き換えられる可能性があります。"
-
-#: src/install.c:93
-#, c-format
-msgid "%s is not in the enabled repositories, searching Copr..."
-msgstr "%s は有効なリポジトリにありません。Copr を検索しています..."
-
-#: src/plan.c:204
-#, c-format
-msgid "After this operation, %s extra will be used (install %s, remove %s)."
-msgstr ""
-
-#: src/plan.c:207
-#, c-format
-msgid "After this operation, %s will be freed (install %s, remove %s)."
-msgstr ""
-
-#: src/install.c:107
-msgid "Copr project to use: "
-msgstr "使用する Copr プロジェクト: "
-
-#: src/search.c:122
-#, c-format
-msgid "Copr search failed, showing the enabled repositories only: %s"
-msgstr "Copr の検索に失敗しました。有効なリポジトリのみを表示します: %s"
-
-#: src/install.c:29
-#, c-format
-msgid "Enable %s?"
-msgstr "%s を有効にしますか?"
-
-#: src/progress.c:153
-msgid "Installing"
-msgstr ""
-
-#: src/transact.c:177
-msgid "Is this ok?"
-msgstr ""
-
-#: src/install.c:63
-msgid "Package to install: "
-msgstr "インストールするパッケージ: "
-
-#: src/search.c:156
-msgid "Packages to install (e.g. 1 2 3, 1-3): "
-msgstr "インストールするパッケージ (例: 1 2 3, 1-3): "
-
-#: src/progress.c:152
-msgid "Preparing the transaction"
-msgstr ""
-
-#: src/transact.c:449
-#, c-format
-msgid "Removed %zu files and %zu directories, %s in total. %zu errors."
-msgstr ""
-
-#: src/progress.c:154
-msgid "Removing"
-msgstr ""
-
-#: src/progress.c:155
-msgid "Running the scripts of"
-msgstr ""
-
-#: src/search.c:106
-msgid "Searching the repositories and Copr..."
-msgstr "リポジトリと Copr を検索しています..."
-
-#: src/transact.c:453
-msgid "The metadata cache is up to date."
-msgstr ""
-
-#: src/transact.c:175
-msgid "The packages will only be downloaded."
-msgstr ""
-
-#: src/plan.c:198
-#, c-format
-msgid "Total size of inbound packages is %s. Need to download %s."
-msgstr ""
-
-#: src/progress.c:151
-msgid "Verifying the packages"
-msgstr ""
-
-#: src/install.c:29 src/transact.c:178
-msgid "aborted"
-msgstr "中止しました"
-
-#: src/cli.c:286
-msgid "avoid running btd as root"
-msgstr "btd を root で実行しないでください"
-
-#: src/settings.c:184
-msgid "error:"
-msgstr "エラー:"
-
-#: src/settings.c:75 src/settings.c:84
-#, c-format
-msgid "failed to read config file '%s': %s"
-msgstr "設定ファイル '%s' を読み込めませんでした: %s"
-
-#: src/cli.c:193
-#, c-format
-msgid "flag %s requires a value"
-msgstr "フラグ %s には値が必要です"
-
-#: src/menu.c:51
-#, c-format
-msgid "invalid selection: %s"
-msgstr "無効な選択です: %s"
-
-#: src/install.c:54
-#, c-format
-msgid "no package named %s in %s"
-msgstr "%s という名前のパッケージは %s にありません"
-
-#: src/search.c:136
-msgid "no packages found"
-msgstr "パッケージが見つかりません"
-
-#: src/settings.c:164
-#, c-format
-msgid "no privilege elevator found (tried %s, sudo, run0, doas and pkexec)"
-msgstr "権限昇格ツールが見つかりません (%s, sudo, run0, doas, pkexec を試しました)"
-
-#: src/search.c:104
-msgid "no search terms given"
-msgstr "検索語が指定されていません"
-
-#: src/menu.c:77
-msgid "pick exactly one number"
-msgstr "番号を 1 つだけ選んでください"
-
-#: src/install.c:101
-#, c-format
-msgid "target not found: %s"
-msgstr "対象が見つかりません: %s"
-
-#: src/copr.c:135
-msgid "unsupported system: no REDHAT_SUPPORT_PRODUCT_VERSION in /etc/os-release"
-msgstr "サポートされていないシステムです: /etc/os-release に REDHAT_SUPPORT_PRODUCT_VERSION がありません"
-
-#: src/cli.c:122
+#: btd/cli/cli.c:122
 msgid ""
 "usage: btd [command] [options] [targets]\n"
 "\n"
@@ -233,6 +68,181 @@ msgstr ""
 "  --[no-]single-line-results 各結果を 1 行で表示します\n"
 "  --[no-]debug               btd が実行するコマンドと URL を表示します\n"
 
-#: src/settings.c:179
+#: btd/cli/cli.c:193
+#, c-format
+msgid "flag %s requires a value"
+msgstr "フラグ %s には値が必要です"
+
+#: btd/cli/cli.c:243
+msgid ""
+"\n"
+"answered from dnf5's cache:\n"
+"  info, list, check-upgrade, provides, leaves, repo list\n"
+"\n"
+"run through libdnf5:\n"
+"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
+"  mark user|dependency|weak, group install|remove|upgrade,\n"
+"  history undo|redo|rollback, makecache, clean\n"
+"\n"
+"Options these do not know, and every other command, go to dnf5.\n"
+msgstr ""
+"\n"
+"dnf5 のキャッシュから応答:\n"
+"  info, list, check-upgrade, provides, leaves, repo list\n"
+"\n"
+"libdnf5 で実行:\n"
+"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
+"  mark user|dependency|weak, group install|remove|upgrade,\n"
+"  history undo|redo|rollback, makecache, clean\n"
+"\n"
+"これらが知らないオプションと、その他すべてのコマンドは dnf5 に渡されます。\n"
+
+#: btd/cli/cli.c:286
+msgid "avoid running btd as root"
+msgstr "btd を root で実行しないでください"
+
+#: btd/cli/install.c:27
+#, c-format
+msgid "%s is a third-party Copr repository: once enabled, it can replace any package on your system."
+msgstr "%s はサードパーティの Copr リポジトリです。有効にすると、システム上のどのパッケージでも置き換えられる可能性があります。"
+
+#: btd/cli/install.c:29
+#, c-format
+msgid "Enable %s?"
+msgstr "%s を有効にしますか?"
+
+#: btd/cli/install.c:29 btd/cli/transact.c:178
+msgid "aborted"
+msgstr "中止しました"
+
+#: btd/cli/install.c:54
+#, c-format
+msgid "no package named %s in %s"
+msgstr "%s という名前のパッケージは %s にありません"
+
+#: btd/cli/install.c:63
+msgid "Package to install: "
+msgstr "インストールするパッケージ: "
+
+#: btd/cli/install.c:89
+#, c-format
+msgid "%1$s is not in the enabled repositories; use owner/project/%1$s to install it from Copr with -y"
+msgstr "%1$s は有効なリポジトリにありません。-y で Copr からインストールするには owner/project/%1$s を使用してください"
+
+#: btd/cli/install.c:93
+#, c-format
+msgid "%s is not in the enabled repositories, searching Copr..."
+msgstr "%s は有効なリポジトリにありません。Copr を検索しています..."
+
+#: btd/cli/install.c:101
+#, c-format
+msgid "target not found: %s"
+msgstr "対象が見つかりません: %s"
+
+#: btd/cli/install.c:107
+msgid "Copr project to use: "
+msgstr "使用する Copr プロジェクト: "
+
+#: btd/cli/search.c:104
+msgid "no search terms given"
+msgstr "検索語が指定されていません"
+
+#: btd/cli/search.c:106
+msgid "Searching the repositories and Copr..."
+msgstr "リポジトリと Copr を検索しています..."
+
+#: btd/cli/search.c:122
+#, c-format
+msgid "Copr search failed, showing the enabled repositories only: %s"
+msgstr "Copr の検索に失敗しました。有効なリポジトリのみを表示します: %s"
+
+#: btd/cli/search.c:136
+msgid "no packages found"
+msgstr "パッケージが見つかりません"
+
+#: btd/cli/search.c:156
+msgid "Packages to install (e.g. 1 2 3, 1-3): "
+msgstr "インストールするパッケージ (例: 1 2 3, 1-3): "
+
+#: btd/cli/transact.c:175
+msgid "The packages will only be downloaded."
+msgstr "パッケージはダウンロードのみ行います。"
+
+#: btd/cli/transact.c:177
+msgid "Is this ok?"
+msgstr "よろしいですか?"
+
+#: btd/cli/transact.c:449
+#, c-format
+msgid "Removed %zu files and %zu directories, %s in total. %zu errors."
+msgstr "%zu 個のファイルと %zu 個のディレクトリを削除しました (合計 %s)。エラー %zu 件。"
+
+#: btd/cli/transact.c:453
+msgid "The metadata cache is up to date."
+msgstr "メタデータのキャッシュは最新です。"
+
+#: btd/copr/copr.c:135
+msgid "unsupported system: no REDHAT_SUPPORT_PRODUCT_VERSION in /etc/os-release"
+msgstr "サポートされていないシステムです: /etc/os-release に REDHAT_SUPPORT_PRODUCT_VERSION がありません"
+
+#: btd/menu/menu.c:51
+#, c-format
+msgid "invalid selection: %s"
+msgstr "無効な選択です: %s"
+
+#: btd/menu/menu.c:77
+msgid "pick exactly one number"
+msgstr "番号を 1 つだけ選んでください"
+
+#: btd/output/plan.c:198
+#, c-format
+msgid "Total size of inbound packages is %s. Need to download %s."
+msgstr "受信するパッケージの合計サイズは %s です。%s をダウンロードする必要があります。"
+
+#: btd/output/plan.c:204
+#, c-format
+msgid "After this operation, %s extra will be used (install %s, remove %s)."
+msgstr "この操作の後、%s が追加で使用されます (インストール %s、削除 %s)。"
+
+#: btd/output/plan.c:207
+#, c-format
+msgid "After this operation, %s will be freed (install %s, remove %s)."
+msgstr "この操作の後、%s が解放されます (インストール %s、削除 %s)。"
+
+#: btd/output/progress.c:151
+msgid "Verifying the packages"
+msgstr "パッケージを検証中"
+
+#: btd/output/progress.c:152
+msgid "Preparing the transaction"
+msgstr "トランザクションを準備中"
+
+#: btd/output/progress.c:153
+msgid "Installing"
+msgstr "インストール中"
+
+#: btd/output/progress.c:154
+msgid "Removing"
+msgstr "削除中"
+
+#: btd/output/progress.c:155
+msgid "Running the scripts of"
+msgstr "スクリプトを実行中:"
+
+#: btd/settings/settings.c:75 btd/settings/settings.c:84
+#, c-format
+msgid "failed to read config file '%s': %s"
+msgstr "設定ファイル '%s' を読み込めませんでした: %s"
+
+#: btd/settings/settings.c:164
+#, c-format
+msgid "no privilege elevator found (tried %s, sudo, run0, doas and pkexec)"
+msgstr "権限昇格ツールが見つかりません (%s, sudo, run0, doas, pkexec を試しました)"
+
+#: btd/settings/settings.c:179
 msgid "warning:"
 msgstr "警告:"
+
+#: btd/settings/settings.c:184
+msgid "error:"
+msgstr "エラー:"

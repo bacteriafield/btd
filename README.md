@@ -127,7 +127,7 @@ sudo uv run btd-bench         # without root, only the queries
 ```
 
 CI runs the same benchmark on every pull request and writes the table to
-the job summary.
+the job summary. Its code is in [`benchmark/`](benchmark/).
 
 ### Where the time goes
 
@@ -285,23 +285,22 @@ flowchart LR
     lib -. writes .-> db
 ```
 
-| Files in `src/` | Role |
+| Folder | Role |
 |---|---|
-| `cli.c` | flags, the command table, what goes to dnf5 |
-| `search.c`, `install.c`, `copr.c`, `menu.c` | the search menu, where a package comes from, the Copr API |
-| `queries.c`, `output.c` | `info`, `list`, `check-upgrade`, `provides`, `leaves`, `repo list`, and dnf5's table layouts |
-| `transact.c`, `plan.c`, `progress.c` | transactions: options, the table of changes, the questions, the progress |
-| `bridge/` | libdnf5 behind a C interface, as a module of its own |
-| `sack.c`, `dnfconf.c` | dnf5's configuration, cache checks and package queries |
-| `deps.c` | the dependency graph behind `autoremove` and `leaves` |
-| `solv.c` | reader for dnf5's .solv cache files (format versions 8 and 9), all bounds checked |
-| `rpmdb.c`, `sqlite.c` | read-only SQLite table reader and rpm header parser |
-| `evr.c`, `sha256.c`, `util.c` | rpm version comparison, checksums, containers and strings |
-| `settings.c`, `i18n.c`, `run.c` | `config.json`, translations, running programs and elevating |
+| `btd/main.c` | the entry point |
+| `btd/cli/` | flags, the command table and what goes to dnf5 (`cli.c`); the search menu and where a package comes from (`search.c`, `install.c`); `info`, `list`, `check-upgrade`, `provides`, `leaves` and `repo list` (`queries.c`); transaction options (`transact.c`) |
+| `btd/copr/`, `btd/menu/` | the Copr API; numbered results and the answers that pick them |
+| `btd/output/` | dnf5's table layouts (`output.c`), the table of changes and its questions (`plan.c`), the progress (`progress.c`) |
+| `btd/sack/` | dnf5's configuration, cache checks and package queries (`sack.c`, `dnfconf.c`), rpm version comparison (`evr.c`), and the dependency graph behind `autoremove` and `leaves` (`deps.c`) |
+| `btd/solv/` | reader for dnf5's .solv cache files (format versions 8 and 9), all bounds checked |
+| `btd/rpmdb/` | the installed packages: rpm headers read from the rpmdb |
+| `btd/settings/`, `btd/i18n/`, `btd/run/` | `config.json`, translations, running programs and elevating |
+| `lib/` | generic code, nothing btd-specific: `util` (containers and strings), `sha256`, `sqlite` (a read-only table reader), and `bridge` (libdnf5 behind a C interface, as a module of its own) |
+| `includes/` | the headers of all of the above |
 
-btd is C17. The one exception is `bridge/bridge.cpp`: libdnf5 only has a
-C++ API, so a thin file turns it into the C interface of
-[`bridge.h`](src/bridge/bridge.h). It is built as `btd-dnf.so` and loaded
+btd is C17. The one exception is [`lib/bridge/bridge.cpp`](lib/bridge/bridge.cpp):
+libdnf5 only has a C++ API, so a thin file turns it into the C interface of
+[`bridge.h`](includes/bridge.h). It is built as `btd-dnf.so` and loaded
 only for transactions, which keeps C++ and libdnf5 out of every query.
 libcurl is loaded the same way, only to talk to Copr.
 
@@ -326,8 +325,9 @@ docker build -t btd . && docker run --rm -it btd   # Fedora box with btd
 | `tests/system` | real transactions with packages built on the spot; they change the system, so they only run in a container |
 
 What needs Fedora, root or a container is skipped elsewhere. `tests/native`
-has the C entry points that make internals callable, and `harness/` the
-typed tools behind the tests and `btd-bench`.
+has the C entry points that make internals callable, `testkit/` the typed
+tools the tests and the benchmark share, and `benchmark/` the benchmark
+(`btd-bench`) and the chart above.
 
 `-DBTD_SANITIZE=address,undefined` builds with the sanitizers. CI
 ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs on pull
@@ -341,13 +341,14 @@ requests and pushes to main:
 
 ## Translations
 
-`po/btd.pot` is the template; regenerate it after changing messages:
+`po/btd.pot` is the template; regenerate it after changing messages
+(the build rules are in [`cmake/Translations.cmake`](cmake/Translations.cmake)):
 
 ```sh
 cmake --build build --target pot
 msgmerge -U po/pt_BR.po po/btd.pot   # per language
 ```
 
-The shipped translations were machine-made and keep every format verb
+The shipped translations were machine-made and keep every format directive
 (`%s`, `%1$s`); native speakers are welcome to review them. Tables and the
 messages btd shares with dnf5 use dnf5's own catalogs.

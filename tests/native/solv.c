@@ -1,6 +1,6 @@
 // Entry points for the tests of the .solv reader.
-#include "solv.h"
-#include "sha256.h"
+#include "../../includes/solv.h"
+#include "../../includes/sha256.h"
 
 const char *ut_sha256(const char *data, size_t len, size_t chunk);
 uint32_t ut_solv_count(const struct solv *f);
