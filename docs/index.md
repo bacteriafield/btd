@@ -7,7 +7,7 @@ layout: home
 hero:
   name: btd
   text: Better Than DNF
-  tagline: An RPM package manager for Fedora, written in C. One search over your repositories and Copr, libdnf5 transactions, and queries answered over 10x faster than dnf5, with the same results.
+  tagline: An RPM package manager for Fedora, written in C. One search over your repositories and Copr, libdnf5 transactions, and queries answered 5 to 17 times faster than dnf5, with the same results.
   actions:
     - theme: brand
       text: Get started
@@ -21,7 +21,7 @@ hero:
 
 features:
   - icon: ⚡
-    title: Over 10x faster than dnf5
+    title: 5 to 17 times faster than dnf5
     details: Search, info, list, provides and installs with nothing to do are answered from dnf5's own cache, without starting dnf5.
   - icon: 🎯
     title: Same answers as dnf5

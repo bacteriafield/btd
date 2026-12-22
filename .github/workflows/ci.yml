@@ -11,7 +11,8 @@ permissions:
     contents: read
 
 env:
-    # What building btd takes; scripts/deps.sh --build installs the same.
+    # What building btd takes; scripts/deps.sh --build installs the same,
+    # plus make for the Makefile.
     BUILD_DEPS: cmake gcc-c++ gettext json-c-devel libcurl-devel libdnf5-devel ninja-build
 
 jobs:

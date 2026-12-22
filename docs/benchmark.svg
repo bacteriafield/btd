@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="650" viewBox="0 0 760 650" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="398" viewBox="0 0 760 398" role="img" aria-labelledby="t d">
 <title id="t">Time per command, lower is better</title>
-<desc id="d">Search: btd 100 ms, btd 1.0.1 150 ms, dnf5 2240 ms; Info: btd 88 ms, btd 1.0.1 161 ms, dnf5 2644 ms; List installed: btd 19 ms, btd 1.0.1 279 ms, dnf5 266 ms; Provides a file: btd 100 ms, btd 1.0.1 2625 ms, dnf5 2401 ms; Install, nothing to do: btd 58 ms, btd 1.0.1 110 ms, dnf5 1841 ms; Autoremove, nothing to do: btd 43 ms, btd 1.0.1 72 ms, dnf5 405 ms</desc>
+<desc id="d">Search: btd 43 ms, dnf5 718 ms; Info: btd 42 ms, dnf5 726 ms; List installed: btd 72 ms, dnf5 362 ms; Provides a file: btd 63 ms, dnf5 740 ms</desc>
 <style>
 text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
 .bg { fill: #fcfcfb; } .title { fill: #0b0b0b; font-size: 16px; font-weight: 600; }
@@ -15,79 +15,47 @@ text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
   .s0 { fill: #3987e5; } .s1 { fill: #199e70; } .s2 { fill: #d95926; }
 }
 </style>
-<rect class="bg" width="760" height="650" rx="8"/>
+<rect class="bg" width="760" height="398" rx="8"/>
 <text class="title" x="24" y="34">Time per command, lower is better</text>
-<text class="sub" x="24" y="54">Median wall time · Fedora Linux 45 (Container Image), dnf5 5.4.10.0, Intel(R) Core(TM) i5-8265U CPU @ 1.60GHz</text>
+<text class="sub" x="24" y="54">Median wall time · Fedora Linux 44 (KDE Plasma Desktop Edition), dnf5 5.4.10.0, AMD Ryzen 5 5500</text>
 <rect class="s0" x="24" y="72" width="12" height="12" rx="3"/>
 <text class="sub" x="42" y="82">btd</text>
-<rect class="s1" x="81" y="72" width="12" height="12" rx="3"/>
-<text class="sub" x="99" y="82">btd 1.0.1</text>
-<rect class="s2" x="180" y="72" width="12" height="12" rx="3"/>
-<text class="sub" x="198" y="82">dnf5</text>
-<line class="axis" x1="210.0" y1="104" x2="210.0" y2="620"/>
-<text class="tick" x="210.0" y="636" text-anchor="middle">0</text>
-<line class="grid" x1="353.7" y1="104" x2="353.7" y2="620"/>
-<text class="tick" x="353.7" y="636" text-anchor="middle">1,000 ms</text>
-<line class="grid" x1="497.5" y1="104" x2="497.5" y2="620"/>
-<text class="tick" x="497.5" y="636" text-anchor="middle">2,000 ms</text>
-<text class="label" x="24" y="151.0">Search</text>
-<path class="s0" d="M210,117 h10.4 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-10.4 z"/>
-<text class="value" x="230.4" y="130">
-<tspan class="strong">100 ms</tspan> · 22.3x faster</text>
-<path class="s1" d="M210,137 h17.6 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-17.6 z"/>
-<text class="value" x="237.6" y="150">
-<tspan class="plain">150 ms</tspan></text>
-<path class="s2" d="M210,157 h318.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-318.0 z"/>
-<text class="value" x="538.0" y="170">
-<tspan class="plain">2240 ms</tspan></text>
-<text class="label" x="24" y="237.0">Info</text>
-<path class="s0" d="M210,203 h8.6 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-8.6 z"/>
-<text class="value" x="228.6" y="216">
-<tspan class="strong">88 ms</tspan> · 30.0x faster</text>
-<path class="s1" d="M210,223 h19.1 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-19.1 z"/>
-<text class="value" x="239.1" y="236">
-<tspan class="plain">161 ms</tspan></text>
-<path class="s2" d="M210,243 h376.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-376.0 z"/>
-<text class="value" x="596.0" y="256">
-<tspan class="plain">2644 ms</tspan></text>
-<text class="label" x="24" y="323.0">List installed</text>
-<path class="s0" d="M210,289 h2.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-2.0 z"/>
-<text class="value" x="222.0" y="302">
-<tspan class="strong">19 ms</tspan> · 13.8x faster</text>
-<path class="s1" d="M210,309 h36.1 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-36.1 z"/>
-<text class="value" x="256.1" y="322">
-<tspan class="plain">279 ms</tspan></text>
-<path class="s2" d="M210,329 h34.2 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-34.2 z"/>
-<text class="value" x="254.2" y="342">
-<tspan class="plain">266 ms</tspan></text>
-<text class="label" x="24" y="409.0">Provides a file</text>
-<path class="s0" d="M210,375 h10.4 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-10.4 z"/>
-<text class="value" x="230.4" y="388">
-<tspan class="strong">100 ms</tspan> · 24.0x faster</text>
-<path class="s1" d="M210,395 h373.4 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-373.4 z"/>
-<text class="value" x="593.4" y="408">
-<tspan class="plain">2625 ms</tspan></text>
-<path class="s2" d="M210,415 h341.1 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-341.1 z"/>
-<text class="value" x="561.1" y="428">
-<tspan class="plain">2401 ms</tspan></text>
-<text class="label" x="24" y="495.0">Install, nothing to do</text>
-<path class="s0" d="M210,461 h4.3 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-4.3 z"/>
-<text class="value" x="224.3" y="474">
-<tspan class="strong">58 ms</tspan> · 32.0x faster</text>
-<path class="s1" d="M210,481 h11.9 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-11.9 z"/>
-<text class="value" x="231.9" y="494">
-<tspan class="plain">110 ms</tspan></text>
-<path class="s2" d="M210,501 h260.6 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-260.6 z"/>
-<text class="value" x="480.6" y="514">
-<tspan class="plain">1841 ms</tspan></text>
-<text class="label" x="24" y="581.0">Autoremove, nothing to do</text>
-<path class="s0" d="M210,547 h2.2 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-2.2 z"/>
-<text class="value" x="222.2" y="560">
-<tspan class="strong">43 ms</tspan> · 9.4x faster</text>
-<path class="s1" d="M210,567 h6.4 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-6.4 z"/>
-<text class="value" x="226.4" y="580">
-<tspan class="plain">72 ms</tspan></text>
-<path class="s2" d="M210,587 h54.2 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-54.2 z"/>
-<text class="value" x="274.2" y="600">
-<tspan class="plain">405 ms</tspan></text>
+<rect class="s2" x="81" y="72" width="12" height="12" rx="3"/>
+<text class="sub" x="99" y="82">dnf5</text>
+<line class="axis" x1="210.0" y1="104" x2="210.0" y2="368"/>
+<text class="tick" x="210.0" y="384" text-anchor="middle">0</text>
+<line class="grid" x1="312.7" y1="104" x2="312.7" y2="368"/>
+<text class="tick" x="312.7" y="384" text-anchor="middle">200 ms</text>
+<line class="grid" x1="415.4" y1="104" x2="415.4" y2="368"/>
+<text class="tick" x="415.4" y="384" text-anchor="middle">400 ms</text>
+<line class="grid" x1="518.2" y1="104" x2="518.2" y2="368"/>
+<text class="tick" x="518.2" y="384" text-anchor="middle">600 ms</text>
+<text class="label" x="24" y="141.0">Search</text>
+<path class="s0" d="M210,117 h18.3 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-18.3 z"/>
+<text class="value" x="238.3" y="130">
+<tspan class="strong">43 ms</tspan> · 16.5x faster</text>
+<path class="s2" d="M210,137 h364.7 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-364.7 z"/>
+<text class="value" x="584.7" y="150">
+<tspan class="plain">718 ms</tspan></text>
+<text class="label" x="24" y="207.0">Info</text>
+<path class="s0" d="M210,183 h17.4 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-17.4 z"/>
+<text class="value" x="237.4" y="196">
+<tspan class="strong">42 ms</tspan> · 17.4x faster</text>
+<path class="s2" d="M210,203 h368.7 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-368.7 z"/>
+<text class="value" x="588.7" y="216">
+<tspan class="plain">726 ms</tspan></text>
+<text class="label" x="24" y="273.0">List installed</text>
+<path class="s0" d="M210,249 h32.8 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-32.8 z"/>
+<text class="value" x="252.8" y="262">
+<tspan class="strong">72 ms</tspan> · 5.1x faster</text>
+<path class="s2" d="M210,269 h181.9 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-181.9 z"/>
+<text class="value" x="401.9" y="282">
+<tspan class="plain">362 ms</tspan></text>
+<text class="label" x="24" y="339.0">Provides a file</text>
+<path class="s0" d="M210,315 h28.4 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-28.4 z"/>
+<text class="value" x="248.4" y="328">
+<tspan class="strong">63 ms</tspan> · 11.7x faster</text>
+<path class="s2" d="M210,335 h376.0 a4,4 0 0 1 4,4 v10 a4,4 0 0 1 -4,4 h-376.0 z"/>
+<text class="value" x="596.0" y="348">
+<tspan class="plain">740 ms</tspan></text>
 </svg>
