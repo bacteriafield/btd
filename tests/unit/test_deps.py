@@ -40,6 +40,10 @@ def ut_parse_rich(text: bytes, /) -> bytes: ...
 
 
 @bind
+def ut_sort_installed(packages: bytes, /) -> bytes: ...
+
+
+@bind
 def ut_unneeded(out: OutPointer, /) -> Error: ...
 
 
@@ -217,6 +221,24 @@ def test_leaves() -> None:
         frozenset({name}) for name in ("app", "alone", "libc", "portuguese", "spanish")
     }
     assert System.of(packages).leaves() == want
+
+
+def test_installed_order_is_libsolvs() -> None:
+    """By name, then rpmdb number, as dnf5 prints them: arch and version take no part."""
+    packages = [
+        "zlib:1-1:x86_64:5",
+        "glibc-devel:2-1:i686:30",
+        "glibc-devel:2-1:x86_64:20",
+        "kernel:6.1-1:x86_64:40",
+        "kernel:6.2-1:x86_64:10",
+    ]
+    assert ut_sort_installed(" ".join(packages).encode()).decode().split() == [
+        "glibc-devel:2-1:x86_64:20",
+        "glibc-devel:2-1:i686:30",
+        "kernel:6.2-1:x86_64:10",
+        "kernel:6.1-1:x86_64:40",
+        "zlib:1-1:x86_64:5",
+    ]
 
 
 @pytest.mark.fedora

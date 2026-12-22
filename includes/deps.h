@@ -47,7 +47,10 @@ void depgraph_leaves(struct depgraph *g, bool weak, void (*fn)(void *arg, const 
 const struct dep *dep_parse_rich(struct depgraph *g, const char *s);
 char *dep_str(const struct dep *d);
 
-// Every installed package in a graph with its file owners.
+// Sorts installed packages in the order dnf5 prints them: by name, then by
+// their number in the rpmdb, as libsolv numbers them.
+void rpmpkgs_sort_installed(rpmpkgs *pkgs);
+// Every installed package in a graph with its file owners, in that order.
 err_t depgraph_load(struct rpmdb *db, struct depgraph **g, rpmpkgs *pkgs);
 // The packages dnf5 autoremove would remove, sorted.
 err_t deps_unneeded(struct rpmdb *db, rpmpkgs *out);

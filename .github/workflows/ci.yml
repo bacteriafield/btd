@@ -44,9 +44,13 @@ jobs:
             BTD_BUILD_DIR: build
         steps:
             - name: Install tools and fill dnf5's metadata cache
+              # The filelists too: otherwise the first `dnf5 provides` of the
+              # run downloads them, and when Fedora has published new metadata
+              # since makecache, the repository is reloaded under the test
+              # workers reading it at the same time.
               run: |
                   dnf5 -yq install $BUILD_DEPS uv createrepo_c glibc-langpack-pt gnupg2 rpm-build rpm-sign
-                  dnf5 -q makecache
+                  dnf5 -q makecache --setopt=optional_metadata_types=comps,updateinfo,filelists
 
             - uses: actions/checkout@v7
 

@@ -725,11 +725,20 @@ void depgraph_leaves(struct depgraph *g, bool weak, void (*fn)(void *arg, const 
 
 // ---- The installed system ----
 
-static int cmp_name(const void *a, const void *b) {
+// libsolv numbers the installed packages by name, then by their number in
+// the rpmdb (rpmids_sort_cmp in its ext/repo_rpmdb.c), and dnf5 prints them
+// in that order. Version and arch take no part: an x86_64 package can come
+// before or after its i686 twin, an older kernel after a newer one.
+static int cmp_installed(const void *a, const void *b) {
     const struct rpmpkg *x = *(struct rpmpkg *const *)a, *y = *(struct rpmpkg *const *)b;
     int c = strcmp(x->name, y->name);
-    c = c ? c : evr_cmp(x->evr, y->evr);
-    return c ? c : strcmp(x->arch, y->arch);
+    return c ? c : (x->hnum > y->hnum) - (x->hnum < y->hnum);
+}
+
+void rpmpkgs_sort_installed(rpmpkgs *pkgs) {
+    if (pkgs->n) {
+        qsort(pkgs->v, pkgs->n, sizeof(*pkgs->v), cmp_installed);
+    }
 }
 
 err_t depgraph_load(struct rpmdb *db, struct depgraph **out, rpmpkgs *pkgs) {
@@ -737,9 +746,7 @@ err_t depgraph_load(struct rpmdb *db, struct depgraph **out, rpmpkgs *pkgs) {
     if (err) {
         return err;
     }
-    if (pkgs->n) {
-        qsort(pkgs->v, pkgs->n, sizeof(*pkgs->v), cmp_name);
-    }
+    rpmpkgs_sort_installed(pkgs);
     struct depgraph *g = depgraph_new();
     uint32_t highest = 0;
     for (size_t i = 0; i < pkgs->n; i++) {
