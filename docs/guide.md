@@ -1,9 +1,10 @@
 # Guide
 
-btd wraps dnf5 on Fedora: one search over the enabled repositories and
-[Copr](https://copr.fedorainfracloud.org), installs that enable the Copr
-project a package needs, and queries answered about **9x faster than
-dnf5**, with the same results, by reading dnf5's own cache directly.
+btd is an RPM package manager for Fedora that does what dnf5 does, on the
+same system and with the same results, but answers queries
+**over 10x faster** by reading dnf5's own cache directly. One
+search covers the enabled repositories and
+[Copr](https://copr.fedorainfracloud.org).
 
 ## Install
 
@@ -21,14 +22,16 @@ git clone https://github.com/bacteriafield/btd && cd btd
 ./scripts/install.sh          # or a given version: ./scripts/install.sh 0.0.1
 ```
 
-`scripts/deps.sh` installs what btd needs to run (dnf5 and dnf5-plugins);
-`install.sh` calls it first.
+`scripts/deps.sh` installs what btd needs to run (dnf5, dnf5-plugins and
+two small libraries dnf5 already brings); `install.sh` calls it first.
 
 From source:
 
 ```sh
-./scripts/deps.sh --build     # adds golang, make and gettext
-make PREFIX=/usr && sudo make install PREFIX=/usr
+./scripts/deps.sh --build     # adds cmake, a compiler and the headers
+cmake -G Ninja -B build -DCMAKE_INSTALL_PREFIX=/usr
+cmake --build build
+sudo cmake --install build
 ```
 
 Once the Copr project is published:
@@ -41,19 +44,33 @@ sudo dnf install btd
 ## Usage
 
 ```sh
-btd                           # upgrade the system (dnf upgrade)
+btd                           # upgrade the system
 btd neovim                    # search, then pick numbers to install: 1 3 2-4
 btd -s neovim                 # search only
-btd info neovim               # dnf5 info, answered from the cache
 btd -i obs-studio -y          # install, falling back to Copr
 btd -i <owner/project/pkg>    # install pkg from that Copr project
 btd -u / btd -r <pkg>         # upgrade / remove
 btd autoremove                # or -a: remove dependencies nothing needs anymore
-btd list --installed          # any other dnf5 command is passed through
 ```
 
-`btd --help` lists every option. [Autoremove](./autoremove) has its own
-page: what it removes, how btd decides, and when it hands over to dnf5.
+`btd --help` lists every option. [Transactions](./transactions) and
+[Autoremove](./autoremove) have their own pages.
+
+### Queries
+
+These are answered from dnf5's cache, printing what dnf5 prints:
+
+```sh
+btd info neovim                       # or --installed, --available
+btd list 'vim-*'                      # or --installed, --available, --upgrades
+btd check-upgrade                     # exits with 100 when there are upgrades
+btd provides 'pkgconfig(gtk4)'        # or a program: /usr/bin/vim
+btd leaves                            # packages no other package needs
+btd repo list --all
+```
+
+Any other dnf5 command, or an option btd does not know, goes to dnf5 as it
+is: `btd repoquery --whatrequires jq` just works, at dnf5's speed.
 
 ### Configuration
 
@@ -66,41 +83,41 @@ btd --save --no-bottom-up --sudo-bin run0
 ```
 
 `--debug` prints every command and URL btd runs, and why it ran dnf5
-instead of answering from the cache.
+instead of answering itself.
 
 ## Benchmarks
 
-![Bar chart of time per command. Search: btd 84 ms, dnf5 718 ms. Info: btd 75 ms, dnf5 682 ms. Install with nothing to do: btd 78 ms, dnf5 841 ms.](./benchmark.svg)
+![Bar chart of time per command. Search: btd 100 ms, dnf5 2,240 ms. Info: btd 88 ms, dnf5 2,644 ms. List installed: btd 19 ms, dnf5 266 ms. Provides a file: btd 100 ms, dnf5 2,401 ms. Install, nothing to do: btd 58 ms, dnf5 1,841 ms. Autoremove, nothing to do: btd 43 ms, dnf5 405 ms.](./benchmark.svg)
 
-| Command | dnf5 | btd 0.0.1 | btd | btd vs dnf5 |
-|---|---:|---:|---:|---:|
-| Search: `btd -s neovim` | 718 ms | 692 ms | **84 ms** | 8.5x faster |
-| Info: `btd info neovim` | 682 ms | 676 ms | **75 ms** | 9.1x faster |
-| Install, nothing to do: `btd -i bash` | 841 ms | 1,599 ms | **78 ms** | 10.8x faster |
-
-Peak memory (max RSS) drops too: dnf5 uses 128 MB for search and info and
-144 MB for the install; btd uses 80 MB for any of them.
+| Command | dnf5 | btd | btd 1.0.1 | btd vs dnf5 | Memory, dnf5 | Memory, btd |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Search | 2240 ms | 100 ms | 150 ms | 22.3x faster | 138 MiB | 79 MiB |
+| Info | 2644 ms | 88 ms | 161 ms | 30.0x faster | 138 MiB | 70 MiB |
+| List installed | 266 ms | 19 ms | 279 ms | 13.8x faster | 49 MiB | 18 MiB |
+| Provides a file | 2401 ms | 100 ms | 2625 ms | 24.0x faster | 155 MiB | 71 MiB |
+| Install, nothing to do | 1841 ms | 58 ms | 110 ms | 32.0x faster | 154 MiB | 70 MiB |
+| Autoremove, nothing to do | 405 ms | 43 ms | 72 ms | 9.4x faster | 49 MiB | 18 MiB |
 
 ::: details How these were measured
-`go test -bench . -benchtime 10x -count 3 -short ./benchmark`, the code
-behind `make docker-bench`, in one fedora:latest container (Fedora 45,
-dnf5 5.4.6) on an Intel i5-8265U under WSL2, for btd
-0.0.1 and this version back to back. Each command runs once untimed
-first, so dnf5's cache is warm. The table shows medians: of 6 runs of 10
-for dnf5, of 3 runs of 10 for each btd. The search also queries Copr; the
+`uv run btd-bench --runs 7` in a Fedora
+container, as root: Fedora 45, dnf5 5.4.10, on an Intel i5-8265U under
+WSL2. btd 1.0.1 is the last release written in Go. The tools take turns
+and each command runs once untimed first, so every cache is warm; the
+table shows medians and the peak memory. The search also queries Copr; the
 benchmark points it at a closed port because Copr's API takes 10-17 s on
 Copr's side and dnf5 has nothing to compare it with.
+
+The machine was busy with other work at the time, which slows dnf5 down
+more than btd: expect faster times and smaller ratios on an idle one. The
+gain over btd 1.0.1, about 1.6 times on what both answer themselves, held
+from one measurement to the next.
 :::
 
-To reproduce:
+To reproduce, on Fedora:
 
 ```sh
-make docker-bench BENCHFLAGS=-short   # any machine with Docker
-make bench BENCHFLAGS=-short          # on Fedora; the install benchmark needs root
+cmake -G Ninja -B build && cmake --build build
+sudo uv run btd-bench         # without root, only the queries
 ```
-
-`btd autoremove` with nothing to remove takes 32 ms instead of 128 ms on
-a small system and 72 ms instead of 373 ms with 817 packages; see
-[Autoremove](./autoremove#speed).
 
 Why it's faster is on [How it works](./how-it-works#where-the-time-goes).
