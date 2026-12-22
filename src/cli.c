@@ -240,6 +240,17 @@ static int run_command(struct settings *s, const strvec *args) {
     const char *name = args->v[0];
     if (streq(name, "-h") || streq(name, "--help")) {
         fputs(usage(), stdout);
+        fputs(_("\n"
+                "answered from dnf5's cache:\n"
+                "  info, list, check-upgrade, provides, leaves, repo list\n"
+                "\n"
+                "run through libdnf5:\n"
+                "  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
+                "  mark user|dependency|weak, group install|remove|upgrade,\n"
+                "  history undo|redo|rollback, makecache, clean\n"
+                "\n"
+                "Options these do not know, and every other command, go to dnf5.\n"),
+              stdout);
         return 0;
     }
     if (streq(name, "--version")) {

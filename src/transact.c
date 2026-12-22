@@ -238,7 +238,7 @@ static int run_jobs(struct settings *s, struct request *r, const jobs *list) {
     r->options.assume_yes = s->assume_yes;
     r->options.assume_no = s->assume_no;
 
-    struct progress *progress = progress_new(s);
+    struct progress *progress = progress_new(s, stdout);
     struct dnf_ui ui = progress_ui(progress);
     struct dnf *d;
     const char *err = api->open(&r->options, &ui, &d);
@@ -406,7 +406,7 @@ bool refresh_cache(const struct settings *s) {
     if (!api) {
         return false;
     }
-    struct progress *progress = progress_new(s);
+    struct progress *progress = progress_new(s, stderr);
     struct dnf_ui ui = progress_ui(progress);
     struct dnf_options options = {.available = true};
     struct dnf *d;
@@ -432,7 +432,7 @@ static int run_cache(struct settings *s, const char *command, const strvec *args
     if (!api) {
         return LET_DNF5;
     }
-    struct progress *progress = progress_new(s);
+    struct progress *progress = progress_new(s, stdout);
     struct dnf_ui ui = progress_ui(progress);
     struct dnf *d;
     r.options.available = true;

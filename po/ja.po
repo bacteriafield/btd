@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btd\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 18:38+0000\n"
+"POT-Creation-Date: 2026-12-21 19:09+0000\n"
 "PO-Revision-Date: 2026-10-26 00:00+0000\n"
 "Last-Translator: machine translation, needs review by a native speaker\n"
 "Language-Team: none\n"
@@ -11,6 +11,20 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/cli.c:243
+msgid ""
+"\n"
+"answered from dnf5's cache:\n"
+"  info, list, check-upgrade, provides, leaves, repo list\n"
+"\n"
+"run through libdnf5:\n"
+"  install, upgrade, remove, autoremove, downgrade, reinstall, distro-sync, swap,\n"
+"  mark user|dependency|weak, group install|remove|upgrade,\n"
+"  history undo|redo|rollback, makecache, clean\n"
+"\n"
+"Options these do not know, and every other command, go to dnf5.\n"
+msgstr ""
 
 #: src/install.c:89
 #, c-format
@@ -27,6 +41,16 @@ msgstr "%s はサードパーティの Copr リポジトリです。有効にす
 msgid "%s is not in the enabled repositories, searching Copr..."
 msgstr "%s は有効なリポジトリにありません。Copr を検索しています..."
 
+#: src/plan.c:204
+#, c-format
+msgid "After this operation, %s extra will be used (install %s, remove %s)."
+msgstr ""
+
+#: src/plan.c:207
+#, c-format
+msgid "After this operation, %s will be freed (install %s, remove %s)."
+msgstr ""
+
 #: src/install.c:107
 msgid "Copr project to use: "
 msgstr "使用する Copr プロジェクト: "
@@ -41,6 +65,14 @@ msgstr "Copr の検索に失敗しました。有効なリポジトリのみを�
 msgid "Enable %s?"
 msgstr "%s を有効にしますか?"
 
+#: src/progress.c:153
+msgid "Installing"
+msgstr ""
+
+#: src/transact.c:177
+msgid "Is this ok?"
+msgstr ""
+
 #: src/install.c:63
 msgid "Package to install: "
 msgstr "インストールするパッケージ: "
@@ -49,15 +81,49 @@ msgstr "インストールするパッケージ: "
 msgid "Packages to install (e.g. 1 2 3, 1-3): "
 msgstr "インストールするパッケージ (例: 1 2 3, 1-3): "
 
+#: src/progress.c:152
+msgid "Preparing the transaction"
+msgstr ""
+
+#: src/transact.c:449
+#, c-format
+msgid "Removed %zu files and %zu directories, %s in total. %zu errors."
+msgstr ""
+
+#: src/progress.c:154
+msgid "Removing"
+msgstr ""
+
+#: src/progress.c:155
+msgid "Running the scripts of"
+msgstr ""
+
 #: src/search.c:106
 msgid "Searching the repositories and Copr..."
 msgstr "リポジトリと Copr を検索しています..."
 
-#: src/install.c:29
+#: src/transact.c:453
+msgid "The metadata cache is up to date."
+msgstr ""
+
+#: src/transact.c:175
+msgid "The packages will only be downloaded."
+msgstr ""
+
+#: src/plan.c:198
+#, c-format
+msgid "Total size of inbound packages is %s. Need to download %s."
+msgstr ""
+
+#: src/progress.c:151
+msgid "Verifying the packages"
+msgstr ""
+
+#: src/install.c:29 src/transact.c:178
 msgid "aborted"
 msgstr "中止しました"
 
-#: src/cli.c:267
+#: src/cli.c:286
 msgid "avoid running btd as root"
 msgstr "btd を root で実行しないでください"
 

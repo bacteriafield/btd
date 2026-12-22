@@ -18,6 +18,7 @@ struct transfer {
 
 struct progress {
     const struct settings *s;
+    FILE *out;
     size_t width; // of the terminal, 0 when not writing to one
     bool drawn;   // the last line on screen is one in progress
     int64_t last; // when it was drawn
@@ -36,10 +37,11 @@ static int64_t now_ms(void) {
     return (int64_t)t.tv_sec * 1000 + t.tv_nsec / 1000000;
 }
 
-struct progress *progress_new(const struct settings *s) {
+struct progress *progress_new(const struct settings *s, FILE *out) {
     struct progress *p = xcalloc(1, sizeof(*p));
     p->s = s;
-    p->width = terminal_width(stdout);
+    p->out = out;
+    p->width = terminal_width(out);
     p->step = DNF_STEP_PREPARE;
     return p;
 }
@@ -51,14 +53,14 @@ void progress_expect(struct progress *p, size_t steps) {
 
 static void clear_line(struct progress *p) {
     if (p->drawn) {
-        fputs("\r\033[K", stdout);
+        fputs("\r\033[K", p->out);
         p->drawn = false;
     }
 }
 
 void progress_end(struct progress *p) {
     clear_line(p);
-    fflush(stdout);
+    fflush(p->out);
 }
 
 // Prints a line that stays, with its number when steps are counted.
@@ -67,10 +69,10 @@ static void print_done(struct progress *p, const char *text) {
     if (p->expected) {
         int digits = snprintf(NULL, 0, "%zu", p->expected);
         p->finished += p->finished < p->expected;
-        printf("[%*zu/%zu] ", digits, p->finished, p->expected);
+        fprintf(p->out, "[%*zu/%zu] ", digits, p->finished, p->expected);
     }
-    puts(text);
-    fflush(stdout);
+    fprintf(p->out, "%s\n", text);
+    fflush(p->out);
 }
 
 // Draws the line in progress over the last one, on terminals only.
@@ -80,22 +82,23 @@ static void draw(struct progress *p, const char *text, bool now) {
         return;
     }
     clear_line(p);
-    printf("%.*s", (int)p->width - 1, text);
-    fflush(stdout);
+    fprintf(p->out, "%.*s", (int)p->width - 1, text);
+    fflush(p->out);
     p->drawn = true;
     p->last = t;
 }
 
 static void on_message(void *arg, const char *text) {
-    clear_line(arg);
-    fflush(stdout);
+    struct progress *p = arg;
+    clear_line(p);
+    fflush(p->out);
     fprintf(stderr, "%s\n", text);
 }
 
 static bool on_import_key(void *arg, const struct dnf_key *key) {
     struct progress *p = arg;
     clear_line(p);
-    fflush(stdout);
+    fflush(p->out);
     fprintf(stderr, "%s\n UserID     : \"%s\"\n Fingerprint: %s\n From       : %s\n",
             dnf_format("dnf5", "Importing OpenPGP key 0x{}:", key->id), key->user, key->fingerprint,
             key->url);

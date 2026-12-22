@@ -12,6 +12,9 @@ void i18n_init(void) {
     if (!locale_installed) { // dnf5 falls back to this too, untranslated
         setlocale(LC_ALL, "C.UTF-8");
     }
+    // Numbers keep their point: dnf5 prints them so, and its configuration
+    // is written so.
+    setlocale(LC_NUMERIC, "C");
     const char *dir = getenv("LOCALE"); // where to look for btd's catalogs instead
     bindtextdomain("btd", dir && *dir ? dir : LOCALEDIR);
     textdomain("btd");

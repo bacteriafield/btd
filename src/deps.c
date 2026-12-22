@@ -680,7 +680,7 @@ static void visit(struct scc *s, uint32_t i) {
     }
 }
 
-void depgraph_leaves(struct depgraph *g, void (*fn)(void *arg, const uint32_t *members, size_t n),
+void depgraph_leaves(struct depgraph *g, bool weak, void (*fn)(void *arg, const uint32_t *members, size_t n),
                      void *arg) {
     size_t n = g->nodes.n;
     struct scc s = {.g = g,
@@ -690,13 +690,11 @@ void depgraph_leaves(struct depgraph *g, void (*fn)(void *arg, const uint32_t *m
                     .group = xcalloc(n, sizeof(int))};
     for (uint32_t i = 0; i < n; i++) {
         const deplist *lists[] = {&g->nodes.v[i].requires, &g->nodes.v[i].recommends};
-        for (size_t l = 0; l < COUNT(lists); l++) {
+        for (size_t l = 0; l < (weak ? 2 : 1); l++) {
             for (size_t d = 0; d < lists[l]->n; d++) {
                 const ids *provs = providers(g, lists[l]->v[d]);
-                for (size_t p = 0; p < provs->n; p++) {
-                    if (provs->v[p] != SYSTEM_ID && provs->v[p] != ID(i)) {
-                        vec_push(&s.edges[i], provs->v[p]);
-                    }
+                if (provs->n == 1 && provs->v[0] != SYSTEM_ID && provs->v[0] != ID(i)) {
+                    vec_push(&s.edges[i], provs->v[0]);
                 }
             }
         }
