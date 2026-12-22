@@ -20,6 +20,7 @@ from btd_harness.paths import built
 type Size = Annotated[int, ctypes.c_size_t]
 type U32 = Annotated[int, ctypes.c_uint32]
 type I64 = Annotated[int, ctypes.c_int64]
+type U64 = Annotated[int, ctypes.c_uint64]
 type Pointer = Annotated[int | None, ctypes.c_void_p]
 type OutPointer = Annotated[ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p)]
 type OutI64 = Annotated[ctypes.c_int64, ctypes.POINTER(ctypes.c_int64)]

@@ -29,11 +29,21 @@ pkg_check_modules(JSONC REQUIRED IMPORTED_TARGET json-c)
 
 # Everything but main(), so the tests can load it too.
 add_library(btdcore OBJECT
+  src/cli.c
+  src/copr.c
   src/deps.c
   src/dnfconf.c
   src/evr.c
+  src/i18n.c
+  src/install.c
+  src/menu.c
+  src/output.c
+  src/queries.c
   src/rpmdb.c
+  src/run.c
   src/sack.c
+  src/search.c
+  src/settings.c
   src/sha256.c
   src/solv.c
   src/sqlite.c
@@ -50,13 +60,13 @@ set_target_properties(btdcore PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_executable(btd src/main.c)
 target_link_libraries(btd PRIVATE btdcore)
-target_compile_definitions(btd PRIVATE BTD_VERSION="${BTD_VERSION}")
 install(TARGETS btd)
 
 # The modules plus the tests' own entry points as a shared library, which the
 # Python tests load. `ctest` runs them all through uv.
 if(BUILD_TESTING)
   add_library(btdtest SHARED
+    tests/native/cli.c
     tests/native/deps.c
     tests/native/dnfconf.c
     tests/native/rpmdb.c

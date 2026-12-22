@@ -51,6 +51,7 @@ ignore = [
     "INP001",  # test directories are not packages
     "S404",    # running programs is what the harness is for
     "S603",    # with arguments it builds itself
+    "S606",
     "S607",    # found through PATH, as a shell would
     "T201",    # the benchmark prints its report
     "TC",      # annotations are read at run time, by native.bind among others
@@ -62,7 +63,8 @@ known-first-party = ["btd_harness"]
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = [
     "D103",     # a test's name says what it checks
-    "PLR0913",  # C functions take what they take
+    "FBT",      # C functions take what they take
+    "PLR0913",
     "PLR0917",
     "PLR2004",  # expected values are literals
     "S101",     # assert is how pytest checks
