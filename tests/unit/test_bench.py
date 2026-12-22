@@ -8,7 +8,7 @@ import pytest
 
 from benchmark import bench
 from benchmark.bench import Format, Results, Sample, by_scenario, parse_arguments, report
-from testkit.process import Usage, measure
+from testkit.process import Output, Usage, measure
 
 
 def sample(scenario: str, tool: str, milliseconds: Sequence[int]) -> Sample:
@@ -63,6 +63,20 @@ def test_measure_reports_time_and_memory() -> None:
     usage = measure(["sh", "-c", "sleep 0.05"])
     assert usage.seconds >= 0.05
     assert usage.max_rss_kib > 0
+
+
+def test_without_noise_drops_what_dnf5_downloads_while_loading() -> None:
+    stderr = (
+        "Updating and loading repositories:\n"
+        " Fedora 45 - x86_64  100% |   4.7 MiB/s |  56.5 MiB |  00m12s\n"
+        ">>> Status code: 503 for https://mirrors.fedoraproject.org/metalink\n"
+        "Repositories loaded.\n"
+        " kept: not loading\n"
+        "warning: avoid running btd as root\n"
+        "No match for argument: x\n"
+    )
+    out = Output(stdout="", stderr=stderr, code=0).without_noise()
+    assert out.stderr == " kept: not loading\nNo match for argument: x\n"
 
 
 def test_arguments() -> None:
