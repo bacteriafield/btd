@@ -26,6 +26,7 @@ find_package(Threads REQUIRED)
 
 # Everything but main(), so the tests can load it too.
 add_library(btdcore OBJECT
+  src/dnfconf.c
   src/evr.c
   src/rpmdb.c
   src/sha256.c
@@ -47,6 +48,7 @@ install(TARGETS btd)
 # Python tests load. `ctest` runs them all through uv.
 if(BUILD_TESTING)
   add_library(btdtest SHARED
+    tests/native/dnfconf.c
     tests/native/rpmdb.c
     tests/native/solv.c
     tests/native/util.c
