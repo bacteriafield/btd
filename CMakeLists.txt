@@ -1,11 +1,17 @@
 cmake_minimum_required(VERSION 3.28)
-project(btd VERSION 1.0.1 DESCRIPTION "Better Than DNF, an RPM helper" LANGUAGES C CXX)
+project(btd VERSION 1.0.2 DESCRIPTION "Better Than DNF, an RPM helper" LANGUAGES C CXX)
 
 include(GNUInstallDirs)
 include(CTest) # defines BUILD_TESTING
 
-# What `btd --version` prints; packages pass the version they build.
-set(BTD_VERSION "${PROJECT_VERSION}" CACHE STRING "Version btd reports")
+# What `btd --version` prints: the project's version, unless packages pass
+# the one they build (-DBTD_VERSION=1.2.3). The cache holds only what was
+# passed: caching PROJECT_VERSION itself would keep a build directory at the
+# version it was first configured with, through every later bump.
+set(BTD_VERSION "" CACHE STRING "Version btd reports; empty for the project's version")
+if(NOT BTD_VERSION)
+  set(BTD_VERSION "${PROJECT_VERSION}")
+endif()
 set(BTD_SANITIZE "" CACHE STRING "Sanitizers to build with, e.g. address,undefined or thread")
 
 if(NOT CMAKE_BUILD_TYPE)
