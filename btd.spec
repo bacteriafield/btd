@@ -1,5 +1,5 @@
 Name:           btd
-Version:        0.0.1
+Version:        1.0.2
 Release:        1%{?dist}
 Summary:        Better Than DNF, an RPM package manager that answers from the cache
 License:        MIT
