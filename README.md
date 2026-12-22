@@ -10,7 +10,7 @@ and answers queries **5 to 17 times faster**.
 [![Copr build status](https://copr.fedorainfracloud.org/coprs/bacteriafield/btd/package/btd/status_image/last_build.png)](https://copr.fedorainfracloud.org/coprs/bacteriafield/btd/package/btd/)
 [![Release](https://img.shields.io/github/v/release/bacteriafield/btd)](https://github.com/bacteriafield/btd/releases/latest)
 [![License: MIT](https://img.shields.io/github/license/bacteriafield/btd)](LICENSE)
-[![Fedora only](https://img.shields.io/badge/Fedora-only-51A2DA?logo=fedora&logoColor=white)](#install)
+[![Fedora 44/45](https://img.shields.io/badge/Fedora-only-51A2DA?logo=fedora&logoColor=white)](#install)
 [![C17](https://img.shields.io/badge/C-17-A8B9CC?logo=c&logoColor=white)](#architecture)
 
 [Install](#install) · [Usage](#usage) · [Benchmarks](#benchmarks) · [How it works](#how-it-works) · [Development](#development) · [Docs](docs/guide.md)
