@@ -326,6 +326,79 @@ int transact_autoremove(struct settings *s) {
     return run_action(s, "autoremove", DNF_AUTOREMOVE, &(strvec){0}, false);
 }
 
+// `btd swap <installed> <new>`: both in one transaction, so what needs one
+// of them is never left without either.
+int cmd_swap(struct settings *s, const strvec *args) {
+    struct request r = {0};
+    int code;
+    if (start(s, "swap", args, &r, &code)) {
+        return code;
+    }
+    if (r.specs.n != 2) {
+        return LET_DNF5;
+    }
+    r.options.allow_erasing = true;
+    jobs list = {0};
+    vec_push(&list, (struct job){DNF_REMOVE, r.specs.v[0]});
+    vec_push(&list, (struct job){DNF_INSTALL, r.specs.v[1]});
+    return run_jobs(s, &r, &list);
+}
+
+// Runs `btd <command> <word> <spec>...`, where each word is an action of its
+// own.
+struct word {
+    const char *word;
+    enum dnf_action action;
+};
+
+static int run_word(struct settings *s, const char *command, const struct word *words, size_t n,
+                    const strvec *args, bool one_spec) {
+    const struct word *found = NULL;
+    for (size_t i = 0; i < n && args->n; i++) {
+        found = streq(args->v[0], words[i].word) ? &words[i] : found;
+    }
+    struct request r = {0};
+    int code;
+    if (!found) { // list, info...
+        return LET_DNF5;
+    }
+    if (start(s, command, args, &r, &code)) {
+        return code;
+    }
+    if (r.specs.n < 2 || (one_spec && r.specs.n != 2)) {
+        return LET_DNF5;
+    }
+    jobs list = {0};
+    for (size_t i = 1; i < r.specs.n; i++) {
+        vec_push(&list, (struct job){found->action, r.specs.v[i]});
+    }
+    return run_jobs(s, &r, &list);
+}
+
+// `btd mark user|dependency|weak <pkg>...`: why a package is installed,
+// which is what autoremove goes by.
+int cmd_mark(struct settings *s, const strvec *args) {
+    static const struct word words[] = {
+        {"user", DNF_MARK_USER}, {"dependency", DNF_MARK_DEPENDENCY}, {"weak", DNF_MARK_WEAK}};
+    return run_word(s, "mark", words, COUNT(words), args, false);
+}
+
+int cmd_group(struct settings *s, const strvec *args) {
+    static const struct word words[] = {
+        {"install", DNF_GROUP_INSTALL}, {"remove", DNF_GROUP_REMOVE}, {"upgrade", DNF_GROUP_UPGRADE}};
+    return run_word(s, "group", words, COUNT(words), args, false);
+}
+
+// `btd history undo|redo|rollback <id>`. Ids like last-1 go to dnf5.
+int cmd_history(struct settings *s, const strvec *args) {
+    static const struct word words[] = {
+        {"undo", DNF_HISTORY_UNDO}, {"redo", DNF_HISTORY_REDO}, {"rollback", DNF_HISTORY_ROLLBACK}};
+    if (args->n < 2 || strspn(args->v[1], "0123456789") != strlen(args->v[1])) {
+        return LET_DNF5;
+    }
+    return run_word(s, "history", words, COUNT(words), args, true);
+}
+
 // ---- The metadata cache ----
 
 bool refresh_cache(const struct settings *s) {
