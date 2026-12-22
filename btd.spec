@@ -9,10 +9,13 @@ Source:         %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
 
 BuildRequires:  cmake
 BuildRequires:  gcc
+# Only for the module that calls libdnf5, whose API is C++.
+BuildRequires:  gcc-c++
 # msgfmt compiles the translations in po/ into .mo catalogs.
 BuildRequires:  gettext
 BuildRequires:  ninja-build
 BuildRequires:  pkgconfig(json-c)
+BuildRequires:  pkgconfig(libdnf5)
 BuildRequires:  pkgconfig(libcurl)
 
 # Transactions, and every query btd cannot answer from the cache, go to dnf5.
@@ -61,6 +64,7 @@ neither libsolv nor librpm.
 %license LICENSE
 %doc README.md
 %{_bindir}/btd
+%{_libdir}/btd/
 
 %changelog
 * Mon Oct 26 2026 bacteriafield <evan.limeira@gmail.com> - 0.0.1-1
