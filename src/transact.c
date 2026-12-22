@@ -4,6 +4,7 @@
 #include "i18n.h"
 #include "menu.h"
 #include "output.h"
+#include "plan.h"
 #include "progress.h"
 
 #include <dlfcn.h>
@@ -145,6 +146,119 @@ static bool parse_request(const strvec *args, struct request *r) {
     return true;
 }
 
+// ---- Running a transaction ----
+
+// Shows the plan, asks, and carries it out.
+static int run_plan(const struct dnf_api *api, struct dnf *d, const struct settings *s,
+                    const struct request *r, struct progress *progress) {
+    struct dnf_plan plan;
+    const char *err = api->resolve(d, &plan);
+    progress_end(progress);
+    if (err) {
+        return fail(err);
+    }
+    for (size_t i = 0; i < plan.problems.n; i++) {
+        fprintf(stderr, "%s\n", plan.problems.v[i]);
+    }
+    if (plan.failed) {
+        return 1;
+    }
+    if (!plan.n && !plan.ngroups) {
+        puts(dnf_text(LIBDNF5_CLI, "Nothing to do."));
+        return 0;
+    }
+    if (plan.problems.n) {
+        fputc('\n', stderr);
+    }
+    plan_print(stdout, &plan, terminal_width(stdout));
+    if (r->options.download_only) {
+        puts(_("The packages will only be downloaded."));
+    }
+    if (!confirm(s, _("Is this ok?"))) {
+        return fail(_("aborted"));
+    }
+
+    size_t inbound = 0;
+    for (size_t i = 0; i < plan.n; i++) {
+        enum dnf_change change = plan.items[i].change;
+        inbound += change != DNF_CHANGE_REMOVE && change != DNF_CHANGE_REASON;
+    }
+    if (inbound) {
+        progress_expect(progress, inbound);
+        err = api->download(d);
+        progress_end(progress);
+        if (err) {
+            return fail(err);
+        }
+    }
+    if (r->options.download_only) {
+        return 0;
+    }
+    size_t changes = plan.nreplaced;
+    for (size_t i = 0; i < plan.n; i++) {
+        changes += plan.items[i].change != DNF_CHANGE_REASON;
+    }
+    progress_expect(progress, changes);
+    err = api->commit(d);
+    progress_end(progress);
+    if (err) {
+        return fail(err);
+    }
+    puts(dnf_text(DNF5, "Complete!"));
+    return 0;
+}
+
+struct job {
+    enum dnf_action action;
+    const char *spec;
+};
+typedef vec(struct job) jobs;
+
+// Runs jobs in one transaction, or LET_DNF5.
+static int run_jobs(struct settings *s, struct request *r, const jobs *list) {
+    const struct dnf_api *api = load_api(s);
+    if (!api || access("/usr", W_OK) != 0) { // image-based systems have their own rules
+        return LET_DNF5;
+    }
+    bool groups = false;
+    for (size_t i = 0; i < list->n; i++) {
+        enum dnf_action action = list->v[i].action;
+        groups |= action == DNF_GROUP_INSTALL || action == DNF_GROUP_REMOVE || action == DNF_GROUP_UPGRADE ||
+                  (list->v[i].spec && *list->v[i].spec == '@');
+        // Removals and reasons are about installed packages only.
+        r->options.available |= action != DNF_REMOVE && action != DNF_AUTOREMOVE && action != DNF_MARK_USER &&
+                                action != DNF_MARK_DEPENDENCY && action != DNF_MARK_WEAK &&
+                                action != DNF_GROUP_REMOVE;
+    }
+    // Groups and advisories take a good part of the loading time. They can
+    // be left out when nothing here is about them and the cache is fresh;
+    // otherwise libdnf5 is about to download it, and has to get all of it.
+    bool plain = !groups && !r->types.n && !r->advisories.n && !r->options.refresh && !r->options.installroot;
+    r->options.packages_only = plain && r->options.available && native_sack(s);
+    r->options.assume_yes = s->assume_yes;
+    r->options.assume_no = s->assume_no;
+
+    struct progress *progress = progress_new(s);
+    struct dnf_ui ui = progress_ui(progress);
+    struct dnf *d;
+    const char *err = api->open(&r->options, &ui, &d);
+    if (err) {
+        return fail(err);
+    }
+    int code = 0;
+    for (size_t i = 0; i < list->n && !err; i++) {
+        err = api->add(d, list->v[i].action, list->v[i].spec);
+    }
+    if (err) {
+        progress_end(progress);
+        code = fail(err);
+    } else {
+        code = run_plan(api, d, s, r, progress);
+    }
+    api->close(d);
+    return code;
+}
+
 // Reads the options of a command, and runs btd again as root when it is not.
 // Returns true when that settled it, with the exit code or LET_DNF5.
 static bool start(struct settings *s, const char *command, const strvec *args, struct request *r, int *code) {
@@ -160,6 +274,56 @@ static bool start(struct settings *s, const char *command, const strvec *args, s
     }
     r->options.command_line = xasprintf("btd %s", join(line.v, line.n, " "));
     return false;
+}
+
+// Runs a command as one action on each of its specs. need_specs: without
+// any, dnf5 gives the error; otherwise it means the whole system.
+static int run_action(struct settings *s, const char *command, enum dnf_action action, const strvec *args,
+                      bool need_specs) {
+    struct request r = {0};
+    int code;
+    if ((need_specs && !args->n) || start(s, command, args, &r, &code)) {
+        return args->n || !need_specs ? code : LET_DNF5;
+    }
+    if (need_specs && !r.specs.n) {
+        return LET_DNF5;
+    }
+    jobs list = {0};
+    for (size_t i = 0; i < r.specs.n; i++) {
+        vec_push(&list, (struct job){action, r.specs.v[i]});
+    }
+    if (!r.specs.n) {
+        vec_push(&list, (struct job){action, NULL});
+    }
+    return run_jobs(s, &r, &list);
+}
+
+int transact_install(struct settings *s, const strvec *args) {
+    return run_action(s, "install", DNF_INSTALL, args, true);
+}
+
+int cmd_remove(struct settings *s, const strvec *args) {
+    return run_action(s, "remove", DNF_REMOVE, args, true);
+}
+
+int cmd_upgrade(struct settings *s, const strvec *args) {
+    return run_action(s, "upgrade", DNF_UPGRADE, args, false);
+}
+
+int cmd_downgrade(struct settings *s, const strvec *args) {
+    return run_action(s, "downgrade", DNF_DOWNGRADE, args, true);
+}
+
+int cmd_reinstall(struct settings *s, const strvec *args) {
+    return run_action(s, "reinstall", DNF_REINSTALL, args, true);
+}
+
+int cmd_distro_sync(struct settings *s, const strvec *args) {
+    return run_action(s, "distro-sync", DNF_DISTRO_SYNC, args, false);
+}
+
+int transact_autoremove(struct settings *s) {
+    return run_action(s, "autoremove", DNF_AUTOREMOVE, &(strvec){0}, false);
 }
 
 // ---- The metadata cache ----
