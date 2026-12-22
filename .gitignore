@@ -466,6 +466,8 @@ CMakeFiles
 CMakeScripts
 Testing
 Makefile
+# ...except the one at the root, which drives CMake (make help).
+!/Makefile
 cmake_install.cmake
 install_manifest.txt
 compile_commands.json
