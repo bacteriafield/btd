@@ -1,22 +1,44 @@
+<div align="center">
+
 # Better Than DNF
+
+**An RPM package manager for Fedora, written in C.**<br>
+It does what dnf5 does, on the same system and with the same results,<br>
+and answers queries **5 to 17 times faster**.
 
 [![CI](https://github.com/bacteriafield/btd/actions/workflows/ci.yml/badge.svg)](https://github.com/bacteriafield/btd/actions/workflows/ci.yml)
 [![Copr build status](https://copr.fedorainfracloud.org/coprs/bacteriafield/btd/package/btd/status_image/last_build.png)](https://copr.fedorainfracloud.org/coprs/bacteriafield/btd/package/btd/)
 [![Release](https://img.shields.io/github/v/release/bacteriafield/btd)](https://github.com/bacteriafield/btd/releases/latest)
+[![License: MIT](https://img.shields.io/github/license/bacteriafield/btd)](LICENSE)
+[![Fedora only](https://img.shields.io/badge/Fedora-only-51A2DA?logo=fedora&logoColor=white)](#install)
+[![C17](https://img.shields.io/badge/C-17-A8B9CC?logo=c&logoColor=white)](#architecture)
 
-BTD (Better Than DNF) - An RPM package manager for Fedora, written in C
+[Install](#install) · [Usage](#usage) · [Benchmarks](#benchmarks) · [How it works](#how-it-works) · [Development](#development) · [Docs](docs/guide.md)
 
-btd does what dnf5 does, on the same system and with the same results, but
-answers queries **over 10x faster** by reading dnf5's own cache
-directly. Installs, upgrades and removals are libdnf5 transactions. One
-search covers the enabled repositories and
-[Copr](https://copr.fedorainfracloud.org), and installs enable the Copr
-project a package needs.
+<img src="docs/benchmark.svg" width="760"
+     alt="Bar chart of median time per command on Fedora 44, dnf5 5.4.10, AMD Ryzen 5 5500. Search: btd 43 ms, dnf5 718 ms. Info: btd 42 ms, dnf5 726 ms. List installed: btd 72 ms, dnf5 362 ms. Provides a file: btd 63 ms, dnf5 740 ms.">
 
-<p align="center">
-  <img src="docs/benchmark.svg" width="760"
-       alt="Bar chart of time per command. Search: btd 100 ms, dnf5 2,240 ms. Info: btd 88 ms, dnf5 2,644 ms. List installed: btd 19 ms, dnf5 266 ms. Provides a file: btd 100 ms, dnf5 2,401 ms. Install, nothing to do: btd 58 ms, dnf5 1,841 ms. Autoremove, nothing to do: btd 43 ms, dnf5 405 ms.">
-</p>
+</div>
+
+## Why btd
+
+- ⚡ **Queries 5 to 17 times faster.** `search`, `info`, `list`,
+  `provides` and installs with nothing to do are answered straight from
+  dnf5's own cache, without starting dnf5.
+- 🎯 **The same answers as dnf5.** Same columns, sizes, colors, wrapping and
+  translations: CI runs both on the same queries and compares every byte.
+- 🔁 **Real transactions.** Installs, upgrades, removals and undo are
+  libdnf5 transactions, recorded in dnf5's own history.
+- 📦 **Copr is btd's AUR.** One search covers the enabled repositories and
+  [Copr](https://copr.fedorainfracloud.org); installs enable the Copr
+  project a package needs, after asking.
+- 🧹 **Autoremove that knows when to stop.** btd works out what nothing
+  needs anymore itself, and only asks for a password when there is
+  something to remove.
+- 🪶 **Small and quick to start.** Two libraries, about a millisecond to
+  start; libdnf5 is loaded only when something is going to change.
+
+## Contents
 
 - [Install](#install)
 - [Usage](#usage)
@@ -26,33 +48,33 @@ project a package needs.
 - [Architecture](#architecture)
 - [Development](#development)
 - [Translations](#translations)
+- [Contributing](#contributing)
+- [License](#license)
 
 ## Install
 
-btd runs on Fedora only. From the latest GitHub release (x86_64):
+> [!IMPORTANT]
+> btd runs on **Fedora only**: it reads dnf5's cache and runs libdnf5
+> transactions. Release binaries are built for **x86_64**; on other
+> architectures, build from source.
+
+### From the latest release
 
 ```sh
 git clone https://github.com/bacteriafield/btd && cd btd
 ./scripts/install.sh          # or a given version: ./scripts/install.sh 0.0.1
 ```
 
-`scripts/deps.sh` installs what btd needs to run (dnf5, dnf5-plugins and
-two small libraries dnf5 already brings); `install.sh` calls it first.
-
-From source:
-
-```sh
-./scripts/deps.sh --build     # adds cmake, a compiler and the headers
-cmake -G Ninja -B build -DCMAKE_INSTALL_PREFIX=/usr
-cmake --build build
-sudo cmake --install build
-```
-
-Quick install:
+Or in one line:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/bacteriafield/btd/main/scripts/install.sh | bash
 ```
+
+`install.sh` first runs `scripts/deps.sh`, which installs what btd needs to
+run: dnf5, dnf5-plugins, and two small libraries dnf5 already brings.
+
+### From Copr
 
 Once the Copr project is published:
 
@@ -60,6 +82,28 @@ Once the Copr project is published:
 sudo dnf copr enable bacteriafield/btd
 sudo dnf install btd
 ```
+
+### From source
+
+```sh
+./scripts/deps.sh --build            # adds cmake, a compiler and the headers
+make PREFIX=/usr && sudo make install
+```
+
+<details>
+<summary>The same with CMake directly</summary>
+
+```sh
+cmake -G Ninja -B build -DCMAKE_INSTALL_PREFIX=/usr
+cmake --build build
+sudo cmake --install build
+```
+
+</details>
+
+The prefix is compiled into btd (it is where btd finds its libdnf5 module
+and its translations), so it is chosen when building. `sudo make uninstall`
+removes what `make install` installed.
 
 ## Usage
 
@@ -74,67 +118,79 @@ btd autoremove                # or -a: remove dependencies nothing needs anymore
 btd history undo 42           # take back a transaction
 ```
 
+### What btd runs, and how
+
 | Answered from dnf5's cache | Run through libdnf5 | Left to dnf5 |
 |---|---|---|
 | `search`, `info`, `list`, `check-upgrade`, `provides`, `leaves`, `repo list`, and installs with nothing to do | `install`, `upgrade`, `remove`, `autoremove`, `downgrade`, `reinstall`, `distro-sync`, `swap`, `mark`, `group install\|remove\|upgrade`, `history undo\|redo\|rollback`, `makecache`, `clean` | everything else: `repoquery`, `advisory`, `offline`, `system-upgrade`, `builddep`..., and any option btd does not know |
 
-Transactions take dnf5's usual options: `--best`, `--no-best`,
-`--allowerasing`, `--skip-broken`, `--skip-unavailable`, `--refresh`,
-`--downloadonly`, `--minimal`, `--security` and the other advisory types,
-`--advisories=`, `--repo=`, `--enable-repo=`, `--disable-repo=`,
-`--setopt=`, `--releasever=` and `--installroot=`.
+### Transaction options
 
-`btd --help` lists btd's own options. Config lives in
-`$XDG_CONFIG_HOME/btd/config.json` (`~/.config/btd/config.json`); every
-field has a flag, and `--save` writes the flags you pass to it:
+Transactions take dnf5's usual options:
+
+`--best` `--no-best` `--allowerasing` `--skip-broken` `--skip-unavailable`
+`--refresh` `--downloadonly` `--minimal` `--security` (and the other
+advisory types) `--advisories=` `--repo=` `--enable-repo=`
+`--disable-repo=` `--setopt=` `--releasever=` `--installroot=`
+
+### Configuration
+
+`btd --help` lists btd's own options. The configuration lives in
+`$XDG_CONFIG_HOME/btd/config.json` (usually `~/.config/btd/config.json`).
+Every field has a flag, and `--save` writes the flags you pass with it:
 
 ```sh
 btd --save --no-bottom-up --sudo-bin run0
 ```
 
-`--debug` prints every command and URL btd runs, and why it ran dnf5
-instead of answering itself.
+> [!TIP]
+> `--debug` prints every command and URL btd runs, and why it ran dnf5
+> instead of answering itself.
 
 ## Benchmarks
 
-| Command | dnf5 | btd | btd 1.0.1 | btd vs dnf5 | Memory, dnf5 | Memory, btd |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Search | 2240 ms | 100 ms | 150 ms | 22.3x faster | 138 MiB | 79 MiB |
-| Info | 2644 ms | 88 ms | 161 ms | 30.0x faster | 138 MiB | 70 MiB |
-| List installed | 266 ms | 19 ms | 279 ms | 13.8x faster | 49 MiB | 18 MiB |
-| Provides a file | 2401 ms | 100 ms | 2625 ms | 24.0x faster | 155 MiB | 71 MiB |
-| Install, nothing to do | 1841 ms | 58 ms | 110 ms | 32.0x faster | 154 MiB | 70 MiB |
-| Autoremove, nothing to do | 405 ms | 43 ms | 72 ms | 9.4x faster | 49 MiB | 18 MiB |
+| Command | dnf5 | btd | btd vs dnf5 | Memory, dnf5 | Memory, btd |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Search | 718 ms | 43 ms | **16.5x faster** | 188 MiB | 82 MiB |
+| Info | 726 ms | 42 ms | **17.4x faster** | 188 MiB | 74 MiB |
+| List installed | 362 ms | 72 ms | **5.1x faster** | 112 MiB | 18 MiB |
+| Provides a file | 740 ms | 63 ms | **11.7x faster** | 196 MiB | 75 MiB |
 
-**How these were measured.** `uv run btd-bench --runs 7` in a Fedora
-container, as root: Fedora 45, dnf5 5.4.10, on an Intel i5-8265U under
-WSL2. btd 1.0.1 is the last release written in Go. The tools take turns
-and each command runs once untimed first, so every cache is warm; the
-table shows medians and the peak memory. The search also queries Copr; the
-benchmark points it at a closed port because Copr's API takes 10-17 s on
-Copr's side and dnf5 has nothing to compare it with.
+Fedora 44 (KDE Plasma), dnf5 5.4.10, AMD Ryzen 5 5500: medians of 7 runs,
+and the peak memory of any run. The chart and the table come from the same
+run.
 
-The machine was busy with other work at the time, which slows dnf5 down
-more than btd: expect faster times and smaller ratios on an idle one. The
-gain over btd 1.0.1, about 1.6 times on what both answer themselves, held
-from one measurement to the next.
+<details>
+<summary><b>How these were measured</b></summary>
 
-To reproduce, on Fedora:
+<br>
 
-```sh
-cmake -G Ninja -B build && cmake --build build
-sudo uv run btd-bench         # without root, only the queries
-```
+`make bench BENCH_ARGS="--runs 7"` (that is, `uv run btd-bench --runs 7`)
+on a desktop install with 2,654 packages, as a regular user, which times
+the queries. The tools take turns and each command runs once untimed
+first, so every cache is warm; the median keeps an occasional slow run from
+moving the numbers.
 
-CI runs the same benchmark on every pull request and writes the table to
-the job summary. Its code is in [`benchmark/`](benchmark/).
+The search also queries Copr; the benchmark points it at a closed port,
+because Copr's API takes 10-17 s on Copr's side and dnf5 has nothing to
+compare it with.
 
-### Where the time goes
+`List installed` gains the least: it is dnf5's fastest command here, and
+btd's slowest, since it prints every one of the 2,654 installed packages.
+Run as root, `btd-bench` also times an install and an autoremove that have
+nothing to do.
+
+</details>
+
+<details>
+<summary><b>Where the time goes</b></summary>
+
+<br>
 
 Before answering anything, dnf5 loads almost 70 shared libraries, rpm's
-macros and its plugins, checks every repository's metadata, and loads
-the whole rpmdb plus each repository's cache, with its advisories and
-groups, into memory. Only then does it look at the packages.
+macros and its plugins, checks every repository's metadata, and loads the
+whole rpmdb plus each repository's cache, with its advisories and groups,
+into memory. Only then does it look at the packages.
 
 btd starts in about a millisecond, with two libraries. It reads the
 configuration, maps the cache files and parses them in parallel, and
@@ -149,6 +205,17 @@ Transactions load libdnf5, so they start like dnf5 does. They are still
 faster because btd leaves out the groups and advisories when the command is
 not about them.
 
+</details>
+
+To reproduce, on Fedora:
+
+```sh
+make bench                    # times the queries, as in the table above
+```
+
+CI runs the same benchmark on every pull request and writes the table to
+the job summary. Its code is in [`benchmark/`](benchmark/).
+
 ## How it works
 
 | You run | btd does |
@@ -160,6 +227,8 @@ not about them.
 | `btd`, `-u`, `-r`, `swap`... | runs a libdnf5 transaction |
 | any other dnf5 command | hands it to dnf5 as is |
 
+### One system, two tools
+
 - **One history, one state.** btd's transactions are recorded where dnf5's
   are, with the reason of every package, so both can be used on the same
   system, and either can undo what the other did.
@@ -169,32 +238,42 @@ not about them.
   kernel stay, packages must be signed when the repository says so, a new
   key is only trusted if you say yes, and the transaction is tested before
   it runs.
-- **Copr is btd's AUR.** btd builds nothing: Copr projects ship ready
-  RPMs, and btd enables them with `dnf copr enable`.
+- **Privileges.** Queries run as you. For a transaction, btd runs itself
+  again as root, with `BTD_SUDO` or `sudo_bin`, falling back to sudo, run0,
+  doas and pkexec. An install or autoremove with nothing to do needs no
+  elevation at all.
+
+### Copr
+
+- **btd builds nothing.** Copr projects ship ready RPMs, and btd enables
+  them with `dnf copr enable`.
 - **Official repositories first.** `btd install foo` uses the enabled
   repositories when anything provides `foo` (names, versions such as
   `foo-1.2`, and capabilities such as `pkgconfig(gtk4)`); only then does it
   search Copr.
-- **Enabling a Copr project asks first, defaulting to no.** Once enabled,
-  a third-party repository can replace any package on upgrades.
-- **`-y` never picks a Copr project.** It answers yes/no questions; to
-  install from Copr unattended, name the project: `owner/project/pkg`.
-- **Copr results** are projects built for this system's chroot
+- **Results** are projects built for this system's chroot
   (`fedora-<release>-<arch>`), ranked by exact name, then name containing
-  the term. Copr's search API takes 10-17s, so it runs alongside the
+  the term. Copr's search API takes 10-17 s, so it runs alongside the
   repository search.
-- **Privileges**: queries run as you. For a transaction, btd runs itself
-  again as root, with `BTD_SUDO` or `sudo_bin`, falling back to sudo, run0,
-  doas and pkexec. An install or autoremove with nothing to do needs no
-  elevation at all.
+
+> [!WARNING]
+> Once enabled, a third-party repository can replace any package on
+> upgrades. That is why enabling a Copr project **always asks first,
+> defaulting to no**, and why **`-y` never picks a Copr project**: to
+> install from Copr unattended, name the project, as in `owner/project/pkg`.
 
 ### Reading dnf5's cache
 
 Whenever dnf5 refreshes a repository, it stores the parsed metadata as a
 binary cache file, `/var/cache/libdnf5/<repo>-<hash>/solv/<repo>.solv`
 (users get their own copy under `~/.cache/libdnf5`). btd reads those
-files, the rpmdb and dnf5's system state, and uses them only when they
-are exactly what dnf5 would use:
+files, the rpmdb and dnf5's system state, and uses them only when they are
+exactly what dnf5 would use.
+
+<details>
+<summary><b>What btd reads, and the rules it checks</b></summary>
+
+<br>
 
 | What | Where | Rule |
 |---|---|---|
@@ -207,7 +286,14 @@ are exactly what dnf5 would use:
 | installed packages | `/usr/lib/sysimage/rpm/rpmdb.sqlite` | read directly, never while rpm is writing to it |
 | install reasons, origins | `/usr/lib/sysimage/libdnf5/packages.toml`, `nevras.toml`, `groups.toml` | read directly; a missing file goes to dnf5 |
 
-**When btd runs dnf5 instead.** Any doubt means dnf5 answers:
+</details>
+
+<details>
+<summary><b>When btd runs dnf5 instead</b></summary>
+
+<br>
+
+Any doubt means dnf5 answers:
 
 - a repository cache is missing, expired or does not match its repomd.xml
   (searches and installs refresh it through libdnf5 instead);
@@ -223,22 +309,27 @@ are exactly what dnf5 would use:
   as on image-based systems;
 - btd was built for another version of libdnf5.
 
-**Same answers as dnf5.** Every query resolves specs, filters packages and
-prints like dnf5 does: the same column widths, sizes, `\xNN` escaping in
-the C locale, wrapping and colors on a terminal, and labels from dnf5's own
-translation catalogs, so they come out in your language. CI runs both on
-the same queries and compares every byte, including `btd list` with its
-77,000 lines.
+</details>
+
+### Same answers as dnf5
+
+Every query resolves specs, filters packages and prints like dnf5 does:
+the same column widths, sizes, `\xNN` escaping in the C locale, wrapping
+and colors on a terminal, and labels from dnf5's own translation catalogs,
+so they come out in your language. CI runs both on the same queries and
+compares every byte, including `btd list` with its 77,000 lines.
+
+More in [How it works](docs/how-it-works.md) and
+[Transactions](docs/transactions.md).
 
 ## Autoremove
 
-`btd autoremove` (or `btd -a`) removes the packages that were installed
-as dependencies and that nothing needs anymore, like `dnf5 autoremove`.
-btd works out that list itself, from the rpmdb and dnf5's install
-reasons: when there is nothing to remove it prints "Nothing to do." right
-away, without loading libdnf5 or asking for a password. When there is
-something to remove, a transaction does it, showing the packages and
-asking first.
+`btd autoremove` (or `btd -a`) removes the packages that were installed as
+dependencies and that nothing needs anymore, like `dnf5 autoremove`. btd
+works out that list itself, from the rpmdb and dnf5's install reasons: when
+there is nothing to remove it prints "Nothing to do." right away, without
+loading libdnf5 or asking for a password. When there is something to
+remove, a transaction does it, showing the packages and asking first.
 
 ```sh
 btd autoremove           # or: btd -a
@@ -248,12 +339,12 @@ btd mark dependency foo  # let autoremove take foo once nothing needs it
 ```
 
 **What "no longer needed" means.** dnf5 records why each package was
-installed (`/usr/lib/sysimage/libdnf5/packages.toml`): User, Group (it
-came with a comps group), External User (installed outside dnf5, e.g.
-with `rpm -i`), Dependency or Weak Dependency. The first three are the
-packages installed on purpose. A package is needed when one of them
-depends on it, directly or through other needed packages; autoremove
-removes the Dependency and Weak Dependency packages that are not.
+installed (`/usr/lib/sysimage/libdnf5/packages.toml`): User, Group (it came
+with a comps group), External User (installed outside dnf5, e.g. with
+`rpm -i`), Dependency or Weak Dependency. The first three are the packages
+installed on purpose. A package is needed when one of them depends on it,
+directly or through other needed packages; autoremove removes the
+Dependency and Weak Dependency packages that are not.
 
 How btd decides, with rich dependencies and Supplements, is on
 [its own page](docs/autoremove.md).
@@ -285,6 +376,17 @@ flowchart LR
     lib -. writes .-> db
 ```
 
+btd is C17. The one exception is [`lib/bridge/bridge.cpp`](lib/bridge/bridge.cpp):
+libdnf5 only has a C++ API, so a thin file turns it into the C interface of
+[`bridge.h`](includes/bridge.h). It is built as `btd-dnf.so` and loaded
+only for transactions, which keeps C++ and libdnf5 out of every query.
+libcurl is loaded the same way, only to talk to Copr.
+
+<details>
+<summary><b>Source layout</b></summary>
+
+<br>
+
 | Folder | Role |
 |---|---|
 | `btd/main.c` | the entry point |
@@ -297,58 +399,95 @@ flowchart LR
 | `btd/settings/`, `btd/i18n/`, `btd/run/` | `config.json`, translations, running programs and elevating |
 | `lib/` | generic code, nothing btd-specific: `util` (containers and strings), `sha256`, `sqlite` (a read-only table reader), and `bridge` (libdnf5 behind a C interface, as a module of its own) |
 | `includes/` | the headers of all of the above |
+| `tests/` | the tests, in Python; `tests/native/` has the C entry points that make internals callable from them |
+| `testkit/` | the typed tools the tests and the benchmark share |
+| `benchmark/` | the benchmark (`btd-bench`) and the chart above |
+| `docs/` | the documentation site (VitePress) |
 
-btd is C17. The one exception is [`lib/bridge/bridge.cpp`](lib/bridge/bridge.cpp):
-libdnf5 only has a C++ API, so a thin file turns it into the C interface of
-[`bridge.h`](includes/bridge.h). It is built as `btd-dnf.so` and loaded
-only for transactions, which keeps C++ and libdnf5 out of every query.
-libcurl is loaded the same way, only to talk to Copr.
+</details>
 
 ## Development
 
-The build uses CMake, the tests and the benchmark are Python run by
-[uv](https://docs.astral.sh/uv/):
+CMake builds btd; the tests and the benchmark are Python, run by
+[uv](https://docs.astral.sh/uv/). The [`Makefile`](Makefile) puts every
+step behind one command:
 
 ```sh
-./scripts/deps.sh --build && sudo dnf install clang-tools-extra uv
-cmake -G Ninja -B build && cmake --build build
-uv run pytest tests/unit tests/compat     # or: ctest --test-dir build
-cmake --build build --target format       # clang-format, with .clang-format
-uv run ruff check . && uv run mypy
-docker build -t btd . && docker run --rm -it btd   # Fedora box with btd
+make deps        # build tools, clang-format, uv and the sanitizer runtimes (sudo)
+make             # configure the first time, then build in ./build
+make test        # unit and compat tests
+make check       # lint and tests, as CI runs them
+make help        # every target and variable
 ```
 
-| Tests | What they check |
+| Target | Does |
+|---|---|
+| `make`, `make build` | configures `./build` the first time, then builds btd, `btd-dnf.so`, the translations and the test library |
+| `make debug`, `make sanitize` | builds in `./build-debug` without optimizations, or in `./build-sanitize` with AddressSanitizer and UBSan |
+| `make run ARGS="-s neovim"` | runs the btd just built |
+| `make test`, `test-unit`, `test-compat` | runs the tests in parallel with pytest; `make ctest` runs them through CTest |
+| `make test-system` | real transactions: they change the system, so they only run in a container |
+| `make test-sanitize` | the unit tests under the sanitizers, as CI's sanitizers job |
+| `make bench` | btd against dnf5; `BENCH_ARGS="--runs 7"` passes options |
+| `make lint`, `make format` | checks or rewrites the C (clang-format) and Python (ruff) style; lint also runs mypy |
+| `make pot`, `make po-update` | collects the messages into `po/btd.pot`, then merges it into every language |
+| `make install`, `make uninstall` | installs to the configured `PREFIX`, honoring `DESTDIR`, and removes it again |
+| `make docs-dev`, `make docs-build` | serves or builds the documentation site (needs [bun](https://bun.sh)) |
+| `make docker-run` | a Fedora shell with btd installed, from the [`Dockerfile`](Dockerfile) |
+| `make clean`, `make distclean` | removes the compiled files, or every build directory and the tools' caches |
+
+Variables go on the command line, such as `make BUILD_TYPE=Debug`,
+`make PREFIX=/usr`, `make test PYTEST_ARGS="-k solv"` or
+`make CMAKE_ARGS="-DBTD_VERSION=1.2.3"`. Passing a build option configures
+`./build` again with it.
+
+### Tests
+
+| Suite | What it checks |
 |---|---|
 | `tests/unit` | the C functions, called from Python: against known values, random input, and SQLite, rpm and dnf5 as references |
 | `tests/compat` | btd and dnf5 run on the same queries, which must print the same |
 | `tests/system` | real transactions with packages built on the spot; they change the system, so they only run in a container |
 
-What needs Fedora, root or a container is skipped elsewhere. `tests/native`
-has the C entry points that make internals callable, `testkit/` the typed
-tools the tests and the benchmark share, and `benchmark/` the benchmark
-(`btd-bench`) and the chart above.
+What needs Fedora, root or a container is skipped elsewhere, saying why.
 
-`-DBTD_SANITIZE=address,undefined` builds with the sanitizers. CI
-([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs on pull
-requests and pushes to main:
+### Continuous integration
 
-| Job | Runs |
-|---|---|
-| lint | clang-format, ruff, mypy in strict mode |
-| test | in a Fedora container as root: every test, the benchmark, and the autoremove comparison again after changing install reasons |
-| sanitizers | the unit tests with the address and undefined behavior sanitizers |
+[`ci.yml`](.github/workflows/ci.yml) runs on pull requests and pushes to
+main:
+
+| Job | Runs | Locally |
+|---|---|---|
+| lint | clang-format, ruff, mypy in strict mode | `make lint` |
+| test | in a Fedora container as root: every test, the benchmark, and the autoremove comparison again after changing install reasons | `make test-all bench` |
+| sanitizers | the unit tests with the address and undefined behavior sanitizers | `make test-sanitize` |
+
+Tags `v*` build the release archive, publish the GitHub release and submit
+the package to Copr ([`build.yml`](.github/workflows/build.yml)).
 
 ## Translations
 
-`po/btd.pot` is the template; regenerate it after changing messages
-(the build rules are in [`cmake/Translations.cmake`](cmake/Translations.cmake)):
+btd is translated into 26 languages, one `po/<lang>.po` each, and
+`po/btd.pot` is the template they start from; after changing
+messages, regenerate it and bring every language up to date (the build
+rules are in [`cmake/Translations.cmake`](cmake/Translations.cmake)):
 
 ```sh
-cmake --build build --target pot
-msgmerge -U po/pt_BR.po po/btd.pot   # per language
+make pot && make po-update
 ```
 
-The shipped translations were machine-made and keep every format directive
-(`%s`, `%1$s`); native speakers are welcome to review them. Tables and the
-messages btd shares with dnf5 use dnf5's own catalogs.
+> [!NOTE]
+> The shipped translations were machine-made and keep every format
+> directive (`%s`, `%1$s`). Native speakers are welcome to review them.
+> Tables and the messages btd shares with dnf5 use dnf5's own catalogs.
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. Read
+[how to contribute](.github/HOW-TO-CONTRIBUTE.md) and the
+[code of conduct](.github/CODE-OF-CONDUCT.md) first, and report
+vulnerabilities as [SECURITY.md](SECURITY.md) describes.
+
+## License
+
+btd is released under the [MIT License](LICENSE).

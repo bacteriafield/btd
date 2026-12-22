@@ -2,7 +2,7 @@
 
 btd is an RPM package manager for Fedora that does what dnf5 does, on the
 same system and with the same results, but answers queries
-**over 10x faster** by reading dnf5's own cache directly. One
+**5 to 17 times faster** by reading dnf5's own cache directly. One
 search covers the enabled repositories and
 [Copr](https://copr.fedorainfracloud.org).
 
@@ -87,37 +87,34 @@ instead of answering itself.
 
 ## Benchmarks
 
-![Bar chart of time per command. Search: btd 100 ms, dnf5 2,240 ms. Info: btd 88 ms, dnf5 2,644 ms. List installed: btd 19 ms, dnf5 266 ms. Provides a file: btd 100 ms, dnf5 2,401 ms. Install, nothing to do: btd 58 ms, dnf5 1,841 ms. Autoremove, nothing to do: btd 43 ms, dnf5 405 ms.](./benchmark.svg)
+![Bar chart of median time per command on Fedora 44, dnf5 5.4.10, AMD Ryzen 5 5500. Search: btd 43 ms, dnf5 718 ms. Info: btd 42 ms, dnf5 726 ms. List installed: btd 72 ms, dnf5 362 ms. Provides a file: btd 63 ms, dnf5 740 ms.](./benchmark.svg)
 
-| Command | dnf5 | btd | btd 1.0.1 | btd vs dnf5 | Memory, dnf5 | Memory, btd |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Search | 2240 ms | 100 ms | 150 ms | 22.3x faster | 138 MiB | 79 MiB |
-| Info | 2644 ms | 88 ms | 161 ms | 30.0x faster | 138 MiB | 70 MiB |
-| List installed | 266 ms | 19 ms | 279 ms | 13.8x faster | 49 MiB | 18 MiB |
-| Provides a file | 2401 ms | 100 ms | 2625 ms | 24.0x faster | 155 MiB | 71 MiB |
-| Install, nothing to do | 1841 ms | 58 ms | 110 ms | 32.0x faster | 154 MiB | 70 MiB |
-| Autoremove, nothing to do | 405 ms | 43 ms | 72 ms | 9.4x faster | 49 MiB | 18 MiB |
+| Command | dnf5 | btd | btd vs dnf5 | Memory, dnf5 | Memory, btd |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Search | 718 ms | 43 ms | 16.5x faster | 188 MiB | 82 MiB |
+| Info | 726 ms | 42 ms | 17.4x faster | 188 MiB | 74 MiB |
+| List installed | 362 ms | 72 ms | 5.1x faster | 112 MiB | 18 MiB |
+| Provides a file | 740 ms | 63 ms | 11.7x faster | 196 MiB | 75 MiB |
 
 ::: details How these were measured
-`uv run btd-bench --runs 7` in a Fedora
-container, as root: Fedora 45, dnf5 5.4.10, on an Intel i5-8265U under
-WSL2. btd 1.0.1 is the last release written in Go. The tools take turns
-and each command runs once untimed first, so every cache is warm; the
-table shows medians and the peak memory. The search also queries Copr; the
+`uv run btd-bench --runs 7` as a regular user, which times the queries:
+Fedora 44 (KDE Plasma) with 2,654 packages installed, dnf5 5.4.10, on an
+AMD Ryzen 5 5500. The tools take turns and each command runs once untimed
+first, so every cache is warm; the table shows medians and the peak memory,
+and the chart comes from the same run. The search also queries Copr; the
 benchmark points it at a closed port because Copr's API takes 10-17 s on
 Copr's side and dnf5 has nothing to compare it with.
 
-The machine was busy with other work at the time, which slows dnf5 down
-more than btd: expect faster times and smaller ratios on an idle one. The
-gain over btd 1.0.1, about 1.6 times on what both answer themselves, held
-from one measurement to the next.
+`List installed` gains the least: it is dnf5's fastest command here, and
+btd's slowest, since it prints every one of the 2,654 installed packages.
+Run as root, `btd-bench` also times an install and an autoremove that have
+nothing to do.
 :::
 
 To reproduce, on Fedora:
 
 ```sh
-cmake -G Ninja -B build && cmake --build build
-sudo uv run btd-bench         # without root, only the queries
+make bench                    # times the queries, as in the table above
 ```
 
 Why it's faster is on [How it works](./how-it-works#where-the-time-goes).
