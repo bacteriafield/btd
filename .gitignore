@@ -1,42 +1,80 @@
-# If you prefer the allow list template instead of the deny list, see community template:
-# https://github.com/github/gitignore/blob/main/community/Golang/Go.AllowList.gitignore
-#
-# Binaries for programs and plugins
-*.exe
-*.exe~
+# Prerequisites
+*.d
+
+# Object files
+*.o
+*.ko
+*.obj
+*.elf
+
+# Linker output
+*.ilk
+*.map
+*.exp
+
+# Precompiled Headers
+*.gch
+*.pch
+
+# Libraries
+*.lib
+*.a
+*.la
+*.lo
+
+# Shared objects (inc. Windows DLLs)
 *.dll
 *.so
+*.so.*
 *.dylib
 
-# Test binary, built with `go test -c`
-*.test
-
-# Code coverage profiles and other test artifacts
+# Executables
+*.exe
 *.out
-coverage.*
-!coverage.go
-*.coverprofile
-profile.cov
+*.app
+*.i*86
+*.x86_64
+*.hex
 
-# Dependency directories (remove the comment below to include it)
-# vendor/
+# Debug files
+*.dSYM/
+*.su
+*.idb
+*.pdb
 
-# Go workspace file
-go.work
-go.work.sum
+# Kernel Module Compile Results
+*.mod*
+*.cmd
+.tmp_versions/
+modules.order
+Module.symvers
+Mkfile.old
 
-# env file
-.env
+# debug information files
+*.dwo
 
-# Editor/IDE
-# .idea/
-# .vscode/
+*.test
 
 # btd binary
 /btd
 btd
 po/*.mo
 *.txt
+!CMakeLists.txt
+
+# CMake build trees
+build/
+build-*/
+compile_commands.json
+.cache/
+
+# Python (tests and benchmarks)
+__pycache__/
+.venv/
+.hypothesis/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
 
 
 # Logs
