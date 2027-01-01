@@ -266,6 +266,20 @@ struct depgraph *depgraph_new(void) {
     return xcalloc(1, sizeof(struct depgraph));
 }
 
+const struct dep *dep_from_rpm(struct depgraph *g, const struct rpmdep *r, enum rpm_dep kind) {
+    const struct dep *d = from_rpm(g, r);
+    return d && kind == DEP_SUPPLEMENTS ? fix_supplement(g, d) : d;
+}
+
+int dep_parts(const struct dep *d, const char **name, const char **evr, const struct dep **lhs,
+              const struct dep **rhs) {
+    *name = d->name;
+    *evr = d->evr;
+    *lhs = d->lhs;
+    *rhs = d->rhs;
+    return d->flags;
+}
+
 static deplist convert(struct depgraph *g, const rpmdeps *in) {
     deplist out = {0};
     for (size_t i = 0; i < in->n; i++) {
@@ -782,7 +796,7 @@ err_t depgraph_load(struct rpmdb *db, struct depgraph **out, rpmpkgs *pkgs) {
 
 // The names of the packages installed with a comps group, from the package
 // lists in dnf5's groups.toml: packages = ["vim-enhanced", "nano"]
-static err_t group_packages(struct map *names) {
+err_t group_packages(struct map *names) {
     char *text = read_file(DNF_STATE_DIR "/groups.toml", NULL);
     if (!text) {
         return errno == ENOENT ? NULL : errf("groups.toml: %s", strerror(errno));
