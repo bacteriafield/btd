@@ -26,6 +26,12 @@ PACKAGES = (
     Package(name="btdt-broken", tags=(("Requires", "nothing-provides-this"),)),
     Package(name="btdt-script", post="echo said by the script; exit 7"),
     Package(name="btdt-old"),
+    Package(name="btdt-runner", tags=(("Requires", "/usr/bin/btdt-run"),)),
+    Package(name="btdt-plugin", tags=(("Supplements", "btdt-runner"),)),
+    Package(name="btdt-growing"),
+    Package(name="btdt-policy", tags=(("Requires(post)", "btdt-tool"),)),
+    Package(name="btdt-daemon", tags=(("Requires", "btdt-policy"), ("Requires", "btdt-tool"))),
+    Package(name="btdt-rich", tags=(("Requires", "(btdt-extra if btdt-lib else btdt-tool)"),)),
     Package(name="btdt-new", tags=(("Obsoletes", "btdt-old < 2"), ("Provides", "btdt-old = 2"))),
 )
 
@@ -80,7 +86,7 @@ def repo(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Repository]:
 def system(btd: str, repo: Repository) -> Iterator[System]:
     yield System(btd, repo)
     if left := System.installed():
-        run(["rpm", "-e", "--noscripts", *left])
+        run(["rpm", "-e", "--allmatches", "--noscripts", *left])
 
 
 def test_install_asks_first(system: System) -> None:
@@ -101,6 +107,68 @@ def test_install_and_remove_with_dependencies(system: System) -> None:
     out = system.yes("remove btdt-app")
     assert "Removing unused dependencies:" in out.stdout
     assert system.installed() == {}
+
+
+def same_first_plan(system: System, command: str) -> None:
+    """Check that btd shows, before libdnf5 is ready, what libdnf5 will do."""
+    ours = system.run(command, answer="n\n")
+    assert "debug: libbtd planned" in ours.stderr, (command, ours)
+    theirs = system.run(f"--assumeno {command}")
+    assert ours.stdout.partition("Is this ok?")[0] == theirs.stdout, command
+
+
+def test_the_first_plan_is_libdnf5s(system: System) -> None:
+    system.yes("makecache")
+    commands = [
+        "install btdt-app",
+        "install btdt-app btdt-tool",
+        "install btdt-runner",
+        "install btdt-lib",
+        "install btdt-rich",
+        "install btdt-old",
+        "install btdt-script btdt-rich btdt-runner",
+        "remove cmake",
+        "remove dnf5-plugins cmake",
+    ]
+    for command in commands:
+        same_first_plan(system, command)
+
+
+def test_the_first_plan_follows_the_system(system: System) -> None:
+    """Each change to the installed packages has to be seen by the next plan."""
+    system.yes("install btdt-app btdt-runner btdt-growing")
+    system.repo.publish([Package(name="btdt-growing", version="2.0")])
+    system.yes("makecache")
+    for command in ("upgrade", "remove btdt-tool", "remove btdt-app", "remove btdt-runner"):
+        same_first_plan(system, command)
+    asked = system.run("remove btdt-runner", answer="y\n")
+    assert asked.code == 0
+    assert asked.stdout.count("Transaction Summary:") == 1
+    assert "debug: libbtd planned" not in system.run("remove btdt-runner").stderr
+
+
+def test_what_only_scripts_needed(system: System) -> None:
+    """A package can go when others only needed it while they were installed."""
+    system.yes("makecache")
+    system.yes("install btdt-policy")
+    same_first_plan(system, "remove btdt-tool")
+    same_first_plan(system, "remove btdt-policy")
+    system.yes("install btdt-daemon")
+    for command in ("remove btdt-tool", "remove btdt-daemon", "remove btdt-policy"):
+        same_first_plan(system, command)
+
+
+def test_old_kernels_make_room(system: System) -> None:
+    """Of install-only packages, only the last three versions stay."""
+    for version in "1234":
+        kernel = Package(name="btdt-kernel", version=version, tags=(("Provides", "installonlypkg(kernel)"),))
+        system.repo.publish([kernel])
+        system.yes("makecache")
+        command = "upgrade" if version != "1" else "install btdt-kernel"
+        same_first_plan(system, command)
+        system.yes(command)
+    installed = run(["rpm", "-q", "--qf", "%{VERSION} ", "btdt-kernel"]).stdout.split()
+    assert sorted(installed) == ["2", "3", "4"]
 
 
 def test_remove_takes_along_what_needs_it(system: System) -> None:
