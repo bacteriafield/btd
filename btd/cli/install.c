@@ -1,45 +1,8 @@
 #include "../../includes/cli.h"
 #include "../../includes/deps.h"
 #include "../../includes/i18n.h"
-#include "../../includes/search.h"
 
 #include <stdio.h>
-#include <stdlib.h>
-
-// Asks before enabling a Copr project, which can replace any package on the
-// system once enabled.
-static err_t confirm_copr(const struct settings *s, const char *project) {
-    warn(xasprintf(
-        _("%s is a third-party Copr repository: once enabled, it can replace any package on your system."),
-        project));
-    return confirm(s, xasprintf(_("Enable %s?"), project)) ? NULL : _("aborted");
-}
-
-err_t target_from_copr(struct settings *s, const struct project *p, const char *term, struct target *t) {
-    strvec names = {0};
-    err_t err = copr_packages(s, p, &names);
-    if (err) {
-        return err;
-    }
-    *t = (struct target){.spec = term, .copr = p->full_name};
-    if (!strvec_has(&names, term)) {
-        if (s->assume_yes || !names.n) {
-            return errf(_("no package named %s in %s"), term, p->full_name);
-        }
-        results list = {0};
-        for (size_t i = 0; i < names.n; i++) {
-            struct item item = {.source = xasprintf("copr:%s", p->full_name), .name = names.v[i]};
-            vec_push(&list, (struct result){.item = item});
-        }
-        results_print(s, &list);
-        uint32_t picked;
-        if ((err = ask_one(_("Package to install: "), names.n, &picked))) {
-            return err;
-        }
-        t->spec = names.v[picked];
-    }
-    return confirm_copr(s, p->full_name);
-}
 
 // Returns true, after printing what dnf5 would, when installing names would
 // change nothing: they are all installed already. That saves the
@@ -73,32 +36,6 @@ int cmd_install(struct settings *s, const strvec *args) {
         plain &= *args->v[i] != '-';
     }
     return plain && nothing_to_do(s, args) ? 0 : transact_install(s, args);
-}
-
-// Enables the Copr projects the targets need, then installs all of them in
-// a single transaction.
-int install_targets(struct settings *s, const targets *list) {
-    strvec specs = {0}, enabled = {0};
-    for (size_t i = 0; i < list->n; i++) {
-        const struct target *t = &list->v[i];
-        if (t->copr && !strvec_has(&enabled, t->copr)) {
-            vec_push(&enabled, (char *)t->copr);
-            // btd already asked, so dnf5's own Copr disclaimer gets a -y.
-            strvec enable = argv_of("copr", "enable", t->copr, "-y", NULL);
-            int code = run_dnf(s, true, &enable);
-            if (code) {
-                return code;
-            }
-        }
-        vec_push(&specs, (char *)t->spec);
-    }
-    int code = enabled.n ? transact_install(s, &specs) : cmd_install(s, &specs);
-    if (code == LET_DNF5) {
-        strvec dnf = argv_of("install", NULL);
-        argv_add(&dnf, &specs);
-        code = run_dnf(s, true, &dnf);
-    }
-    return code;
 }
 
 // `btd autoremove`: remove the packages that were installed as dependencies

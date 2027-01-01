@@ -3,12 +3,11 @@
 #include "../../includes/cli.h"
 #include "../../includes/i18n.h"
 
-#include <pthread.h>
 #include <stdlib.h>
 
 // Naive name-match ranking; switch to a scored match if results feel off.
 static int score(const struct result *r, const char *query) {
-    const char *name = r->copr ? r->copr->name : r->item.name;
+    const char *name = r->item.name;
     return strcasecmp(name, query) == 0 ? 0 : strcasestr(name, query) ? 1 : 2;
 }
 
@@ -23,14 +22,6 @@ void results_rank(results *list, const char *query) {
     }
     free(list->v);
     *list = ranked;
-}
-
-void results_add_projects(results *list, const projects *found) {
-    for (size_t i = 0; i < found->n; i++) {
-        const struct project *p = &found->v[i];
-        struct item item = {.source = xasprintf("copr:%s", p->full_name), .description = p->description};
-        vec_push(list, (struct result){.item = item, .copr = p});
-    }
 }
 
 void results_print(const struct settings *s, const results *list) {
@@ -84,54 +75,13 @@ static err_t search_repos(struct settings *s, const strvec *terms, results *out)
     return err;
 }
 
-struct copr_job {
-    const struct settings *s;
-    const char *query;
-    projects found;
-    err_t err;
-};
-
-static void *search_copr(void *arg) {
-    struct copr_job *job = arg;
-    job->err = copr_search(job->s, job->query, &job->found);
-    return NULL;
-}
-
-// Searches the enabled repositories and Copr; a Copr failure only leaves its
-// projects out. Copr is slow, so it runs alongside the repositories.
-static err_t search_all(struct settings *s, const strvec *terms, results *out) {
-    if (!terms->n) {
-        return _("no search terms given");
-    }
-    fprintf(stderr, "%s\n", _("Searching the repositories and Copr..."));
-    static struct copr_job job; // results point into it
-    job = (struct copr_job){.s = s, .query = join(terms->v, terms->n, " ")};
-    pthread_t thread;
-    bool started = pthread_create(&thread, NULL, search_copr, &job) == 0;
-
-    err_t err = search_repos(s, terms, out);
-    if (started) {
-        pthread_join(thread, NULL);
-    } else {
-        search_copr(&job);
-    }
-    if (err) {
-        return err;
-    }
-    if (job.err) {
-        warn(xasprintf(_("Copr search failed, showing the enabled repositories only: %s"), job.err));
-    }
-    results_add_projects(out, &job.found);
-    results_rank(out, job.query);
-    return NULL;
-}
-
 // Searches and prints; returns an exit code when there is nothing to pick.
 static int search_and_print(struct settings *s, const strvec *terms, results *found) {
-    err_t err = search_all(s, terms, found);
+    err_t err = terms->n ? search_repos(s, terms, found) : _("no search terms given");
     if (err) {
         return fail(err);
     }
+    results_rank(found, join(terms->v, terms->n, " "));
     if (!found->n) {
         fprintf(stderr, "%s\n", _("no packages found"));
         return 1;
@@ -154,17 +104,21 @@ int interactive(struct settings *s, const strvec *terms) {
     }
     u32vec picked = {0};
     err_t err = menu_parse(ask(_("Packages to install (e.g. 1 2 3, 1-3): ")), found.n, &picked);
-    targets list = {0};
-    for (size_t i = 0; i < picked.n && !err; i++) {
-        const struct result *r = &found.v[picked.v[i]];
-        struct target t = {.spec = r->item.name};
-        if (r->copr) {
-            err = target_from_copr(s, r->copr, join(terms->v, terms->n, " "), &t);
-        }
-        vec_push(&list, t);
-    }
     if (err) {
         return fail(err);
     }
-    return list.n ? install_targets(s, &list) : 0;
+    if (!picked.n) {
+        return 0;
+    }
+    strvec names = {0};
+    for (size_t i = 0; i < picked.n; i++) {
+        vec_push(&names, (char *)found.v[picked.v[i]].item.name);
+    }
+    code = cmd_install(s, &names);
+    if (code == LET_DNF5) {
+        strvec dnf = argv_of("install", NULL);
+        argv_add(&dnf, &names);
+        code = run_dnf(s, true, &dnf);
+    }
+    return code;
 }

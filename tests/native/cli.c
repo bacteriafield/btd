@@ -40,17 +40,12 @@ char *ut_menu_print(const char *text, bool bottom_up, bool single_line) {
     return out;
 }
 
-// Names, with copr: in front of projects, one per line.
+// Names, one per line.
 char *ut_rank(const char *names, const char *query) {
     results list = {0};
     strvec lines = split(names, "\n");
     for (size_t i = 0; i < lines.n; i++) {
         struct result r = {.item.name = lines.v[i]};
-        if (has_prefix(lines.v[i], "copr:")) {
-            struct project *p = xcalloc(1, sizeof(*p));
-            p->name = lines.v[i] + strlen("copr:");
-            r.copr = p;
-        }
         vec_push(&list, r);
     }
     results_rank(&list, query);
