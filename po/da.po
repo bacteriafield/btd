@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btd\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 22:48+0000\n"
+"POT-Creation-Date: 2027-01-01 15:58-0300\n"
 "PO-Revision-Date: 2026-10-26 00:00+0000\n"
 "Last-Translator: machine translation, needs review by a native speaker\n"
 "Language-Team: none\n"
@@ -18,11 +18,9 @@ msgid ""
 "\n"
 "commands:\n"
 "  btd                        upgrade the system\n"
-"  btd <term>                 search official repos and Copr, then pick what to install\n"
-"  btd install|in|-i <pkg>    install from official repos, falling back to Copr\n"
-"  btd install owner/project/pkg\n"
-"                             install pkg from that Copr project\n"
-"  btd search|se|-s <term>    search official repos and Copr\n"
+"  btd <term>                 search the repositories, then pick what to install\n"
+"  btd install|in|-i <pkg>    install packages\n"
+"  btd search|se|-s <term>    search the repositories\n"
 "  btd upgrade|up|-u          upgrade packages\n"
 "  btd remove|rm|-r <pkg>     remove packages\n"
 "  btd autoremove|-a          remove dependencies nothing needs anymore\n"
@@ -33,23 +31,20 @@ msgid ""
 "  --version                  show btd's version\n"
 "  -y, --assumeyes            answer yes to btd and dnf questions\n"
 "  --save                     save the given options to the config file\n"
-"  --copr-url <url>           Copr server\n"
 "  --dnf-bin <path>           dnf5 binary\n"
 "  --sudo-bin <path>          privilege elevator (sudo, run0, doas, pkexec)\n"
 "  --sudo-flags <flags>       flags for the privilege elevator\n"
 "  --[no-]bottom-up           show the best match last, next to the prompt\n"
 "  --[no-]single-line-results show each result on one line\n"
-"  --[no-]debug               print the commands and URLs btd runs\n"
+"  --[no-]debug               print the commands btd runs\n"
 msgstr ""
 "brug: btd [command] [options] [targets]\n"
 "\n"
 "kommandoer:\n"
 "  btd                        opgraderer systemet\n"
-"  btd <term>                 søger i officielle depoter og Copr og vælger, hvad der skal installeres\n"
-"  btd install|in|-i <pkg>    installerer fra officielle depoter, med Copr som reserve\n"
-"  btd install owner/project/pkg\n"
-"                             installerer pkg fra det Copr-projekt\n"
-"  btd search|se|-s <term>    søger i officielle depoter og Copr\n"
+"  btd <term>                 søger i depoterne og vælger, hvad der skal installeres\n"
+"  btd install|in|-i <pkg>    installerer pakker\n"
+"  btd search|se|-s <term>    søger i depoterne\n"
 "  btd upgrade|up|-u          opgraderer pakker\n"
 "  btd remove|rm|-r <pkg>     fjerner pakker\n"
 "  btd autoremove|-a          fjerner afhængigheder, som intet længere bruger\n"
@@ -60,20 +55,19 @@ msgstr ""
 "  --version                  viser btd's version\n"
 "  -y, --assumeyes            svarer ja til spørgsmål fra btd og dnf\n"
 "  --save                     gemmer de angivne tilvalg i konfigurationsfilen\n"
-"  --copr-url <url>           Copr-server\n"
 "  --dnf-bin <path>           dnf5-program\n"
 "  --sudo-bin <path>          værktøj til rettighedsforøgelse (sudo, run0, doas, pkexec)\n"
 "  --sudo-flags <flags>       flag til værktøjet til rettighedsforøgelse\n"
 "  --[no-]bottom-up           viser det bedste match sidst, ved prompten\n"
 "  --[no-]single-line-results viser hvert resultat på én linje\n"
-"  --[no-]debug               udskriver de kommandoer og URL'er, btd kører\n"
+"  --[no-]debug               udskriver de kommandoer, btd kører\n"
 
-#: btd/cli/cli.c:193
+#: btd/cli/cli.c:189
 #, c-format
 msgid "flag %s requires a value"
 msgstr "flaget %s kræver en værdi"
 
-#: btd/cli/cli.c:243
+#: btd/cli/cli.c:239
 msgid ""
 "\n"
 "answered from dnf5's cache:\n"
@@ -97,70 +91,19 @@ msgstr ""
 "\n"
 "Tilvalg, som disse ikke kender, og alle andre kommandoer går til dnf5.\n"
 
-#: btd/cli/cli.c:286
+#: btd/cli/cli.c:282
 msgid "avoid running btd as root"
 msgstr "undgå at køre btd som root"
 
-#: btd/cli/install.c:27
-#, c-format
-msgid "%s is a third-party Copr repository: once enabled, it can replace any package on your system."
-msgstr "%s er et Copr-depot fra tredjepart: når det er aktiveret, kan det erstatte enhver pakke på dit system."
-
-#: btd/cli/install.c:29
-#, c-format
-msgid "Enable %s?"
-msgstr "Aktivér %s?"
-
-#: btd/cli/install.c:29 btd/cli/transact.c:178
-msgid "aborted"
-msgstr "afbrudt"
-
-#: btd/cli/install.c:54
-#, c-format
-msgid "no package named %s in %s"
-msgstr "ingen pakke med navnet %s i %s"
-
-#: btd/cli/install.c:63
-msgid "Package to install: "
-msgstr "Pakke, der skal installeres: "
-
-#: btd/cli/install.c:89
-#, c-format
-msgid "%1$s is not in the enabled repositories; use owner/project/%1$s to install it from Copr with -y"
-msgstr "%1$s findes ikke i de aktiverede depoter; brug owner/project/%1$s for at installere det fra Copr med -y"
-
-#: btd/cli/install.c:93
-#, c-format
-msgid "%s is not in the enabled repositories, searching Copr..."
-msgstr "%s findes ikke i de aktiverede depoter, søger i Copr..."
-
-#: btd/cli/install.c:101
-#, c-format
-msgid "target not found: %s"
-msgstr "mål ikke fundet: %s"
-
-#: btd/cli/install.c:107
-msgid "Copr project to use: "
-msgstr "Copr-projekt, der skal bruges: "
-
-#: btd/cli/search.c:104
+#: btd/cli/search.c:80
 msgid "no search terms given"
 msgstr "ingen søgeord angivet"
 
-#: btd/cli/search.c:106
-msgid "Searching the repositories and Copr..."
-msgstr "Søger i depoterne og i Copr..."
-
-#: btd/cli/search.c:122
-#, c-format
-msgid "Copr search failed, showing the enabled repositories only: %s"
-msgstr "Søgning i Copr mislykkedes, viser kun de aktiverede depoter: %s"
-
-#: btd/cli/search.c:136
+#: btd/cli/search.c:86
 msgid "no packages found"
 msgstr "ingen pakker fundet"
 
-#: btd/cli/search.c:156
+#: btd/cli/search.c:106
 msgid "Packages to install (e.g. 1 2 3, 1-3): "
 msgstr "Pakker, der skal installeres (f.eks. 1 2 3, 1-3): "
 
@@ -172,6 +115,10 @@ msgstr "Pakkerne bliver kun hentet."
 msgid "Is this ok?"
 msgstr "Er dette i orden?"
 
+#: btd/cli/transact.c:178
+msgid "aborted"
+msgstr "afbrudt"
+
 #: btd/cli/transact.c:449
 #, c-format
 msgid "Removed %zu files and %zu directories, %s in total. %zu errors."
@@ -181,18 +128,10 @@ msgstr "Fjernede %zu filer og %zu mapper, %s i alt. %zu fejl."
 msgid "The metadata cache is up to date."
 msgstr "Metadata-cachen er opdateret."
 
-#: btd/copr/copr.c:135
-msgid "unsupported system: no REDHAT_SUPPORT_PRODUCT_VERSION in /etc/os-release"
-msgstr "system ikke understøttet: REDHAT_SUPPORT_PRODUCT_VERSION mangler i /etc/os-release"
-
 #: btd/menu/menu.c:51
 #, c-format
 msgid "invalid selection: %s"
 msgstr "ugyldigt valg: %s"
-
-#: btd/menu/menu.c:77
-msgid "pick exactly one number"
-msgstr "vælg præcis ét nummer"
 
 #: btd/output/plan.c:198
 #, c-format
@@ -229,20 +168,20 @@ msgstr "Fjerner"
 msgid "Running the scripts of"
 msgstr "Kører scripts for"
 
-#: btd/settings/settings.c:75 btd/settings/settings.c:84
+#: btd/settings/settings.c:74 btd/settings/settings.c:83
 #, c-format
 msgid "failed to read config file '%s': %s"
 msgstr "kunne ikke læse konfigurationsfilen '%s': %s"
 
-#: btd/settings/settings.c:164
+#: btd/settings/settings.c:162
 #, c-format
 msgid "no privilege elevator found (tried %s, sudo, run0, doas and pkexec)"
 msgstr "intet værktøj til rettighedsforøgelse fundet (prøvede %s, sudo, run0, doas og pkexec)"
 
-#: btd/settings/settings.c:179
+#: btd/settings/settings.c:177
 msgid "warning:"
 msgstr "advarsel:"
 
-#: btd/settings/settings.c:184
+#: btd/settings/settings.c:182
 msgid "error:"
 msgstr "fejl:"
