@@ -111,6 +111,7 @@ removes what `make install` installed.
 btd                           # upgrade the system
 btd neovim                    # search, then pick numbers to install: 1 3 2-4
 btd -s neovim                 # search only
+btd -s rg                     # programs too: finds ripgrep
 btd -i obs-studio -y          # install without asking
 btd -u / btd -r <pkg>         # upgrade / remove
 btd autoremove                # or -a: remove dependencies nothing needs anymore
@@ -215,7 +216,7 @@ the job summary. Its code is in [`benchmark/`](benchmark/).
 
 | You run | btd does |
 |---|---|
-| `btd -s term`, `btd term` | searches package names in dnf5's cache, then lets you pick |
+| `btd -s term`, `btd term` | searches package names and programs in dnf5's cache, then lets you pick |
 | `btd info spec...`, `btd list` | answers from dnf5's cache, printing exactly what dnf5 prints |
 | `btd -i pkg` | says so when everything is already installed; otherwise runs a libdnf5 transaction, which finds the packages |
 | `btd autoremove`, `-a` | works out which dependencies nothing needs anymore, and only starts a transaction when there are some |

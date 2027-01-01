@@ -2,7 +2,7 @@
 
 | You run | btd does |
 |---|---|
-| `btd -s term`, `btd term` | searches package names in dnf5's cache, then lets you pick |
+| `btd -s term`, `btd term` | searches package names and programs in dnf5's cache, then lets you pick |
 | `btd info`, `list`, `provides`, `check-upgrade`, `leaves` | answers from dnf5's cache and the rpmdb, printing exactly what dnf5 prints |
 | `btd -i pkg` | says so when everything is already installed; otherwise runs a libdnf5 transaction, which finds the packages |
 | `btd autoremove`, `-a` | works out which dependencies nothing needs anymore, and only starts a transaction when there are some |

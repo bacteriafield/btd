@@ -8,12 +8,12 @@
 // Naive name-match ranking; switch to a scored match if results feel off.
 static int score(const struct result *r, const char *query) {
     const char *name = r->item.name;
-    return strcasecmp(name, query) == 0 ? 0 : strcasestr(name, query) ? 1 : 2;
+    return strcasecmp(name, query) == 0 ? 0 : r->program ? 1 : strcasestr(name, query) ? 2 : 3;
 }
 
 void results_rank(results *list, const char *query) {
     results ranked = {0};
-    for (int wanted = 0; wanted < 3; wanted++) {
+    for (int wanted = 0; wanted < 4; wanted++) {
         for (size_t i = 0; i < list->n; i++) {
             if (score(&list->v[i], query) == wanted) {
                 vec_push(&ranked, list->v[i]);
@@ -46,19 +46,49 @@ void results_parse(results *list, char *text) {
     }
 }
 
-// Lists the latest available packages whose name contains any term.
+static struct result result_of(struct sack *sack, struct pkg p) {
+    struct item item = {.source = pkg_repo(sack, p),
+                        .name = pkg_name(p),
+                        .version = pkg_evr(p),
+                        .description = pkg_summary(p)};
+    return (struct result){.item = item};
+}
+
+// Adds the packages with a program named term, which is often not the
+// package's name: snap is in snapd, and rg in ripgrep.
+static void add_programs(struct sack *sack, const char *term, results *out) {
+    if (!*term || strpbrk(term, "*?[]/")) {
+        return;
+    }
+    pkgs found = {0};
+    sack_programs(sack, term, &found);
+    for (size_t i = 0; i < found.n; i++) {
+        struct result r = result_of(sack, found.v[i]);
+        size_t at = 0;
+        while (at < out->n && !streq(out->v[at].item.name, r.item.name)) {
+            at++;
+        }
+        if (at == out->n) {
+            vec_push(out, r);
+        }
+        struct result *shown = &out->v[at];
+        shown->program = true;
+        shown->item.description = xasprintf("%s (%s)", shown->item.description, term);
+    }
+}
+
+// Lists the latest available packages whose name contains any term, or that
+// have a program named like one.
 static err_t search_repos(struct settings *s, const strvec *terms, results *out) {
     struct sack *sack = fresh_sack(s);
     if (sack) {
         pkgs found = {0};
         sack_search(sack, terms, &found);
         for (size_t i = 0; i < found.n; i++) {
-            struct pkg p = found.v[i];
-            struct item item = {.source = pkg_repo(sack, p),
-                                .name = pkg_name(p),
-                                .version = pkg_evr(p),
-                                .description = pkg_summary(p)};
-            vec_push(out, (struct result){.item = item});
+            vec_push(out, result_of(sack, found.v[i]));
+        }
+        for (size_t i = 0; i < terms->n; i++) {
+            add_programs(sack, terms->v[i], out);
         }
         return NULL;
     }
@@ -66,6 +96,9 @@ static err_t search_repos(struct settings *s, const strvec *terms, results *out)
                           "%{name}\t%{evr}\t%{repoid}\t%{summary}\n", NULL);
     for (size_t i = 0; i < terms->n; i++) {
         vec_push(&argv, xasprintf("*%s*", terms->v[i]));
+        if (!strpbrk(terms->v[i], "*?[]/")) { // the package with that program
+            vec_push(&argv, xasprintf("/usr/bin/%s", terms->v[i]));
+        }
     }
     char *text;
     err_t err = run_capture(s, &argv, &text);

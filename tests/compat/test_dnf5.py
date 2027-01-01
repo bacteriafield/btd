@@ -123,6 +123,15 @@ def test_search_finds_every_name(btd: str, term: str) -> None:
     assert sorted(found) == sorted(set(names))
 
 
+@pytest.mark.parametrize(("program", "package"), [("rg", "ripgrep"), ("snap", "snapd")])
+def test_search_puts_the_program_first(btd: str, program: str, package: str) -> None:
+    args = ["search", program, "--no-bottom-up", "--single-line-results"]
+    answered_natively(btd, args)
+    first = run([btd, *args]).stdout.splitlines()[0]
+    assert first.split()[2] == package
+    assert first.endswith(f" ({program})")
+
+
 @pytest.mark.parametrize(
     "command", ["repoquery bash", "list --extras", "info --recent", "provides *bin/bash"]
 )

@@ -344,6 +344,17 @@ static bool is_glob(const char *s) {
     return strpbrk(s, "*?[") != NULL;
 }
 
+// Adds p to the results, or replaces the one of the same name if p is better.
+static void keep_best(struct search *s, struct pkg p) {
+    union mapval *v = map_put(&s->best, pkg_name(p));
+    if (!v->u) {
+        vec_push(s->out, p);
+        v->u = s->out->n;
+    } else if (better(p, s->out->v[v->u - 1], s->basearch)) {
+        s->out->v[v->u - 1] = p;
+    }
+}
+
 static bool search_pkg(void *arg, struct pkg p) {
     struct search *s = arg;
     const char *name = pkg_name(p);
@@ -354,13 +365,7 @@ static bool search_pkg(void *arg, struct pkg p) {
             is_glob(pattern) ? fnmatch(pattern, name, FNM_CASEFOLD) == 0 : strcasestr(name, pattern) != NULL;
     }
     if (match) {
-        union mapval *v = map_put(&s->best, name);
-        if (!v->u) {
-            vec_push(s->out, p);
-            v->u = s->out->n;
-        } else if (better(p, s->out->v[v->u - 1], s->basearch)) {
-            s->out->v[v->u - 1] = p;
-        }
+        keep_best(s, p);
     }
     return true;
 }
@@ -375,6 +380,34 @@ void sack_search(const struct sack *s, const strvec *terms, pkgs *out) {
     sack_each(s, search_pkg, &search);
     pkgs_sort(out);
     free(search.best.slots);
+}
+
+struct program_search {
+    struct search search;
+    const struct repo *repo;
+};
+
+static void add_program(void *arg, const struct solvable *s) {
+    struct program_search *p = arg;
+    struct pkg found = {.repo = p->repo, .s = s};
+    if (!pkg_is_source(found)) {
+        keep_best(&p->search, found);
+    }
+}
+
+void sack_programs(const struct sack *s, const char *program, pkgs *out) {
+    static const char *const dirs[] = {"/usr/bin", "/usr/sbin"};
+    struct program_search p = {.search = {.basearch = map_str(&s->conf.vars, "basearch"), .out = out}};
+    for (size_t d = 0; d < COUNT(dirs); d++) {
+        char *path = xasprintf("%s/%s", dirs[d], program);
+        for (size_t i = 0; i < s->repos.n; i++) {
+            p.repo = &s->repos.v[i];
+            solv_find_file(p.repo->file, path, add_program, &p);
+        }
+        free(path);
+    }
+    pkgs_sort(out);
+    free(p.search.best.slots);
 }
 
 // ---- list and info ----
