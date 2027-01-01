@@ -39,7 +39,29 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(JSONC REQUIRED IMPORTED_TARGET json-c)
 pkg_check_modules(LIBDNF5 REQUIRED IMPORTED_TARGET libdnf5>=5.4)
 
-# Everything but main(), so the tests can load it too.
+# Reading what the system has.
+add_library(btddata OBJECT
+  # The installed packages, from the rpmdb.
+  btd/rpmdb/rpmdb.c
+  # Queries on dnf5's data: its configuration, caches, versions and the
+  # dependency graph autoremove and leaves walk.
+  btd/sack/deps.c
+  btd/sack/dnfconf.c
+  btd/sack/evr.c
+  btd/sack/sack.c
+  # Reading dnf5's .solv cache files.
+  btd/solv/solv.c
+  # Generic code in lib/, nothing btd-specific: allocation, arrays, strings
+  # and maps; SHA-256; reading tables from an SQLite file.
+  lib/util/util.c
+  lib/sha256/sha256.c
+  lib/sqlite/sqlite.c
+)
+target_compile_options(btddata PRIVATE -Wconversion)
+target_link_libraries(btddata PUBLIC Threads::Threads)
+set_target_properties(btddata PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+# Everything else but main(), so the tests can load it too.
 add_library(btdcore OBJECT
   # The commands: parsing them, and the ones btd answers or runs itself.
   btd/cli/cli.c
@@ -55,25 +77,10 @@ add_library(btdcore OBJECT
   btd/output/output.c
   btd/output/plan.c
   btd/output/progress.c
-  # The installed packages, from the rpmdb.
-  btd/rpmdb/rpmdb.c
   # Running dnf5, and btd itself as root.
   btd/run/run.c
-  # Queries on dnf5's data: its configuration, caches, versions and the
-  # dependency graph autoremove and leaves walk.
-  btd/sack/deps.c
-  btd/sack/dnfconf.c
-  btd/sack/evr.c
-  btd/sack/sack.c
   # config.json and the flags that override it.
   btd/settings/settings.c
-  # Reading dnf5's .solv cache files.
-  btd/solv/solv.c
-  # Generic code in lib/, nothing btd-specific: allocation, arrays, strings
-  # and maps; SHA-256; reading tables from an SQLite file.
-  lib/util/util.c
-  lib/sha256/sha256.c
-  lib/sqlite/sqlite.c
 )
 target_compile_options(btdcore PRIVATE -Wconversion)
 target_compile_definitions(btdcore PRIVATE
@@ -85,7 +92,7 @@ target_link_libraries(btdcore PUBLIC Threads::Threads PkgConfig::JSONC ${CMAKE_D
 set_target_properties(btdcore PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_executable(btd btd/main.c)
-target_link_libraries(btd PRIVATE btdcore)
+target_link_libraries(btd PRIVATE btdcore btddata)
 install(TARGETS btd)
 
 # libdnf5 behind a C interface, loaded only for transactions.
@@ -110,7 +117,7 @@ if(BUILD_TESTING)
     tests/native/solv.c
     tests/native/util.c
   )
-  target_link_libraries(btdtest PRIVATE btdcore)
+  target_link_libraries(btdtest PRIVATE btdcore btddata)
   find_program(UV uv)
   if(UV)
     add_test(NAME pytest COMMAND ${UV} run pytest WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
