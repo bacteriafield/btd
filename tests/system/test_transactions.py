@@ -147,6 +147,46 @@ def test_the_first_plan_follows_the_system(system: System) -> None:
     assert "debug: libbtd planned" not in system.run("remove btdt-runner").stderr
 
 
+WRONG_PLANNER = """
+#include "includes/libbtd.h"
+static err_t plan(struct sack *sack, enum dnf_action action, const strvec *specs, struct dnf_plan *out) {
+    (void)sack, (void)action, (void)specs;
+    static struct dnf_item item = {.change = DNF_CHANGE_INSTALL, .reason = DNF_REASON_USER,
+                                   .name = "btdt-wrong", .arch = "noarch", .evr = "0:1-1",
+                                   .repo = "btd-test"};
+    *out = (struct dnf_plan){.items = &item, .n = 1};
+    return NULL;
+}
+const struct btd_planner *btd_planner(void);
+const struct btd_planner *btd_planner(void) {
+    static const struct btd_planner planner = {BTD_PLANNER_VERSION, plan};
+    return &planner;
+}
+"""
+
+
+@pytest.mark.parametrize(
+    ("answer", "installed"), [("n\n", False), ("y\nn\n", False), ("y\n", False), ("y\ny\n", True)]
+)
+def test_a_wrong_first_plan_is_not_carried_out(
+    system: System, tmp_path: Path, answer: str, *, installed: bool
+) -> None:
+    """A yes to another plan than libdnf5's is no yes: btd has to ask again."""
+    system.yes("makecache")
+    (tmp_path / "wrong.c").write_text(WRONG_PLANNER, encoding="utf-8")
+    source = Path(__file__).parents[2]
+    flags = ["-std=c17", "-D_GNU_SOURCE", "-shared", "-fPIC", f"-I{source}"]
+    built = run(["gcc", *flags, "-o", str(tmp_path / "libbtd.so"), str(tmp_path / "wrong.c")])
+    assert built.code == 0, built
+    (tmp_path / "btd-dnf.so").symlink_to(build_dir().resolve() / "btd-dnf.so")
+    out = run([system.btd, "install", "btdt-tool"], stdin=answer, env={"BTD_LIBDIR": str(tmp_path)})
+    assert "btdt-wrong" in out.stdout
+    assert ("a different transaction" in out.stderr) == answer.startswith("y")
+    assert out.stdout.count("Is this ok?") == (2 if answer.startswith("y") else 1)
+    assert out.code == (0 if installed else 1)
+    assert system.installed() == ({"btdt-tool": "1.0"} if installed else {})
+
+
 def test_what_only_scripts_needed(system: System) -> None:
     """A package can go when others only needed it while they were installed."""
     system.yes("makecache")
