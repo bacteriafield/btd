@@ -166,5 +166,5 @@ int interactive(struct settings *s, const strvec *terms) {
     if (err) {
         return fail(err);
     }
-    return list.n ? install_targets(s, &list, &(strvec){0}) : 0;
+    return list.n ? install_targets(s, &list) : 0;
 }

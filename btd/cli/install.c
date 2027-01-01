@@ -6,20 +6,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-// Reports whether an enabled repository provides spec, which covers package
-// names and capabilities such as pkgconfig(gtk4).
-static err_t provided(struct settings *s, const char *spec, bool *yes) {
-    struct sack *sack = fresh_sack(s);
-    if (sack && !sack_provided(sack, spec, yes)) {
-        return NULL;
-    }
-    strvec argv = argv_of(s->dnf_bin, "-q", "repoquery", "--whatprovides", spec, "--qf", "%{name}\n", NULL);
-    char *text;
-    err_t err = run_capture(s, &argv, &text);
-    *yes = !err && *trim(text);
-    return err;
-}
-
 // Asks before enabling a Copr project, which can replace any package on the
 // system once enabled.
 static err_t confirm_copr(const struct settings *s, const char *project) {
@@ -27,19 +13,6 @@ static err_t confirm_copr(const struct settings *s, const char *project) {
         _("%s is a third-party Copr repository: once enabled, it can replace any package on your system."),
         project));
     return confirm(s, xasprintf(_("Enable %s?"), project)) ? NULL : _("aborted");
-}
-
-bool explicit_copr(const char *arg, struct target *t) {
-    // Paths, URLs and local rpms are not owner/project/pkg.
-    if (*arg == '.' || strchr(arg, ':') || has_suffix(arg, ".rpm")) {
-        return false;
-    }
-    const char *project = strchr(arg, '/'), *spec = project ? strchr(project + 1, '/') : NULL;
-    if (!spec || project == arg || spec == project + 1 || !spec[1] || strchr(spec + 1, '/')) {
-        return false;
-    }
-    *t = (struct target){.spec = spec + 1, .copr = xstrndup(arg, (size_t)(spec - arg))};
-    return true;
 }
 
 err_t target_from_copr(struct settings *s, const struct project *p, const char *term, struct target *t) {
@@ -68,65 +41,16 @@ err_t target_from_copr(struct settings *s, const struct project *p, const char *
     return confirm_copr(s, p->full_name);
 }
 
-// Finds where arg comes from: an explicit owner/project/pkg, a path or URL
-// left to dnf5, the enabled repositories, or a Copr project the user picks.
-static err_t resolve(struct settings *s, const char *arg, struct target *t) {
-    if (explicit_copr(arg, t)) {
-        return confirm_copr(s, t->copr);
-    }
-    *t = (struct target){.spec = arg};
-    if (strchr(arg, '/') || has_suffix(arg, ".rpm")) {
-        return NULL;
-    }
-    bool found;
-    err_t err = provided(s, arg, &found);
-    if (err || found) {
-        return err;
-    }
-    // -y never picks a third-party repository on its own.
-    if (s->assume_yes) {
-        return errf(
-            _("%1$s is not in the enabled repositories; use owner/project/%1$s to install it from Copr with -y"),
-            arg);
-    }
-
-    fprintf(stderr, _("%s is not in the enabled repositories, searching Copr..."), arg);
-    fputc('\n', stderr);
-    projects found_in = {0};
-    results list = {0};
-    if ((err = copr_search(s, arg, &found_in))) {
-        return err;
-    }
-    if (!found_in.n) {
-        return errf(_("target not found: %s"), arg);
-    }
-    results_add_projects(&list, &found_in);
-    results_rank(&list, arg);
-    results_print(s, &list);
-    uint32_t picked;
-    if ((err = ask_one(_("Copr project to use: "), list.n, &picked))) {
-        return err;
-    }
-    return target_from_copr(s, list.v[picked].copr, arg, t);
-}
-
-// Returns true, after printing what dnf5 would, when installing the targets
-// would change nothing: they are all installed already. That saves the
+// Returns true, after printing what dnf5 would, when installing names would
+// change nothing: they are all installed already. That saves the
 // transaction, and the password prompt.
-static bool nothing_to_do(struct settings *s, const targets *list) {
-    strvec names = {0};
+static bool nothing_to_do(struct settings *s, const strvec *names) {
     pkgs found = {0};
-    for (size_t i = 0; i < list->n; i++) {
-        if (list->v[i].copr) { // enabling the project is a change
-            return false;
-        }
-        vec_push(&names, (char *)list->v[i].spec);
-    }
-    struct sack *sack = names.n ? native_sack(s) : NULL;
+    struct sack *sack = names->n ? native_sack(s) : NULL;
     if (!sack) {
         return false;
     }
-    err_t err = sack_already_installed(sack, &names, &found);
+    err_t err = sack_already_installed(sack, names, &found);
     if (err) {
         debugf(s, "something to install: %s", err);
         return false;
@@ -140,14 +64,21 @@ static bool nothing_to_do(struct settings *s, const targets *list) {
     return true;
 }
 
+// `btd install <spec>...`. What a spec is about (a package, a version, a
+// capability, a program, a @group, a file...) is for libdnf5 to say, with
+// the options given: btd guessing it would find less than dnf5 does.
+int cmd_install(struct settings *s, const strvec *args) {
+    bool plain = !s->elevated; // the btd that started this one already checked
+    for (size_t i = 0; i < args->n; i++) {
+        plain &= *args->v[i] != '-';
+    }
+    return plain && nothing_to_do(s, args) ? 0 : transact_install(s, args);
+}
+
 // Enables the Copr projects the targets need, then installs all of them in
 // a single transaction.
-int install_targets(struct settings *s, const targets *list, const strvec *flags) {
-    if (!flags->n && nothing_to_do(s, list)) {
-        return 0;
-    }
-    strvec args = {0}, enabled = {0};
-    argv_add(&args, flags);
+int install_targets(struct settings *s, const targets *list) {
+    strvec specs = {0}, enabled = {0};
     for (size_t i = 0; i < list->n; i++) {
         const struct target *t = &list->v[i];
         if (t->copr && !strvec_has(&enabled, t->copr)) {
@@ -159,36 +90,15 @@ int install_targets(struct settings *s, const targets *list, const strvec *flags
                 return code;
             }
         }
-        vec_push(&args, (char *)t->spec);
+        vec_push(&specs, (char *)t->spec);
     }
-    int code = transact_install(s, &args);
+    int code = enabled.n ? transact_install(s, &specs) : cmd_install(s, &specs);
     if (code == LET_DNF5) {
         strvec dnf = argv_of("install", NULL);
-        argv_add(&dnf, &args);
+        argv_add(&dnf, &specs);
         code = run_dnf(s, true, &dnf);
     }
     return code;
-}
-
-int cmd_install(struct settings *s, const strvec *args) {
-    if (s->elevated) { // the btd that started this one did the rest
-        return transact_install(s, args);
-    }
-    targets list = {0};
-    strvec flags = {0};
-    for (size_t i = 0; i < args->n; i++) {
-        if (*args->v[i] == '-') {
-            vec_push(&flags, args->v[i]);
-            continue;
-        }
-        struct target t;
-        err_t err = resolve(s, args->v[i], &t);
-        if (err) {
-            return fail(err);
-        }
-        vec_push(&list, t);
-    }
-    return install_targets(s, &list, &flags);
 }
 
 // `btd autoremove`: remove the packages that were installed as dependencies

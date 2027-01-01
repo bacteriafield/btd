@@ -73,11 +73,6 @@ err_t sack_installed(struct sack *s, enum rpm_fields fields, pkgs *out);
 // name.
 void sack_search(const struct sack *s, const strvec *terms, pkgs *out);
 
-// Whether an enabled repository has a package that spec is about: its name,
-// with a version or an arch or not, or a capability such as pkgconfig(gtk4).
-// Comparisons and globs are not supported.
-err_t sack_provided(const struct sack *s, const char *spec, bool *provided);
-
 // What list and info show.
 enum show {
     SHOW_ALL, // installed packages, and available ones that are newer

@@ -6,7 +6,6 @@
 
 err_t ut_menu_parse(const char *input, size_t n, char **out);
 char *ut_menu_print(const char *items, bool bottom_up, bool single_line);
-char *ut_explicit_copr(const char *arg);
 char *ut_rank(const char *names, const char *query);
 char *ut_parse_results(const char *text);
 err_t ut_settings(const char *path, const char *save_to, char **out);
@@ -39,11 +38,6 @@ char *ut_menu_print(const char *text, bool bottom_up, bool single_line) {
     menu_print(f, items.v, items.n, bottom_up, single_line);
     fclose(f);
     return out;
-}
-
-char *ut_explicit_copr(const char *arg) {
-    struct target t;
-    return explicit_copr(arg, &t) ? xasprintf("%s from %s", t.spec, t.copr) : "";
 }
 
 // Names, with copr: in front of projects, one per line.

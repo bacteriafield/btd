@@ -227,7 +227,7 @@ def test_cache(system: System) -> None:
 def test_what_btd_does_not_know_goes_to_dnf5(system: System) -> None:
     """Pass unknown options on instead of ignoring them."""
     out = run([system.btd, "--debug", "--assumeno", "install", "btdt-tool", "--no-allow-downgrade"])
-    assert "debug: dnf5 install --no-allow-downgrade btdt-tool --assumeno" in out.stderr
+    assert "debug: dnf5 install btdt-tool --no-allow-downgrade --assumeno" in out.stderr
 
 
 # ---- Signed packages ----

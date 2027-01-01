@@ -20,10 +20,6 @@ def ut_menu_print(items: bytes, bottom_up: bool, single_line: bool, /) -> bytes:
 
 
 @bind
-def ut_explicit_copr(arg: bytes, /) -> bytes: ...
-
-
-@bind
 def ut_rank(names: bytes, query: bytes, /) -> bytes: ...
 
 
@@ -79,26 +75,6 @@ def test_menu() -> None:
     assert ut_menu_print(items, False, False) == (
         b"1 [fedora] neovim 0.11-1\n    Vim-fork\n2 [copr:owner/nvim]\n    nightly\n"
     )
-
-
-@pytest.mark.parametrize(
-    ("arg", "want"),
-    [
-        ("owner/project/pkg", "pkg from owner/project"),
-        ("@group/project/pkg", "pkg from @group/project"),
-        ("/usr/bin/vim", ""),
-        ("./a/b", ""),
-        ("dir/sub/foo.rpm", ""),
-        ("https://x.org/a.rpm", ""),
-        ("owner/project", ""),
-        ("owner//pkg", ""),
-        ("owner/project/", ""),
-        ("a/b/c/d", ""),
-        ("vim", ""),
-    ],
-)
-def test_explicit_copr(arg: str, want: str) -> None:
-    assert ut_explicit_copr(arg.encode()).decode() == want
 
 
 def test_rank_puts_exact_names_first() -> None:
