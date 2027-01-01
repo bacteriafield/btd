@@ -103,6 +103,13 @@ def test_install_and_remove_with_dependencies(system: System) -> None:
     assert system.installed() == {}
 
 
+def test_remove_takes_along_what_needs_it(system: System) -> None:
+    system.yes("install btdt-app btdt-tool")
+    out = system.yes("remove btdt-lib")
+    assert "Removing dependent packages:\n btdt-app " in out.stdout
+    assert system.installed().keys() == {"btdt-tool"}
+
+
 def test_assumeno_changes_nothing(system: System) -> None:
     assert system.run("--assumeno install btdt-tool").code == 1
     assert system.installed() == {}

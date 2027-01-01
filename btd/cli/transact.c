@@ -230,6 +230,9 @@ static int run_jobs(struct settings *s, struct request *r, const jobs *list) {
                                 action != DNF_MARK_DEPENDENCY && action != DNF_MARK_WEAK &&
                                 action != DNF_GROUP_REMOVE;
     }
+    // `remove` takes along what needs the package, as in dnf5.
+    r->options.allow_erasing |=
+        list->n && list->v[0].action == DNF_REMOVE && list->v[list->n - 1].action == DNF_REMOVE;
     // Groups and advisories take a good part of the loading time. They can
     // be left out when nothing here is about them and the cache is fresh;
     // otherwise libdnf5 is about to download it, and has to get all of it.
