@@ -183,7 +183,7 @@ err_t sack_load(struct sack *s) {
     return err;
 }
 
-//  Package attributes 
+//  Package attributes
 
 static const char *or_empty(const char *s) {
     return s ? s : "";
@@ -293,7 +293,7 @@ void pkgs_sort(pkgs *list) {
     }
 }
 
-//  Queries 
+//  Queries
 
 void sack_each(const struct sack *s, bool (*fn)(void *arg, struct pkg p), void *arg) {
     for (size_t r = 0; r < s->repos.n; r++) {
@@ -410,7 +410,7 @@ void sack_programs(const struct sack *s, const char *program, pkgs *out) {
     free(p.search.best.slots);
 }
 
-//  list and info 
+//  list and info
 
 struct matcher {
     const strvec *specs;

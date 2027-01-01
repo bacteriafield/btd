@@ -87,7 +87,7 @@ static uint32_t hash_str(const char *s) {
     return (uint32_t)(h ^ h >> 32);
 }
 
-//  Threads 
+//  Threads
 
 struct crew {
     void (*fn)(void *item);
@@ -121,7 +121,7 @@ static void each_item(void *items, size_t n, size_t size, void (*fn)(void *item)
     }
 }
 
-//  Reading the files 
+//  Reading the files
 
 static void prepare_side(void *item) {
     struct side *side = item;
@@ -357,7 +357,7 @@ static void read_sides(struct build *b, const struct scope *scope) {
     free(all.v);
 }
 
-//  What the transaction can reach 
+//  What the transaction can reach
 
 static void add_pkg(struct build *b, size_t side, uint32_t pkg) {
     const struct solv *f = b->sides[side].f;
@@ -496,7 +496,7 @@ static void follow_all(struct build *b) {
     }
 }
 
-//  Filling the pool 
+//  Filling the pool
 
 static Id pool_id(Pool *pool, struct side *side, solv_id id) {
     Id *known = &side->ids[id];

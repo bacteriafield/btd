@@ -165,7 +165,7 @@ run.
 
 <br>
 
-`make bench BENCH_ARGS="--runs 7"` (that is, `uv run btd-bench --runs 7`)
+`make bench-queries BENCH_ARGS="--runs 7"` (that is, `uv run btd-bench --runs 7`)
 on a desktop install with 2,654 packages, as a regular user, which times
 the queries. The tools take turns and each command runs once untimed
 first, so every cache is warm; the median keeps an occasional slow run from
@@ -173,8 +173,9 @@ moving the numbers.
 
 `List installed` gains the least: it is dnf5's fastest command here, and
 btd's slowest, since it prints every one of the 2,654 installed packages.
-Run as root, `btd-bench` also times an install and an autoremove that have
-nothing to do, and an install and a removal until they ask.
+`make bench` also times an install and a removal until they ask, with sudo,
+and answers no. Run as root, `btd-bench` adds an install and an autoremove
+that have nothing to do.
 
 </details>
 
@@ -206,7 +207,7 @@ not about them.
 To reproduce, on Fedora:
 
 ```sh
-make bench                    # times the queries, as in the table above
+make bench                    # times the queries, as in the table above, and transactions (sudo)
 ```
 
 CI runs the same benchmark on every pull request and writes the table to
