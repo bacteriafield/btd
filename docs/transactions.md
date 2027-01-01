@@ -47,17 +47,19 @@ for a password.
 
 ## Where a package comes from
 
-`btd install foo` looks in this order:
+btd hands what you type to libdnf5, so `btd install` finds what
+`dnf5 install` finds, in the same enabled repositories:
 
-1. `owner/project/foo` is a Copr project and its package;
-2. a path, a URL or an `.rpm` file is installed as it is;
-3. an enabled repository has `foo`: a package name, a version such as
-   `foo-1.2`, or a capability such as `pkgconfig(gtk4)`;
-4. a Copr project you pick from a list.
+| You type | It installs |
+|---|---|
+| `snapd`, `snapd-2.72`, `vim-*` | packages by name, version or glob |
+| `'pkgconfig(gtk4)'` | what provides a capability |
+| `snap`, `/usr/bin/snap` | the package with that program |
+| `@development-tools` | a group |
+| `./foo.rpm`, a URL | that file |
 
-Copr projects are third-party repositories that can replace any package on
-upgrades once enabled, so btd asks before enabling one, defaulting to no,
-and `-y` never picks one: name the project to install from Copr unattended.
+btd never enables a repository by itself. For a Copr project, run
+`btd copr enable owner/project` first: it is dnf5's own command.
 
 ## Options
 

@@ -7,7 +7,7 @@ layout: home
 hero:
   name: btd
   text: Better Than DNF
-  tagline: An RPM package manager for Fedora, written in C. One search over your repositories and Copr, libdnf5 transactions, and queries answered 5 to 17 times faster than dnf5, with the same results.
+  tagline: An RPM package manager for Fedora, written in C. libdnf5 transactions, and queries answered 5 to 17 times faster than dnf5, with the same results.
   actions:
     - theme: brand
       text: Get started
@@ -30,8 +30,8 @@ features:
     title: Real transactions
     details: Install, upgrade, remove, downgrade, swap and undo run through libdnf5, with its history, protections and signature checks.
   - icon: 📦
-    title: Copr is btd's AUR
-    details: One search covers the enabled repositories and Copr. Installs enable the Copr project a package needs, after asking.
+    title: The packages dnf5 finds
+    details: Installs take names, versions, capabilities, programs, groups and files, from the repositories dnf5 has enabled.
   - icon: 🧹
     title: Autoremove that knows when to stop
     details: btd autoremove works out what nothing needs anymore itself, and only asks for a password when there is something to remove.
@@ -50,7 +50,7 @@ curl -fsSL https://raw.githubusercontent.com/bacteriafield/btd/main/scripts/inst
 
 btd neovim          # search, then pick numbers to install: 1 3 2-4
 btd info neovim     # what dnf5 info prints, from the cache
-btd -i obs-studio   # install, falling back to Copr
+btd -i obs-studio   # install
 btd autoremove      # remove dependencies nothing needs anymore
 btd history undo 42 # take back a transaction
 ```

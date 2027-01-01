@@ -29,9 +29,9 @@ and answers queries **5 to 17 times faster**.
   translations: CI runs both on the same queries and compares every byte.
 - 🔁 **Real transactions.** Installs, upgrades, removals and undo are
   libdnf5 transactions, recorded in dnf5's own history.
-- 📦 **Copr is btd's AUR.** One search covers the enabled repositories and
-  [Copr](https://copr.fedorainfracloud.org); installs enable the Copr
-  project a package needs, after asking.
+- 📦 **The packages dnf5 finds.** Installs take names, versions,
+  capabilities, programs, groups and files, from the repositories dnf5 has
+  enabled.
 - 🧹 **Autoremove that knows when to stop.** btd works out what nothing
   needs anymore itself, and only asks for a password when there is
   something to remove.
@@ -72,7 +72,7 @@ curl -fsSL https://raw.githubusercontent.com/bacteriafield/btd/main/scripts/inst
 ```
 
 `install.sh` first runs `scripts/deps.sh`, which installs what btd needs to
-run: dnf5, dnf5-plugins, and two small libraries dnf5 already brings.
+run: dnf5, dnf5-plugins, and json-c, which dnf5 already brings.
 
 ### From Copr
 
@@ -111,8 +111,7 @@ removes what `make install` installed.
 btd                           # upgrade the system
 btd neovim                    # search, then pick numbers to install: 1 3 2-4
 btd -s neovim                 # search only
-btd -i obs-studio -y          # install, falling back to Copr
-btd -i <owner/project/pkg>    # install pkg from that Copr project
+btd -i obs-studio -y          # install without asking
 btd -u / btd -r <pkg>         # upgrade / remove
 btd autoremove                # or -a: remove dependencies nothing needs anymore
 btd history undo 42           # take back a transaction
@@ -144,7 +143,7 @@ btd --save --no-bottom-up --sudo-bin run0
 ```
 
 > [!TIP]
-> `--debug` prints every command and URL btd runs, and why it ran dnf5
+> `--debug` prints every command btd runs, and why it ran dnf5
 > instead of answering itself.
 
 ## Benchmarks
@@ -170,10 +169,6 @@ on a desktop install with 2,654 packages, as a regular user, which times
 the queries. The tools take turns and each command runs once untimed
 first, so every cache is warm; the median keeps an occasional slow run from
 moving the numbers.
-
-The search also queries Copr; the benchmark points it at a closed port,
-because Copr's API takes 10-17 s on Copr's side and dnf5 has nothing to
-compare it with.
 
 `List installed` gains the least: it is dnf5's fastest command here, and
 btd's slowest, since it prints every one of the 2,654 installed packages.
@@ -220,9 +215,9 @@ the job summary. Its code is in [`benchmark/`](benchmark/).
 
 | You run | btd does |
 |---|---|
-| `btd -s term`, `btd term` | searches package names in dnf5's cache and Copr at once, then lets you pick |
+| `btd -s term`, `btd term` | searches package names in dnf5's cache, then lets you pick |
 | `btd info spec...`, `btd list` | answers from dnf5's cache, printing exactly what dnf5 prints |
-| `btd -i pkg` | checks the cache for a provider, else Copr; says so when everything is already installed; otherwise runs a libdnf5 transaction |
+| `btd -i pkg` | says so when everything is already installed; otherwise runs a libdnf5 transaction, which finds the packages |
 | `btd autoremove`, `-a` | works out which dependencies nothing needs anymore, and only starts a transaction when there are some |
 | `btd`, `-u`, `-r`, `swap`... | runs a libdnf5 transaction |
 | any other dnf5 command | hands it to dnf5 as is |
@@ -243,24 +238,16 @@ the job summary. Its code is in [`benchmark/`](benchmark/).
   doas and pkexec. An install or autoremove with nothing to do needs no
   elevation at all.
 
-### Copr
+### Third-party repositories
 
-- **btd builds nothing.** Copr projects ship ready RPMs, and btd enables
-  them with `dnf copr enable`.
-- **Official repositories first.** `btd install foo` uses the enabled
-  repositories when anything provides `foo` (names, versions such as
-  `foo-1.2`, and capabilities such as `pkgconfig(gtk4)`); only then does it
-  search Copr.
-- **Results** are projects built for this system's chroot
-  (`fedora-<release>-<arch>`), ranked by exact name, then name containing
-  the term. Copr's search API takes 10-17 s, so it runs alongside the
-  repository search.
+btd uses the repositories dnf5 has enabled, and never enables one by
+itself. To install from a [Copr](https://copr.fedorainfracloud.org)
+project, enable it first; `btd copr` runs dnf5's own command:
 
-> [!WARNING]
-> Once enabled, a third-party repository can replace any package on
-> upgrades. That is why enabling a Copr project **always asks first,
-> defaulting to no**, and why **`-y` never picks a Copr project**: to
-> install from Copr unattended, name the project, as in `owner/project/pkg`.
+```sh
+btd copr enable owner/project
+btd install pkg
+```
 
 ### Reading dnf5's cache
 
@@ -358,7 +345,6 @@ flowchart LR
     conf["dnfconf<br/>options, variables,<br/>repositories"]
     solv["solv<br/>cache reader"]
     rpmdb["rpmdb, sqlite<br/>database reader"]
-    copr["copr<br/>Copr API"]
     bridge["btd-dnf.so<br/>bridge.cpp"]
     dnf5[("dnf5")]
     lib[("libdnf5")]
@@ -366,7 +352,6 @@ flowchart LR
     db[("rpmdb.sqlite<br/>libdnf5 state")]
 
     cli --> sack
-    cli --> copr
     cli -- "transactions,<br/>loaded when needed" --> bridge --> lib
     cli -- "everything else" --> dnf5
     sack --> conf
@@ -380,7 +365,6 @@ btd is C17. The one exception is [`lib/bridge/bridge.cpp`](lib/bridge/bridge.cpp
 libdnf5 only has a C++ API, so a thin file turns it into the C interface of
 [`bridge.h`](includes/bridge.h). It is built as `btd-dnf.so` and loaded
 only for transactions, which keeps C++ and libdnf5 out of every query.
-libcurl is loaded the same way, only to talk to Copr.
 
 <details>
 <summary><b>Source layout</b></summary>
@@ -390,8 +374,8 @@ libcurl is loaded the same way, only to talk to Copr.
 | Folder | Role |
 |---|---|
 | `btd/main.c` | the entry point |
-| `btd/cli/` | flags, the command table and what goes to dnf5 (`cli.c`); the search menu and where a package comes from (`search.c`, `install.c`); `info`, `list`, `check-upgrade`, `provides`, `leaves` and `repo list` (`queries.c`); transaction options (`transact.c`) |
-| `btd/copr/`, `btd/menu/` | the Copr API; numbered results and the answers that pick them |
+| `btd/cli/` | flags, the command table and what goes to dnf5 (`cli.c`); the search menu (`search.c`); `install` and `autoremove` (`install.c`); `info`, `list`, `check-upgrade`, `provides`, `leaves` and `repo list` (`queries.c`); transaction options (`transact.c`) |
+| `btd/menu/` | numbered results and the answers that pick them |
 | `btd/output/` | dnf5's table layouts (`output.c`), the table of changes and its questions (`plan.c`), the progress (`progress.c`) |
 | `btd/sack/` | dnf5's configuration, cache checks and package queries (`sack.c`, `dnfconf.c`), rpm version comparison (`evr.c`), and the dependency graph behind `autoremove` and `leaves` (`deps.c`) |
 | `btd/solv/` | reader for dnf5's .solv cache files (format versions 8 and 9), all bounds checked |

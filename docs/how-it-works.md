@@ -2,9 +2,9 @@
 
 | You run | btd does |
 |---|---|
-| `btd -s term`, `btd term` | searches package names in dnf5's cache and Copr at once, then lets you pick |
+| `btd -s term`, `btd term` | searches package names in dnf5's cache, then lets you pick |
 | `btd info`, `list`, `provides`, `check-upgrade`, `leaves` | answers from dnf5's cache and the rpmdb, printing exactly what dnf5 prints |
-| `btd -i pkg` | checks the cache for a provider, else Copr; says so when everything is already installed; otherwise runs a libdnf5 transaction |
+| `btd -i pkg` | says so when everything is already installed; otherwise runs a libdnf5 transaction, which finds the packages |
 | `btd autoremove`, `-a` | works out which dependencies nothing needs anymore, and only starts a transaction when there are some |
 | `btd`, `-u`, `-r`, `swap`, `history undo`... | runs a libdnf5 [transaction](./transactions) |
 | any other dnf5 command | hands it to dnf5 as is |
@@ -20,8 +20,8 @@ groups, into memory. Only then does it look at the packages.
 
 btd does less, and does it in parallel:
 
-- **It starts in about a millisecond**, with two libraries. libdnf5 and
-  libcurl are loaded only by the commands that need them.
+- **It starts in about a millisecond**, with two libraries. libdnf5 is
+  loaded only by the commands that need it.
 - **It decodes only what is asked for.** Name, version, arch and vendor are
   read for every package; summaries, sizes or dependencies only for the
   packages that match.
@@ -85,8 +85,8 @@ the same queries and compares every byte, including `btd list` with its
 | Folder | Role |
 |---|---|
 | `btd/main.c` | the entry point |
-| `btd/cli/` | flags, the command table and what goes to dnf5 (`cli.c`); the search menu and where a package comes from (`search.c`, `install.c`); `info`, `list`, `check-upgrade`, `provides`, `leaves` and `repo list` (`queries.c`); transaction options (`transact.c`) |
-| `btd/copr/`, `btd/menu/` | the Copr API; numbered results and the answers that pick them |
+| `btd/cli/` | flags, the command table and what goes to dnf5 (`cli.c`); the search menu (`search.c`); `install` and `autoremove` (`install.c`); `info`, `list`, `check-upgrade`, `provides`, `leaves` and `repo list` (`queries.c`); transaction options (`transact.c`) |
+| `btd/menu/` | numbered results and the answers that pick them |
 | `btd/output/` | dnf5's table layouts (`output.c`), the table of changes and its questions (`plan.c`), the progress (`progress.c`) |
 | `btd/sack/` | dnf5's configuration, cache checks and package queries (`sack.c`, `dnfconf.c`), rpm version comparison (`evr.c`), and the dependency graph behind `autoremove` and `leaves` (`deps.c`) |
 | `btd/solv/` | reader for dnf5's .solv cache files (format versions 8 and 9), all bounds checked |
