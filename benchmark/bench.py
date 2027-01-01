@@ -3,6 +3,8 @@
     uv run btd-bench                          # a table
     uv run btd-bench --format markdown        # for a README or a CI summary
     uv run btd-bench --also "btd 1.0.1=./old" # another btd, side by side
+    uv run btd-bench --format json > runs.json
+    uv run btd-bench --load runs.json --format svg # the same runs, as the chart
 
 It needs Fedora with dnf5, and a warm metadata cache: each command runs once
 untimed first. The tools take turns, so a busy moment of the machine slows all
@@ -174,14 +176,25 @@ def as_markdown(results: Results) -> str:
     return "\n".join(f"| {' | '.join(line)} |" for line in (header, ruler, *body))
 
 
-def as_json(results: Results) -> str:
+def load(path: Path) -> tuple[str, Results]:
+    """Read back what ``--format json`` printed: the machine, and its results."""
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    samples = (
+        Sample(entry["scenario"], entry["tool"], tuple(Usage(**usage) for usage in entry["runs"]))
+        for entry in saved["samples"]
+    )
+    return saved["machine"], by_scenario(samples)
+
+
+def as_json(results: Results, source: str) -> str:
     """Dump every single run."""
     samples = [asdict(sample) for tools in results.values() for sample in tools.values()]
-    return json.dumps({"machine": machine(), "samples": samples}, indent=2)
+    return json.dumps({"machine": source, "samples": samples}, indent=2)
 
 
-def as_svg(results: Results) -> str:
+def as_svg(results: Results, source: str) -> str:
     """Draw the bar chart of the README."""
+    transactions = {scenario.name for scenario in SCENARIOS if scenario.needs_root}
     groups = [
         Group(
             scenario,
@@ -189,23 +202,24 @@ def as_svg(results: Results) -> str:
                 Bar(name, sample.median_ms)
                 for name, sample in sorted(tools.items(), key=lambda item: item[0] == "dnf5")
             ),
+            "Transactions" if scenario in transactions else "Queries",
         )
         for scenario, tools in results.items()
     ]
-    return render("Time per command, lower is better", f"Median wall time · {machine()}", groups)
+    return render("btd vs dnf5", f"Median time per command, lower is better · {source}", groups)
 
 
-def report(results: Results, form: Format) -> str:
-    """Format the results."""
+def report(results: Results, form: Format, source: str) -> str:
+    """Format the results, measured on the machine ``source`` describes."""
     match form:
         case Format.TABLE:
             return as_table(results)
         case Format.MARKDOWN:
             return as_markdown(results)
         case Format.JSON:
-            return as_json(results)
+            return as_json(results, source)
         case Format.SVG:
-            return as_svg(results)
+            return as_svg(results, source)
         case _:
             assert_never(form)
 
@@ -217,6 +231,7 @@ class Arguments(argparse.Namespace):
     format: Format
     also: list[tuple[str, str]]
     only: list[str] | None
+    load: Path | None
 
 
 def named_program(text: str) -> tuple[str, str]:
@@ -239,12 +254,19 @@ def parse_arguments(argv: Sequence[str] | None = None) -> Arguments:
     parser.add_argument("--format", type=Format, choices=Format, default=Format.TABLE)
     parser.add_argument("--also", type=named_program, action="append", default=[], metavar="NAME=PATH")
     parser.add_argument("--only", action="append", metavar="TEXT", help="only scenarios whose name has TEXT")
+    parser.add_argument(
+        "--load", type=Path, metavar="FILE", help="report runs saved as json, running nothing"
+    )
     return parser.parse_args(argv, namespace=Arguments())
 
 
 def main() -> int:
     """Run the benchmark."""
     arguments = parse_arguments()
+    if arguments.load:
+        source, results = load(arguments.load)
+        print(report(results, arguments.format, source))
+        return 0
     if shutil.which("dnf5") is None:
         print("btd-bench: dnf5 not found, btd runs on Fedora only", file=sys.stderr)
         return 1
@@ -263,7 +285,8 @@ def main() -> int:
     if not scenarios:
         print("btd-bench: nothing to run", file=sys.stderr)
         return 1
-    print(report(by_scenario(collect(tools, scenarios, arguments.runs)), arguments.format))
+    results = by_scenario(collect(tools, scenarios, arguments.runs))
+    print(report(results, arguments.format, machine()))
     return 0
 
 

@@ -4,12 +4,14 @@ import json
 import subprocess
 import xml.etree.ElementTree as ET
 from collections.abc import Sequence
+from pathlib import Path
 
 import pytest
 
-from benchmark import bench
-from benchmark.bench import Format, Results, Sample, by_scenario, parse_arguments, report
+from benchmark.bench import Format, Results, Sample, by_scenario, load, parse_arguments, report
 from testkit.process import Output, Usage, measure, measure_question
+
+MACHINE = "a <fast> machine"
 
 
 def sample(scenario: str, tool: str, milliseconds: Sequence[int]) -> Sample:
@@ -17,8 +19,7 @@ def sample(scenario: str, tool: str, milliseconds: Sequence[int]) -> Sample:
 
 
 @pytest.fixture
-def results(monkeypatch: pytest.MonkeyPatch) -> Results:
-    monkeypatch.setattr(bench, "machine", lambda: "a <fast> machine")
+def results() -> Results:
     return by_scenario(
         [
             sample("Search", "dnf5", (700, 720, 900)),
@@ -37,27 +38,33 @@ def test_statistics() -> None:
 
 
 def test_markdown(results: Results) -> None:
-    header, ruler, search, info = report(results, Format.MARKDOWN).splitlines()
+    header, ruler, search, info = report(results, Format.MARKDOWN, MACHINE).splitlines()
     assert header.count("|") == ruler.count("|") == search.count("|")
     assert "| 720 ms | 30 ms | 24.0x faster |" in search
     assert "| 600 ms | 60 ms | 10.0x faster |" in info
 
 
 def test_table_is_aligned(results: Results) -> None:
-    lines = report(results, Format.TABLE).splitlines()
+    lines = report(results, Format.TABLE, MACHINE).splitlines()
     assert len({len(line) for line in lines}) == 1
 
 
 def test_json_has_every_run(results: Results) -> None:
-    samples = json.loads(report(results, Format.JSON))["samples"]
+    samples = json.loads(report(results, Format.JSON, MACHINE))["samples"]
     assert [len(entry["runs"]) for entry in samples] == [3] * 4
 
 
+def test_saved_runs_give_the_same_report(results: Results, tmp_path: Path) -> None:
+    saved = tmp_path / "runs.json"
+    saved.write_text(report(results, Format.JSON, MACHINE), encoding="utf-8")
+    assert load(saved) == (MACHINE, results)
+
+
 def test_svg_is_well_formed_and_escaped(results: Results) -> None:
-    drawing = ET.fromstring(report(results, Format.SVG))  # noqa: S314 - made right here
+    drawing = ET.fromstring(report(results, Format.SVG, MACHINE))  # noqa: S314 - made right here
     texts = ["".join(node.itertext()) for node in drawing.iter("{http://www.w3.org/2000/svg}text")]
-    assert "Median wall time · a <fast> machine" in texts
-    assert "\n30 ms · 24.0x faster" in texts
+    assert "Median time per command, lower is better · a <fast> machine" in texts
+    assert {"Search", "30 ms", "720 ms", "24.0×"} <= set(texts)  # noqa: RUF001
 
 
 def test_measure_reports_time_and_memory() -> None:

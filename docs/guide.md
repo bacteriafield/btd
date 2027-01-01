@@ -85,32 +85,46 @@ instead of answering itself.
 
 ## Benchmarks
 
-![Bar chart of median time per command on Fedora 44, dnf5 5.4.10, AMD Ryzen 5 5500. Search: btd 43 ms, dnf5 718 ms. Info: btd 42 ms, dnf5 726 ms. List installed: btd 72 ms, dnf5 362 ms. Provides a file: btd 63 ms, dnf5 740 ms.](./benchmark.svg)
+![Bar chart of median time per command in a Fedora 44 container, dnf5 5.4.10, AMD Ryzen 5 5500. Search: btd 42 ms, dnf5 428 ms. Info: btd 30 ms, dnf5 433 ms. List installed: btd 9 ms, dnf5 70 ms. Provides a file: btd 35 ms, dnf5 563 ms. Install, nothing to do: btd 27 ms, dnf5 554 ms. Autoremove, nothing to do: btd 16 ms, dnf5 99 ms. Install, until it asks: btd 124 ms, dnf5 509 ms. Remove, until it asks: btd 17 ms, dnf5 68 ms.](./benchmark.svg)
 
 | Command | dnf5 | btd | btd vs dnf5 | Memory, dnf5 | Memory, btd |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Search | 718 ms | 43 ms | 16.5x faster | 188 MiB | 82 MiB |
-| Info | 726 ms | 42 ms | 17.4x faster | 188 MiB | 74 MiB |
-| List installed | 362 ms | 72 ms | 5.1x faster | 112 MiB | 18 MiB |
-| Provides a file | 740 ms | 63 ms | 11.7x faster | 196 MiB | 75 MiB |
+| Search | 428 ms | 42 ms | 10.3x faster | 163 MiB | 74 MiB |
+| Info | 433 ms | 30 ms | 14.7x faster | 161 MiB | 72 MiB |
+| List installed | 70 ms | 9 ms | 8.1x faster | 42 MiB | 18 MiB |
+| Provides a file | 563 ms | 35 ms | 16.0x faster | 173 MiB | 74 MiB |
+| Install, nothing to do | 554 ms | 27 ms | 20.8x faster | 175 MiB | 72 MiB |
+| Autoremove, nothing to do | 99 ms | 16 ms | 6.2x faster | 42 MiB | 18 MiB |
+| Install, until it asks | 509 ms | 124 ms | 4.1x faster | 175 MiB | 242 MiB |
+| Remove, until it asks | 68 ms | 17 ms | 4.1x faster | 42 MiB | 35 MiB |
+
+Medians of 11 runs in a Fedora 44 container, with dnf5 5.4.10 on an AMD
+Ryzen 5 5500, and the peak memory of any run. The chart and the table come
+from the same runs. To plan an install, btd uses more memory than dnf5: it
+has its own plan and libdnf5's at once.
 
 ::: details How these were measured
-`uv run btd-bench --runs 7` as a regular user, which times the queries:
-Fedora 44 (KDE Plasma) with 2,654 packages installed, dnf5 5.4.10, on an
-AMD Ryzen 5 5500. The tools take turns and each command runs once untimed
-first, so every cache is warm; the table shows medians and the peak memory,
-and the chart comes from the same run.
+`btd-bench --runs 11`, as root in a clean Fedora 44 container with 298
+packages. The tools take turns and each command runs once untimed first, so
+every cache is warm; the median keeps an occasional slow run from moving
+the numbers.
 
-`List installed` gains the least: it is dnf5's fastest command here, and
-btd's slowest, since it prints every one of the 2,654 installed packages.
-Run as root, `btd-bench` also times an install and an autoremove that have
-nothing to do.
+- **Nothing to do**: installing a package that is there already, and
+  removing unneeded packages when there are none.
+- **Until it asks**: the time until `[y/N]` appears, which is answered with
+  a no. Downloading and installing come after it and take as long as with
+  dnf5, as libdnf5 does both.
+
+A system with more packages changes the numbers most for `List installed`:
+on a desktop with 2,654 of them, btd takes 80 ms and dnf5 362 ms.
 :::
 
 To reproduce, on Fedora:
 
 ```sh
-make bench                    # times the queries, as in the table above
+make bench                    # everything below; sudo for the transactions
+make bench-queries            # search, info, list and provides
+make bench-transactions       # install and remove, until they ask (sudo)
 ```
 
 Why it's faster is on [How it works](./how-it-works#where-the-time-goes).
