@@ -128,11 +128,13 @@ if(BUILD_TESTING)
     tests/native/cli.c
     tests/native/deps.c
     tests/native/dnfconf.c
+    tests/native/libbtd.c
     tests/native/rpmdb.c
     tests/native/solv.c
     tests/native/util.c
+    ${LIBBTD_SOURCES}
   )
-  target_link_libraries(btdtest PRIVATE btdcore btddata)
+  target_link_libraries(btdtest PRIVATE btdcore btddata PkgConfig::LIBSOLV)
   find_program(UV uv)
   if(UV)
     add_test(NAME pytest COMMAND ${UV} run pytest WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
