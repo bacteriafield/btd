@@ -146,7 +146,7 @@ endif()
 # .clang-format; format-check only reports what it would change.
 find_program(CLANG_FORMAT clang-format)
 if(CLANG_FORMAT)
-  file(GLOB_RECURSE format_sources CONFIGURE_DEPENDS btd/*.c lib/*.c lib/*.cpp lib/*.h includes/*.h tests/native/*.[ch])
+  file(GLOB_RECURSE format_sources CONFIGURE_DEPENDS btd/*.c lib/*.c lib/*.cpp includes/*.h tests/native/*.[ch])
   add_custom_target(format COMMAND ${CLANG_FORMAT} -i ${format_sources} VERBATIM)
   add_custom_target(format-check COMMAND ${CLANG_FORMAT} --dry-run -Werror ${format_sources} VERBATIM)
 endif()

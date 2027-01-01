@@ -1,5 +1,5 @@
 // Entry points for the tests of libbtd.
-#include "../../lib/libbtd/libbtd.h"
+#include "../../includes/internal.h"
 #include "../../includes/preview.h"
 
 #include <stdlib.h>

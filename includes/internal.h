@@ -1,7 +1,8 @@
-// What the parts of libbtd share.
+// What the parts of libbtd share. Only for lib/libbtd/ and its tests: btd uses
+// the interface in libbtd.h, and does not know libsolv.
 #pragma once
 
-#include "../../includes/libbtd.h"
+#include "libbtd.h"
 
 #include <solv/pool.h>
 #include <solv/repo.h>

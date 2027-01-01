@@ -1,4 +1,4 @@
-#include "libbtd.h"
+#include "../../includes/internal.h"
 
 #include <pthread.h>
 #include <stdatomic.h>
