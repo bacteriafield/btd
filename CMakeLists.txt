@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project(btd VERSION 1.0.3 DESCRIPTION "Better Than DNF, an RPM helper" LANGUAGES C CXX)
+project(btd VERSION 1.0.3 DESCRIPTION "Better Than DNF, An RPM package manager for Fedora" LANGUAGES C CXX)
 
 include(GNUInstallDirs)
 include(CTest) # defines BUILD_TESTING
