@@ -6,6 +6,7 @@
 
 #define PAGE_SIZE (1u << 15) // size of a vertical data page
 #define CORRUPT "solv: corrupt file"
+#define FILES_CHUNK (1u << 20) // bytes of file lists to decompress at a time
 
 // How a key's values are encoded.
 enum keytype {
@@ -91,6 +92,7 @@ static const struct {
     {"solvable:conflicts", ATTR_CONFLICTS},
     {"solvable:obsoletes", ATTR_OBSOLETES},
     {"solvable:filelist", ATTR_FILELIST},
+    {"solvable:prereq_ignoreinst", ATTR_PREREQ_IGNOREINST},
 };
 
 // Where a key's values live. Files from old versions use 1 for incore; a
@@ -747,6 +749,12 @@ static void decode_rels(struct solv *f) {
     }
 }
 
+void solv_share(struct solv *f) {
+    if (!f->rels) {
+        decode_rels(f);
+    }
+}
+
 const struct solv_rel *solv_rel(const struct solv *f, solv_id id) {
     if (id < f->numid || id - f->numid >= f->numrel) {
         return NULL;
@@ -897,33 +905,61 @@ bool solv_lookup_void(const struct solv *f, const struct solvable *s, enum solv_
     return k && k->type == T_VOID;
 }
 
-void solv_lookup_deps(const struct solv *f, const struct solvable *s, enum solv_attr attr, u32vec *deps) {
+size_t solv_lookup_marked(const struct solv *f, const struct solvable *s, enum solv_attr attr, u32vec *deps) {
     deps->n = 0;
     struct reader r;
     const struct solv_key *k = find(f, s, attr, &r);
     if (!k || k->vertical || (k->type != T_IDARRAY && k->type != T_RELIDARRAY)) {
-        return;
+        return 0;
     }
     // A relidarray holds sorted ids as deltas (+1); a 0 is a marker that
-    // restarts the deltas (e.g. between provides and file provides).
+    // restarts the deltas (e.g. between provides and file provides). In an
+    // idarray the marker is 1, the empty string.
     uint32_t old = 0;
+    size_t marked = SIZE_MAX;
     for (bool eof = false; !eof && !r.err;) {
         uint32_t x = rd_id_eof(&r, &eof);
-        if (k->type == T_IDARRAY) {
-            if (x > 1) { // 1 is the empty string, used as a marker too
-                vec_push(deps, x);
-            }
-        } else if (x == 0) {
-            old = 0;
-        } else {
-            old += x - 1;
-            if (old > 1) {
-                vec_push(deps, old);
-            }
+        if (k->type == T_RELIDARRAY) {
+            old = x ? old + x - 1 : 0;
+            x = old;
+        }
+        if (x > 1) {
+            vec_push(deps, x);
+        } else if (marked == SIZE_MAX) {
+            marked = deps->n;
         }
     }
     if (r.err) {
         deps->n = 0;
+    }
+    return marked < deps->n ? marked : deps->n;
+}
+
+void solv_lookup_deps(const struct solv *f, const struct solvable *s, enum solv_attr attr, u32vec *deps) {
+    solv_lookup_marked(f, s, attr, deps);
+}
+
+void solv_each_dep(const struct solv *f, const struct solvable *s,
+                   void (*fn)(void *arg, enum solv_attr attr, solv_id id), void *arg) {
+    struct reader r = {.p = f->incore + s->off, .end = f->incore + f->incore_len};
+    for (const uint32_t *key = f->schemas[s->schema]; *key && !r.err; key++) {
+        const struct solv_key *k = &f->keys[*key];
+        if (k->attr < ATTR_PROVIDES || k->attr > ATTR_OBSOLETES || k->vertical ||
+            (k->type != T_IDARRAY && k->type != T_RELIDARRAY)) {
+            skip(f, &r, k);
+            continue;
+        }
+        solv_id old = 0; // as in solv_lookup_deps
+        for (bool eof = false; !eof && !r.err;) {
+            solv_id x = rd_id_eof(&r, &eof);
+            if (k->type == T_RELIDARRAY) {
+                old = x ? old + x - 1 : 0;
+                x = old;
+            }
+            if (x > 1 && !r.err) {
+                fn(arg, k->attr, x);
+            }
+        }
     }
 }
 
@@ -1004,6 +1040,100 @@ void solv_find_file(const struct solv *f, const char *path, void (*fn)(void *arg
         }
     }
     free(data);
+}
+
+// The paths looked for in one directory.
+struct wanted {
+    const char *base;
+    size_t path;
+    uint32_t next; // the next one in the same directory, 0 for none
+};
+
+struct find_paths {
+    uint32_t *first; // per directory: its first wanted path, 0 for none
+    uint32_t numdir;
+    const struct wanted *wanted; // entry 0 is unused
+    uint32_t pkg;
+    void (*fn)(void *arg, size_t path, uint32_t pkg);
+    void *arg;
+};
+
+static bool check_paths(void *arg, uint32_t dir, const char *base) {
+    const struct find_paths *find = arg;
+    for (uint32_t w = dir < find->numdir ? find->first[dir] : 0; w; w = find->wanted[w].next) {
+        if (streq(find->wanted[w].base, base)) {
+            find->fn(find->arg, find->wanted[w].path, find->pkg);
+        }
+    }
+    return true;
+}
+
+void solv_find_paths(const struct solv *f, const strvec *paths, uint32_t from, uint32_t to,
+                     void (*fn)(void *arg, size_t path, uint32_t pkg), void *arg) {
+    struct find_paths find = {.numdir = f->numdir, .fn = fn, .arg = arg};
+    vec(struct wanted) wanted = {0};
+    struct map dirs = {0}; // directory -> its first wanted path
+    vec_push(&wanted, (struct wanted){0});
+    for (size_t i = 0; i < paths->n; i++) {
+        const char *slash = strrchr(paths->v[i], '/');
+        if (slash && slash[1]) {
+            union mapval *first = map_put(&dirs, xstrndup(paths->v[i], (size_t)(slash - paths->v[i])));
+            vec_push(&wanted, (struct wanted){.base = slash + 1, .path = i, .next = (uint32_t)first->u});
+            first->u = wanted.n - 1;
+        }
+    }
+    // Only directories whose last component is one of theirs are spelled out.
+    struct map names = {0};
+    map_each(&dirs, slot) {
+        const char *slash = strrchr(slot->key, '/');
+        map_put(&names, slash ? slash + 1 : slot->key);
+    }
+    find.first = xcalloc((size_t)f->numdir + 1, sizeof(*find.first));
+    bool any = false;
+    for (uint32_t d = 1; d < f->numdir; d++) {
+        if (f->dirs[d] > 0 && map_get(&names, solv_str(f, (solv_id)f->dirs[d]))) {
+            char *dir = solv_dir_str(f, d);
+            const union mapval *first = map_get(&dirs, dir);
+            find.first[d] = first ? (uint32_t)first->u : 0;
+            any |= first != NULL;
+            free(dir);
+        }
+    }
+    find.wanted = wanted.v;
+    for (uint32_t i = from; any && i < to;) {
+        // The lists are next to each other: decompress a good many at once.
+        uint32_t start = f->pkgs[i].files_off, end = start, last = i;
+        for (; last < to; last++) {
+            const struct solvable *s = &f->pkgs[last];
+            if (!s->files_len) {
+                continue;
+            }
+            if (end == start) {
+                start = end = s->files_off;
+            }
+            if (s->files_off != end || end - start > FILES_CHUNK) {
+                break;
+            }
+            end += s->files_len;
+        }
+        uint8_t *data = end > start ? vertical_data(f, start, end - start) : NULL;
+        for (; i < last; i++) {
+            const struct solvable *s = &f->pkgs[i];
+            if (data && s->files_len) {
+                const uint8_t *files = data + (s->files_off - start);
+                find.pkg = i;
+                each_file((struct reader){.p = files, .end = files + s->files_len}, check_paths, &find);
+            }
+        }
+        free(data);
+    }
+    free(find.first);
+    free(wanted.v);
+    map_each(&dirs, slot) {
+        free((char *)slot->key);
+    }
+    free(dirs.slots);
+    free(names.slots);
 }
 
 static void dir_str(const struct solv *f, uint32_t dir, struct strbuf *b) {
