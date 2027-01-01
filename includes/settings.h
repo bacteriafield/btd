@@ -5,7 +5,6 @@
 #include "util.h"
 
 struct settings {
-    char *copr_url;
     char *dnf_bin;
     char *sudo_bin, *sudo_flags;
     bool bottom_up;

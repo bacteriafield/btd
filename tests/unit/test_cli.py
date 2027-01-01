@@ -149,7 +149,6 @@ def test_settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     shown, saved = settings(path, tmp_path)
     assert shown == "/home/x/bin/dnf5|doas|-n|000"
     assert saved["dnf_bin"] == "/home/x/bin/dnf5"
-    assert saved["copr_url"] == "https://copr.fedorainfracloud.org"
     assert saved["bottom_up"] is False
 
 

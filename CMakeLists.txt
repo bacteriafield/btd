@@ -48,8 +48,6 @@ add_library(btdcore OBJECT
   btd/cli/queries.c
   btd/cli/search.c
   btd/cli/transact.c
-  # The Copr API.
-  btd/copr/copr.c
   # Translations, btd's own and dnf5's.
   btd/i18n/i18n.c
   # Numbered results and the answers picking them.

@@ -27,10 +27,6 @@ from benchmark.chart import Bar, Group, render
 from testkit.paths import built
 from testkit.process import Argv, Usage, measure, run
 
-# btd's Copr search takes 10-17s on Copr's side and dnf5 has nothing to
-# compare it with, so it goes to a closed port and fails at once.
-NO_COPR: Final = "--copr-url=http://127.0.0.1:1"
-
 
 class Format(StrEnum):
     """How to print the results."""
@@ -51,7 +47,7 @@ class Scenario(NamedTuple):
 
 
 SCENARIOS: Final = (
-    Scenario("Search", ("search", "neovim", NO_COPR), ("search", "neovim")),
+    Scenario("Search", ("search", "neovim"), ("search", "neovim")),
     Scenario("Info", ("info", "neovim"), ("info", "neovim")),
     Scenario("List installed", ("list", "--installed"), ("list", "--installed")),
     Scenario("Provides a file", ("provides", "/usr/bin/vim"), ("provides", "/usr/bin/vim")),

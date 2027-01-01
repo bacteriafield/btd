@@ -13,9 +13,6 @@ from testkit.terminal import run_in_terminal
 
 pytestmark = pytest.mark.fedora
 
-# Points btd's Copr search at a closed port, so it fails at once.
-NO_COPR = "--copr-url=http://127.0.0.1:1"
-
 
 @dataclass(frozen=True, slots=True)
 class Query:
@@ -63,12 +60,9 @@ QUERIES = (
 
 
 def answered_natively(btd: str, args: list[str]) -> None:
-    """Fail if btd ran dnf5: with --debug it logs each command it runs, and why.
-
-    Copr requests are expected.
-    """
+    """Fail if btd ran dnf5: with --debug it logs each command it runs, and why."""
     for line in run([btd, "--debug", *args]).stderr.splitlines():
-        assert not line.startswith("debug: ") or line.startswith("debug: GET "), line
+        assert not line.startswith("debug: "), line
 
 
 def both(btd: str, query: Query, env: dict[str, str] | None = None) -> tuple[Output, Output]:
@@ -121,7 +115,7 @@ def test_same_answer_in_a_terminal(btd: str, command: str, columns: int) -> None
 @pytest.mark.parametrize("term", ["neovim", "gtk4", "python3-r*"])
 def test_search_finds_every_name(btd: str, term: str) -> None:
     """List one entry per package name dnf5 repoquery finds."""
-    args = ["search", term, NO_COPR, "--no-bottom-up", "--single-line-results"]
+    args = ["search", term, "--no-bottom-up", "--single-line-results"]
     answered_natively(btd, args)
     # With these flags each result is one line: "1 [repo] name evr - summary".
     found = [line.split()[2] for line in run([btd, *args]).stdout.splitlines()]
