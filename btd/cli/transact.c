@@ -34,7 +34,7 @@ static const struct dnf_api *load_api(const struct settings *s) {
     return api;
 }
 
-// ---- Options ----
+// Options
 
 struct request {
     struct dnf_options options;
@@ -139,8 +139,7 @@ static bool parse_request(const strvec *args, struct request *r) {
     return true;
 }
 
-// ---- Running a transaction ----
-
+// Running a transaction
 struct job {
     enum dnf_action action;
     const char *spec;
@@ -502,7 +501,7 @@ int cmd_history(struct settings *s, const strvec *args) {
     return run_word(s, "history", words, COUNT(words), args, true);
 }
 
-// ---- The metadata cache ----
+// The metadata cache
 
 bool refresh_cache(const struct settings *s) {
     const struct dnf_api *api = load_api(s);

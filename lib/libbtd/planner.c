@@ -43,7 +43,7 @@ struct planner {
     struct map reasons, groups; // from dnf5's state files
 };
 
-// ---- Configuration ----
+// Configuration
 
 static err_t read_options(const struct dnfconf *c, struct options *o) {
     const struct {
@@ -110,7 +110,7 @@ static err_t read_options(const struct dnfconf *c, struct options *o) {
     return NULL;
 }
 
-// ---- The packages ----
+// The packages
 
 static const char *id_str(const struct planner *p, Id id) {
     return pool_id2str(p->pool, id);
@@ -201,7 +201,7 @@ static err_t load_files(struct planner *p, bool available) {
     return NULL;
 }
 
-// ---- What to ask the solver ----
+// What to ask the solver
 
 static void mark_protected(struct planner *p) {
     map_init(&p->protected, p->pool->nsolvables);
@@ -433,7 +433,7 @@ static err_t make_jobs(struct planner *p) {
     return NULL;
 }
 
-// ---- Solving ----
+// Solving
 
 static bool solve(const struct planner *p, Solver *solver, Queue *job) {
     static const int flags[] = {
@@ -593,7 +593,7 @@ static err_t find_solution(struct planner *p) {
     return NULL;
 }
 
-// ---- The plan ----
+// The plan
 
 static enum reason solved_reason(const struct planner *p, Id id) {
     Id info;

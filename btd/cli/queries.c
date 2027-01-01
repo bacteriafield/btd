@@ -142,8 +142,6 @@ int cmd_check_upgrade(struct settings *s, const strvec *args) {
     return 100;
 }
 
-// ---- provides ----
-
 struct providers {
     const char *spec;
     pkgs list;
@@ -275,8 +273,6 @@ int cmd_provides(struct settings *s, const strvec *args) {
     return 0;
 }
 
-// ---- leaves ----
-
 struct leaves {
     const rpmpkgs *pkgs;
 };
@@ -312,8 +308,6 @@ int cmd_leaves(struct settings *s, const strvec *args) {
     depgraph_leaves(g, weak, print_leaves, &l);
     return 0;
 }
-
-// ---- repo list ----
 
 static int cmp_repo(const void *a, const void *b) {
     const struct repoconf *x = *(const struct repoconf *const *)a, *y = *(const struct repoconf *const *)b;

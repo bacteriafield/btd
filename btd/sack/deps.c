@@ -39,7 +39,7 @@ struct depgraph {
     struct map owners;   // path -> ids of the packages owning it
 };
 
-// ---- Lists of ids ----
+// Lists of ids
 
 static int cmp_int(const void *a, const void *b) {
     int x = *(const int *)a, y = *(const int *)b;
@@ -78,7 +78,7 @@ static ids *map_ids(struct map *m, const char *key) {
     return v->p;
 }
 
-// ---- Dependencies ----
+// Dependencies
 
 static const char *skip_zero_epoch(const char *evr) {
     return evr[0] == '0' && evr[1] == ':' && evr[2] ? evr + 2 : evr;
@@ -260,7 +260,7 @@ static const struct dep *fix_supplement(struct depgraph *g, const struct dep *d)
     return d;
 }
 
-// ---- The graph ----
+// The graph
 
 struct depgraph *depgraph_new(void) {
     return xcalloc(1, sizeof(struct depgraph));
@@ -430,7 +430,7 @@ static const ids *providers(struct depgraph *g, const struct dep *dep) {
     return &d->providers;
 }
 
-// ---- Rich dependencies as clauses ----
+// Rich dependencies as clauses
 
 // A normalized rich dependency. In CNF, every block needs one of its
 // literals; in DNF, one block needs all of its literals. A negative literal
@@ -569,7 +569,7 @@ static struct norm normalize(struct depgraph *g, const struct dep *d, bool dnf) 
     return out;
 }
 
-// ---- Autoremove ----
+// Autoremove
 
 // Adds to out the packages that package id needs to satisfy d.
 static void needs(struct depgraph *g, int id, const struct dep *d, ids *out) {
@@ -659,7 +659,7 @@ void depgraph_needed(struct depgraph *g, bool *needed) {
     free(found.v);
 }
 
-// ---- Leaves ----
+// Leaves
 
 // Tarjan's algorithm: finds the groups of packages that depend on each
 // other.
@@ -737,7 +737,7 @@ void depgraph_leaves(struct depgraph *g, bool weak, void (*fn)(void *arg, const 
     }
 }
 
-// ---- The installed system ----
+// The installed system
 
 // libsolv numbers the installed packages by name, then by their number in
 // the rpmdb (rpmids_sort_cmp in its ext/repo_rpmdb.c), and dnf5 prints them
