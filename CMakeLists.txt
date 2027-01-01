@@ -31,15 +31,16 @@ if(BTD_SANITIZE)
   add_link_options(-fsanitize=${BTD_SANITIZE})
 endif()
 
-# Where btd looks for the libdnf5 module.
+# Where btd looks for its modules.
 set(BTD_LIBDIR "${CMAKE_INSTALL_FULL_LIBDIR}/btd")
 
 find_package(Threads REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(JSONC REQUIRED IMPORTED_TARGET json-c)
+pkg_check_modules(LIBSOLV REQUIRED IMPORTED_TARGET libsolv>=0.7.30)
 pkg_check_modules(LIBDNF5 REQUIRED IMPORTED_TARGET libdnf5>=5.4)
 
-# Reading what the system has.
+# Reading what the system has: shared by btd and libbtd.
 add_library(btddata OBJECT
   # The installed packages, from the rpmdb.
   btd/rpmdb/rpmdb.c
@@ -77,7 +78,7 @@ add_library(btdcore OBJECT
   btd/output/output.c
   btd/output/plan.c
   btd/output/progress.c
-  # Running dnf5, and btd itself as root.
+  # Running dnf5, and btd itself as root; loading the modules.
   btd/run/run.c
   # config.json and the flags that override it.
   btd/settings/settings.c
@@ -100,6 +101,15 @@ add_library(btd-dnf MODULE lib/bridge/bridge.cpp)
 target_link_libraries(btd-dnf PRIVATE PkgConfig::LIBDNF5)
 set_target_properties(btd-dnf PROPERTIES PREFIX "" CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
 install(TARGETS btd-dnf DESTINATION ${CMAKE_INSTALL_LIBDIR}/btd)
+
+# Planning transactions with libsolv, loaded only for that too.
+set(LIBBTD_SOURCES
+  lib/libbtd/installed.c
+)
+add_library(libbtd MODULE ${LIBBTD_SOURCES})
+target_compile_options(libbtd PRIVATE -Wconversion)
+target_link_libraries(libbtd PRIVATE btddata PkgConfig::LIBSOLV)
+set_target_properties(libbtd PROPERTIES PREFIX "")
 
 # Translations: compiling po/ into catalogs, and collecting the messages into
 # po/btd.pot (cmake/Translations.cmake).
@@ -129,7 +139,7 @@ endif()
 # .clang-format; format-check only reports what it would change.
 find_program(CLANG_FORMAT clang-format)
 if(CLANG_FORMAT)
-  file(GLOB_RECURSE format_sources CONFIGURE_DEPENDS btd/*.c lib/*.c lib/*.cpp includes/*.h tests/native/*.[ch])
+  file(GLOB_RECURSE format_sources CONFIGURE_DEPENDS btd/*.c lib/*.c lib/*.cpp lib/*.h includes/*.h tests/native/*.[ch])
   add_custom_target(format COMMAND ${CLANG_FORMAT} -i ${format_sources} VERBATIM)
   add_custom_target(format-check COMMAND ${CLANG_FORMAT} --dry-run -Werror ${format_sources} VERBATIM)
 endif()

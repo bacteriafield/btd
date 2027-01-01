@@ -16,6 +16,7 @@ BuildRequires:  gettext
 BuildRequires:  ninja-build
 BuildRequires:  pkgconfig(json-c)
 BuildRequires:  pkgconfig(libdnf5)
+BuildRequires:  pkgconfig(libsolv)
 
 # The commands and options btd does not handle itself go to dnf5.
 Requires:       dnf5

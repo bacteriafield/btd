@@ -30,7 +30,7 @@ fi
 pkgs=(dnf5 dnf5-plugins json-c)
 if $build; then
     # CI's BUILD_DEPS (.github/workflows/ci.yml), plus make for the Makefile.
-    pkgs+=(cmake gcc-c++ gettext json-c-devel libdnf5-devel ninja-build make)
+    pkgs+=(cmake gcc-c++ gettext json-c-devel libdnf5-devel libsolv-devel ninja-build make)
 fi
 
 sudo=()
