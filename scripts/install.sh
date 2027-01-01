@@ -61,7 +61,9 @@ tar -xzf "$tmp/btd.tar.gz" -C "$tmp"
 # Copies file by file: extracting the archive over / would hand /, /usr and
 # the other directories to the owner and mode stored in the archive.
 "${sudo[@]}" install -Dm755 "$tmp/usr/bin/btd" /usr/bin/btd
-"${sudo[@]}" install -Dm755 "$tmp/usr/lib64/btd/btd-dnf.so" /usr/lib64/btd/btd-dnf.so
+for module in "$tmp"/usr/lib64/btd/*.so; do
+    "${sudo[@]}" install -Dm755 "$module" "/usr/lib64/btd/${module##*/}"
+done
 (cd "$tmp" && find usr/share -type f) | while IFS= read -r file; do
     "${sudo[@]}" install -Dm644 "$tmp/$file" "/$file"
 done

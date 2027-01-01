@@ -67,6 +67,7 @@ add_library(btdcore OBJECT
   # The commands: parsing them, and the ones btd answers or runs itself.
   btd/cli/cli.c
   btd/cli/install.c
+  btd/cli/preview.c
   btd/cli/queries.c
   btd/cli/search.c
   btd/cli/transact.c
