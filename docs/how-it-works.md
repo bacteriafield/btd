@@ -80,6 +80,27 @@ translation catalogs, so they come out in your language. CI runs both on
 the same queries and compares every byte, including `btd list` with its
 77,000 lines.
 
+## The first plan
+
+libdnf5 takes around half a second to load everything and work out an
+install. `libbtd` works it out in about a quarter of that, and btd asks
+with its plan while libdnf5 goes on loading in another thread:
+
+- **The installed packages** are read from the rpmdb again only after it
+  changed. In between they come from `installed.solv`, in `/var/cache/btd`
+  for root and `~/.cache/btd` otherwise. Deleting it is always safe.
+- **The repositories** are read in parallel, and only the packages the
+  transaction could reach go to libsolv, the solver libdnf5 uses too.
+
+libdnf5 then decides. After a yes, btd compares both plans: the packages,
+versions, repositories and reasons. When they are the same, the transaction
+runs. When they are not, btd says so, shows libdnf5's plan and asks again.
+Downloads, signature checks, rpm's own test and the history are libdnf5's.
+
+It covers packages by name and upgrading everything. With `-y`, patterns,
+groups, files, options that change the outcome, or any conflict, btd waits
+for libdnf5's plan, as `--debug` tells.
+
 ## Architecture
 
 | Folder | Role |
@@ -92,7 +113,7 @@ the same queries and compares every byte, including `btd list` with its
 | `btd/solv/` | reader for dnf5's .solv cache files (format versions 8 and 9), all bounds checked |
 | `btd/rpmdb/` | the installed packages: rpm headers read from the rpmdb |
 | `btd/settings/`, `btd/i18n/`, `btd/run/` | `config.json`, translations, running programs and elevating |
-| `lib/` | generic code, nothing btd-specific: `util` (containers and strings), `sha256`, `sqlite` (a read-only table reader), and `bridge` (libdnf5 behind a C interface, as a module of its own) |
+| `lib/` | generic code, nothing btd-specific: `util` (containers and strings), `sha256`, `sqlite` (a read-only table reader); and two modules of their own: `bridge` (libdnf5 behind a C interface) and `libbtd` (plans transactions with libsolv: `installed.c` caches the installed packages, `universe.c` picks the packages in reach, `planner.c` solves) |
 | `includes/` | the headers of all of the above |
 
 btd is C17. The one exception is the bridge: libdnf5 only has a C++ API, so

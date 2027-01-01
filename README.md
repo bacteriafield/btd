@@ -174,7 +174,7 @@ moving the numbers.
 `List installed` gains the least: it is dnf5's fastest command here, and
 btd's slowest, since it prints every one of the 2,654 installed packages.
 Run as root, `btd-bench` also times an install and an autoremove that have
-nothing to do.
+nothing to do, and an install and a removal until they ask.
 
 </details>
 
@@ -347,6 +347,8 @@ flowchart LR
     solv["solv<br/>cache reader"]
     rpmdb["rpmdb, sqlite<br/>database reader"]
     bridge["btd-dnf.so<br/>bridge.cpp"]
+    planner["libbtd.so<br/>the first plan"]
+    libsolv[("libsolv")]
     dnf5[("dnf5")]
     lib[("libdnf5")]
     cache[("/var/cache/libdnf5")]
@@ -354,6 +356,8 @@ flowchart LR
 
     cli --> sack
     cli -- "transactions,<br/>loaded when needed" --> bridge --> lib
+    cli -- "installs, removals,<br/>upgrades" --> planner --> libsolv
+    planner --> sack
     cli -- "everything else" --> dnf5
     sack --> conf
     sack --> solv --> cache
@@ -366,6 +370,11 @@ btd is C17. The one exception is [`lib/bridge/bridge.cpp`](lib/bridge/bridge.cpp
 libdnf5 only has a C++ API, so a thin file turns it into the C interface of
 [`bridge.h`](includes/bridge.h). It is built as `btd-dnf.so` and loaded
 only for transactions, which keeps C++ and libdnf5 out of every query.
+
+`libbtd.so` is a module too, in C. It plans an install, a removal or an
+upgrade while libdnf5 is still loading, so btd can ask sooner. libdnf5 still
+carries out every transaction, and only its plan counts: see
+[how it works](docs/how-it-works.md#the-first-plan).
 
 <details>
 <summary><b>Source layout</b></summary>
@@ -382,7 +391,7 @@ only for transactions, which keeps C++ and libdnf5 out of every query.
 | `btd/solv/` | reader for dnf5's .solv cache files (format versions 8 and 9), all bounds checked |
 | `btd/rpmdb/` | the installed packages: rpm headers read from the rpmdb |
 | `btd/settings/`, `btd/i18n/`, `btd/run/` | `config.json`, translations, running programs and elevating |
-| `lib/` | generic code, nothing btd-specific: `util` (containers and strings), `sha256`, `sqlite` (a read-only table reader), and `bridge` (libdnf5 behind a C interface, as a module of its own) |
+| `lib/` | generic code, nothing btd-specific: `util` (containers and strings), `sha256`, `sqlite` (a read-only table reader); and two modules of their own: `bridge` (libdnf5 behind a C interface) and `libbtd` (plans transactions with libsolv: `installed.c` caches the installed packages, `universe.c` picks the packages in reach, `planner.c` solves) |
 | `includes/` | the headers of all of the above |
 | `tests/` | the tests, in Python; `tests/native/` has the C entry points that make internals callable from them |
 | `testkit/` | the typed tools the tests and the benchmark share |
@@ -407,7 +416,7 @@ make help        # every target and variable
 
 | Target | Does |
 |---|---|
-| `make`, `make build` | configures `./build` the first time, then builds btd, `btd-dnf.so`, the translations and the test library |
+| `make`, `make build` | configures `./build` the first time, then builds btd, `btd-dnf.so`, `libbtd.so`, the translations and the test library |
 | `make debug`, `make sanitize` | builds in `./build-debug` without optimizations, or in `./build-sanitize` with AddressSanitizer and UBSan |
 | `make run ARGS="-s neovim"` | runs the btd just built |
 | `make test`, `test-unit`, `test-compat` | runs the tests in parallel with pytest; `make ctest` runs them through CTest |
