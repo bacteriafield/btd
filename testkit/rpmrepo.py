@@ -18,12 +18,13 @@ type Tag = Literal["Requires", "Recommends", "Conflicts", "Obsoletes", "Provides
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Package:
-    """A package with nothing but a file of its own in it."""
+    """A package with nothing but a file of its own in it, and maybe a program."""
 
     name: str
     version: str = "1.0"
     tags: tuple[tuple[Tag, str], ...] = ()
     post: str = ""  # a script to run after installing it
+    program: str = ""  # the name of a program in /usr/bin
 
     def spec(self) -> str:
         """Return the package's spec file."""
@@ -37,14 +38,18 @@ class Package:
             License: MIT
             BuildArch: noarch
             """
+        program = f"/usr/bin/{self.program}" if self.program else ""
+        make_program = f"install -D -m 755 /dev/null %{{buildroot}}{program}" if program else ""
         body = f"""\
             %description
             {self.name} {self.version} only exists while btd is tested.
             %install
             mkdir -p %{{buildroot}}/usr/share/btd-test
             echo {self.version} > %{{buildroot}}/usr/share/btd-test/{self.name}
+            {make_program}
             %files
             /usr/share/btd-test/{self.name}
+            {program}
             """
         return "\n".join((dedent(head) + tags, dedent(body), script))
 

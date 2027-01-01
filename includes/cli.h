@@ -1,7 +1,6 @@
 // btd's command line.
 #pragma once
 
-#include "copr.h"
 #include "run.h"
 #include "sack.h"
 
@@ -32,22 +31,7 @@ command_fn cmd_install, cmd_autoremove;
 // transact.c
 command_fn cmd_remove, cmd_upgrade, cmd_downgrade, cmd_reinstall, cmd_distro_sync, cmd_swap, cmd_mark;
 command_fn cmd_group, cmd_history, cmd_makecache, cmd_clean;
-// install without looking for Copr projects, and autoremove without checking
-// first whether there is anything to remove.
+// install and autoremove without checking first whether there is anything to
+// do.
 command_fn transact_install;
 int transact_autoremove(struct settings *s);
-
-// A package or project to install: a spec, and the Copr project to enable
-// before, if any.
-struct target {
-    const char *spec;
-    const char *copr; // owner/project, NULL for the enabled repositories
-};
-typedef vec(struct target) targets;
-
-// Parses owner/project/pkg; false when arg is something else.
-bool explicit_copr(const char *arg, struct target *t);
-// Picks the package named term in a Copr project, or lets the user choose
-// one, then asks before enabling the project.
-err_t target_from_copr(struct settings *s, const struct project *p, const char *term, struct target *t);
-int install_targets(struct settings *s, const targets *list, const strvec *flags);

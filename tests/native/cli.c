@@ -6,7 +6,6 @@
 
 err_t ut_menu_parse(const char *input, size_t n, char **out);
 char *ut_menu_print(const char *items, bool bottom_up, bool single_line);
-char *ut_explicit_copr(const char *arg);
 char *ut_rank(const char *names, const char *query);
 char *ut_parse_results(const char *text);
 err_t ut_settings(const char *path, const char *save_to, char **out);
@@ -41,22 +40,12 @@ char *ut_menu_print(const char *text, bool bottom_up, bool single_line) {
     return out;
 }
 
-char *ut_explicit_copr(const char *arg) {
-    struct target t;
-    return explicit_copr(arg, &t) ? xasprintf("%s from %s", t.spec, t.copr) : "";
-}
-
-// Names, with copr: in front of projects, one per line.
+// Names, one per line.
 char *ut_rank(const char *names, const char *query) {
     results list = {0};
     strvec lines = split(names, "\n");
     for (size_t i = 0; i < lines.n; i++) {
         struct result r = {.item.name = lines.v[i]};
-        if (has_prefix(lines.v[i], "copr:")) {
-            struct project *p = xcalloc(1, sizeof(*p));
-            p->name = lines.v[i] + strlen("copr:");
-            r.copr = p;
-        }
         vec_push(&list, r);
     }
     results_rank(&list, query);

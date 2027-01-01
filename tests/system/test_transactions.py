@@ -21,7 +21,7 @@ PACKAGES = (
     Package(name="btdt-app", tags=(("Requires", "btdt-lib >= 1"), ("Recommends", "btdt-extra"))),
     Package(name="btdt-lib"),
     Package(name="btdt-extra"),
-    Package(name="btdt-tool"),
+    Package(name="btdt-tool", program="btdt-run", tags=(("Provides", "btdt(tool) = 1.0"),)),
     Package(name="btdt-rival", tags=(("Conflicts", "btdt-tool"),)),
     Package(name="btdt-broken", tags=(("Requires", "nothing-provides-this"),)),
     Package(name="btdt-script", post="echo said by the script; exit 7"),
@@ -152,10 +152,39 @@ def test_obsoletes(system: System) -> None:
     assert system.installed().keys() == {"btdt-new"}
 
 
-@pytest.mark.parametrize("spec", ["btdt-tool-1.0", "btdt-tool.noarch", "btdt-tool-0:1.0-1.noarch"])
-def test_versions_and_archs_are_not_searched_in_copr(system: System, spec: str) -> None:
+@pytest.mark.parametrize(
+    "spec",
+    [
+        "btdt-tool-1.0",
+        "btdt-tool.noarch",
+        "btdt-tool-0:1.0-1.noarch",
+        "btdt-too?",
+        "btdt(tool)",
+        "btdt-run",  # a program, like snap, which is in snapd
+        "/usr/bin/btdt-run",
+    ],
+)
+def test_install_finds_what_dnf5_finds(system: System, spec: str) -> None:
     system.yes(f"install {spec}")
     assert system.installed() == {"btdt-tool": "1.0"}
+
+
+def test_install_from_a_repository_enabled_for_it(system: System) -> None:
+    """Look for packages with the options given, not only in the enabled repositories."""
+    disabled = system.repo.config.read_text(encoding="utf-8")
+    system.repo.config.write_text(disabled + "enabled=0\n", encoding="utf-8")
+    try:
+        assert system.run("-y install btdt-tool").code == 1
+        system.yes("install --enable-repo=btd-test btdt-tool")
+    finally:
+        system.repo.config.write_text(disabled, encoding="utf-8")
+    assert system.installed() == {"btdt-tool": "1.0"}
+
+
+def test_install_says_what_it_cannot_find(system: System) -> None:
+    out = system.run("-y install btdt-nothing")
+    assert out.code == 1
+    assert "No match for argument: btdt-nothing" in out.stderr
 
 
 def test_broken_dependencies_are_explained(system: System) -> None:
@@ -227,7 +256,7 @@ def test_cache(system: System) -> None:
 def test_what_btd_does_not_know_goes_to_dnf5(system: System) -> None:
     """Pass unknown options on instead of ignoring them."""
     out = run([system.btd, "--debug", "--assumeno", "install", "btdt-tool", "--no-allow-downgrade"])
-    assert "debug: dnf5 install --no-allow-downgrade btdt-tool --assumeno" in out.stderr
+    assert "debug: dnf5 install btdt-tool --no-allow-downgrade --assumeno" in out.stderr
 
 
 # ---- Signed packages ----

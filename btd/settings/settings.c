@@ -19,7 +19,6 @@ static const struct {
     enum field_type type;
     size_t offset;
 } fields[] = {
-    {"copr_url", STRING, offsetof(struct settings, copr_url)},
     {"dnf_bin", STRING, offsetof(struct settings, dnf_bin)},
     {"sudo_bin", STRING, offsetof(struct settings, sudo_bin)},
     {"sudo_flags", STRING, offsetof(struct settings, sudo_flags)},
@@ -102,7 +101,6 @@ static void load_file(struct settings *s, const char *path) {
 
 void settings_load(struct settings *s, const char *path) {
     *s = (struct settings){
-        .copr_url = "https://copr.fedorainfracloud.org",
         .dnf_bin = "dnf5",
         .sudo_bin = "sudo",
         .sudo_flags = "",

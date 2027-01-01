@@ -70,19 +70,6 @@ char *ask(const char *question) {
     return getline(&line, &cap, stdin) < 0 ? xstrdup("") : trim(line);
 }
 
-err_t ask_one(const char *question, size_t n, uint32_t *picked) {
-    u32vec all = {0};
-    err_t err = menu_parse(ask(question), n, &all);
-    if (!err && all.n != 1) {
-        err = _("pick exactly one number");
-    }
-    if (!err) {
-        *picked = all.v[0];
-    }
-    free(all.v);
-    return err;
-}
-
 bool confirm(const struct settings *s, const char *question) {
     if (s->assume_yes || s->assume_no) {
         return s->assume_yes;

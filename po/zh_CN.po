@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btd\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 22:48+0000\n"
+"POT-Creation-Date: 2027-01-01 15:58-0300\n"
 "PO-Revision-Date: 2026-10-26 00:00+0000\n"
 "Last-Translator: machine translation, needs review by a native speaker\n"
 "Language-Team: none\n"
@@ -18,11 +18,9 @@ msgid ""
 "\n"
 "commands:\n"
 "  btd                        upgrade the system\n"
-"  btd <term>                 search official repos and Copr, then pick what to install\n"
-"  btd install|in|-i <pkg>    install from official repos, falling back to Copr\n"
-"  btd install owner/project/pkg\n"
-"                             install pkg from that Copr project\n"
-"  btd search|se|-s <term>    search official repos and Copr\n"
+"  btd <term>                 search the repositories, then pick what to install\n"
+"  btd install|in|-i <pkg>    install packages\n"
+"  btd search|se|-s <term>    search the repositories\n"
 "  btd upgrade|up|-u          upgrade packages\n"
 "  btd remove|rm|-r <pkg>     remove packages\n"
 "  btd autoremove|-a          remove dependencies nothing needs anymore\n"
@@ -33,23 +31,20 @@ msgid ""
 "  --version                  show btd's version\n"
 "  -y, --assumeyes            answer yes to btd and dnf questions\n"
 "  --save                     save the given options to the config file\n"
-"  --copr-url <url>           Copr server\n"
 "  --dnf-bin <path>           dnf5 binary\n"
 "  --sudo-bin <path>          privilege elevator (sudo, run0, doas, pkexec)\n"
 "  --sudo-flags <flags>       flags for the privilege elevator\n"
 "  --[no-]bottom-up           show the best match last, next to the prompt\n"
 "  --[no-]single-line-results show each result on one line\n"
-"  --[no-]debug               print the commands and URLs btd runs\n"
+"  --[no-]debug               print the commands btd runs\n"
 msgstr ""
 "用法： btd [command] [options] [targets]\n"
 "\n"
 "命令：\n"
 "  btd                        升级系统\n"
-"  btd <term>                 搜索官方仓库和 Copr，然后选择要安装的内容\n"
-"  btd install|in|-i <pkg>    从官方仓库安装，找不到时改用 Copr\n"
-"  btd install owner/project/pkg\n"
-"                             从该 Copr 项目安装 pkg\n"
-"  btd search|se|-s <term>    搜索官方仓库和 Copr\n"
+"  btd <term>                 搜索仓库，然后选择要安装的内容\n"
+"  btd install|in|-i <pkg>    安装软件包\n"
+"  btd search|se|-s <term>    搜索仓库\n"
 "  btd upgrade|up|-u          升级软件包\n"
 "  btd remove|rm|-r <pkg>     移除软件包\n"
 "  btd autoremove|-a          移除不再需要的依赖\n"
@@ -60,20 +55,19 @@ msgstr ""
 "  --version                  显示 btd 的版本\n"
 "  -y, --assumeyes            对 btd 和 dnf 的提问全部回答是\n"
 "  --save                     将给定的选项保存到配置文件\n"
-"  --copr-url <url>           Copr 服务器\n"
 "  --dnf-bin <path>           dnf5 可执行文件\n"
 "  --sudo-bin <path>          提权工具（sudo、run0、doas、pkexec）\n"
 "  --sudo-flags <flags>       提权工具的参数\n"
 "  --[no-]bottom-up           将最佳匹配显示在最后，紧邻提示符\n"
 "  --[no-]single-line-results 每个结果显示为一行\n"
-"  --[no-]debug               打印 btd 执行的命令和 URL\n"
+"  --[no-]debug               打印 btd 执行的命令\n"
 
-#: btd/cli/cli.c:193
+#: btd/cli/cli.c:189
 #, c-format
 msgid "flag %s requires a value"
 msgstr "选项 %s 需要一个值"
 
-#: btd/cli/cli.c:243
+#: btd/cli/cli.c:239
 msgid ""
 "\n"
 "answered from dnf5's cache:\n"
@@ -97,70 +91,19 @@ msgstr ""
 "\n"
 "这些命令不认识的选项以及其他所有命令都交给 dnf5。\n"
 
-#: btd/cli/cli.c:286
+#: btd/cli/cli.c:282
 msgid "avoid running btd as root"
 msgstr "请避免以 root 身份运行 btd"
 
-#: btd/cli/install.c:27
-#, c-format
-msgid "%s is a third-party Copr repository: once enabled, it can replace any package on your system."
-msgstr "%s 是第三方 Copr 仓库：启用后，它可以替换系统中的任何软件包。"
-
-#: btd/cli/install.c:29
-#, c-format
-msgid "Enable %s?"
-msgstr "启用 %s？"
-
-#: btd/cli/install.c:29 btd/cli/transact.c:178
-msgid "aborted"
-msgstr "已中止"
-
-#: btd/cli/install.c:54
-#, c-format
-msgid "no package named %s in %s"
-msgstr "%2$s 中没有名为 %1$s 的软件包"
-
-#: btd/cli/install.c:63
-msgid "Package to install: "
-msgstr "要安装的软件包："
-
-#: btd/cli/install.c:89
-#, c-format
-msgid "%1$s is not in the enabled repositories; use owner/project/%1$s to install it from Copr with -y"
-msgstr "%1$s 不在已启用的仓库中；如需使用 -y 从 Copr 安装，请使用 owner/project/%1$s"
-
-#: btd/cli/install.c:93
-#, c-format
-msgid "%s is not in the enabled repositories, searching Copr..."
-msgstr "%s 不在已启用的仓库中，正在搜索 Copr..."
-
-#: btd/cli/install.c:101
-#, c-format
-msgid "target not found: %s"
-msgstr "未找到目标：%s"
-
-#: btd/cli/install.c:107
-msgid "Copr project to use: "
-msgstr "要使用的 Copr 项目："
-
-#: btd/cli/search.c:104
+#: btd/cli/search.c:80
 msgid "no search terms given"
 msgstr "未提供搜索词"
 
-#: btd/cli/search.c:106
-msgid "Searching the repositories and Copr..."
-msgstr "正在搜索仓库和 Copr..."
-
-#: btd/cli/search.c:122
-#, c-format
-msgid "Copr search failed, showing the enabled repositories only: %s"
-msgstr "Copr 搜索失败，仅显示已启用的仓库：%s"
-
-#: btd/cli/search.c:136
+#: btd/cli/search.c:86
 msgid "no packages found"
 msgstr "未找到软件包"
 
-#: btd/cli/search.c:156
+#: btd/cli/search.c:106
 msgid "Packages to install (e.g. 1 2 3, 1-3): "
 msgstr "要安装的软件包（例如 1 2 3, 1-3）："
 
@@ -172,6 +115,10 @@ msgstr "软件包将仅被下载。"
 msgid "Is this ok?"
 msgstr "确定吗？"
 
+#: btd/cli/transact.c:178
+msgid "aborted"
+msgstr "已中止"
+
 #: btd/cli/transact.c:449
 #, c-format
 msgid "Removed %zu files and %zu directories, %s in total. %zu errors."
@@ -181,18 +128,10 @@ msgstr "已删除 %zu 个文件和 %zu 个目录，共 %s。%zu 个错误。"
 msgid "The metadata cache is up to date."
 msgstr "元数据缓存已是最新。"
 
-#: btd/copr/copr.c:135
-msgid "unsupported system: no REDHAT_SUPPORT_PRODUCT_VERSION in /etc/os-release"
-msgstr "不支持的系统：/etc/os-release 中缺少 REDHAT_SUPPORT_PRODUCT_VERSION"
-
 #: btd/menu/menu.c:51
 #, c-format
 msgid "invalid selection: %s"
 msgstr "无效的选择：%s"
-
-#: btd/menu/menu.c:77
-msgid "pick exactly one number"
-msgstr "请只选择一个编号"
 
 #: btd/output/plan.c:198
 #, c-format
@@ -229,20 +168,20 @@ msgstr "正在移除"
 msgid "Running the scripts of"
 msgstr "正在运行脚本："
 
-#: btd/settings/settings.c:75 btd/settings/settings.c:84
+#: btd/settings/settings.c:74 btd/settings/settings.c:83
 #, c-format
 msgid "failed to read config file '%s': %s"
 msgstr "无法读取配置文件 '%s'：%s"
 
-#: btd/settings/settings.c:164
+#: btd/settings/settings.c:162
 #, c-format
 msgid "no privilege elevator found (tried %s, sudo, run0, doas and pkexec)"
 msgstr "未找到提权工具（已尝试 %s、sudo、run0、doas 和 pkexec）"
 
-#: btd/settings/settings.c:179
+#: btd/settings/settings.c:177
 msgid "warning:"
 msgstr "警告："
 
-#: btd/settings/settings.c:184
+#: btd/settings/settings.c:182
 msgid "error:"
 msgstr "错误："

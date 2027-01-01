@@ -2,9 +2,7 @@
 
 btd is an RPM package manager for Fedora that does what dnf5 does, on the
 same system and with the same results, but answers queries
-**5 to 17 times faster** by reading dnf5's own cache directly. One
-search covers the enabled repositories and
-[Copr](https://copr.fedorainfracloud.org).
+**5 to 17 times faster** by reading dnf5's own cache directly.
 
 ## Install
 
@@ -23,7 +21,7 @@ git clone https://github.com/bacteriafield/btd && cd btd
 ```
 
 `scripts/deps.sh` installs what btd needs to run (dnf5, dnf5-plugins and
-two small libraries dnf5 already brings); `install.sh` calls it first.
+json-c, which dnf5 already brings); `install.sh` calls it first.
 
 From source:
 
@@ -47,8 +45,7 @@ sudo dnf install btd
 btd                           # upgrade the system
 btd neovim                    # search, then pick numbers to install: 1 3 2-4
 btd -s neovim                 # search only
-btd -i obs-studio -y          # install, falling back to Copr
-btd -i <owner/project/pkg>    # install pkg from that Copr project
+btd -i obs-studio -y          # install without asking
 btd -u / btd -r <pkg>         # upgrade / remove
 btd autoremove                # or -a: remove dependencies nothing needs anymore
 ```
@@ -82,7 +79,7 @@ writes the flags you pass to it:
 btd --save --no-bottom-up --sudo-bin run0
 ```
 
-`--debug` prints every command and URL btd runs, and why it ran dnf5
+`--debug` prints every command btd runs, and why it ran dnf5
 instead of answering itself.
 
 ## Benchmarks
@@ -101,9 +98,7 @@ instead of answering itself.
 Fedora 44 (KDE Plasma) with 2,654 packages installed, dnf5 5.4.10, on an
 AMD Ryzen 5 5500. The tools take turns and each command runs once untimed
 first, so every cache is warm; the table shows medians and the peak memory,
-and the chart comes from the same run. The search also queries Copr; the
-benchmark points it at a closed port because Copr's API takes 10-17 s on
-Copr's side and dnf5 has nothing to compare it with.
+and the chart comes from the same run.
 
 `List installed` gains the least: it is dnf5's fastest command here, and
 btd's slowest, since it prints every one of the 2,654 installed packages.

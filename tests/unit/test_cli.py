@@ -20,10 +20,6 @@ def ut_menu_print(items: bytes, bottom_up: bool, single_line: bool, /) -> bytes:
 
 
 @bind
-def ut_explicit_copr(arg: bytes, /) -> bytes: ...
-
-
-@bind
 def ut_rank(names: bytes, query: bytes, /) -> bytes: ...
 
 
@@ -72,38 +68,18 @@ def test_selection_keeps_order_without_duplicates(numbers: list[int]) -> None:
 
 
 def test_menu() -> None:
-    items = b"fedora|neovim|0.11-1|Vim-fork\ncopr:owner/nvim|||nightly"
+    items = b"fedora|neovim|0.11-1|Vim-fork\nupdates|nvim||nightly"
     assert ut_menu_print(items, True, True) == (
-        b"2 [copr:owner/nvim] - nightly\n1 [fedora] neovim 0.11-1 - Vim-fork\n"
+        b"2 [updates] nvim - nightly\n1 [fedora] neovim 0.11-1 - Vim-fork\n"
     )
     assert ut_menu_print(items, False, False) == (
-        b"1 [fedora] neovim 0.11-1\n    Vim-fork\n2 [copr:owner/nvim]\n    nightly\n"
+        b"1 [fedora] neovim 0.11-1\n    Vim-fork\n2 [updates] nvim\n    nightly\n"
     )
-
-
-@pytest.mark.parametrize(
-    ("arg", "want"),
-    [
-        ("owner/project/pkg", "pkg from owner/project"),
-        ("@group/project/pkg", "pkg from @group/project"),
-        ("/usr/bin/vim", ""),
-        ("./a/b", ""),
-        ("dir/sub/foo.rpm", ""),
-        ("https://x.org/a.rpm", ""),
-        ("owner/project", ""),
-        ("owner//pkg", ""),
-        ("owner/project/", ""),
-        ("a/b/c/d", ""),
-        ("vim", ""),
-    ],
-)
-def test_explicit_copr(arg: str, want: str) -> None:
-    assert ut_explicit_copr(arg.encode()).decode() == want
 
 
 def test_rank_puts_exact_names_first() -> None:
-    names = b"copr:zed-nightly\npython-zed\ncopr:tools\nZed\ncopr:zed"
-    want = ["Zed", "copr:zed", "copr:zed-nightly", "python-zed", "copr:tools"]
+    names = b"zed-nightly\npython-zed\ntools\nZed\nzed"
+    want = ["Zed", "zed", "zed-nightly", "python-zed", "tools"]
     assert ut_rank(names, b"zed").decode().split() == want
 
 
@@ -173,7 +149,6 @@ def test_settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     shown, saved = settings(path, tmp_path)
     assert shown == "/home/x/bin/dnf5|doas|-n|000"
     assert saved["dnf_bin"] == "/home/x/bin/dnf5"
-    assert saved["copr_url"] == "https://copr.fedorainfracloud.org"
     assert saved["bottom_up"] is False
 
 

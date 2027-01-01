@@ -21,8 +21,6 @@ err_t menu_parse(const char *input, size_t n, u32vec *picked);
 // Prints a question and returns the answer; the end of input is an empty
 // one.
 char *ask(const char *question);
-// Asks for exactly one number of an n-item menu.
-err_t ask_one(const char *question, size_t n, uint32_t *picked);
 // A yes/no question that defaults to no; --assumeyes and --assumeno answer
 // it.
 bool confirm(const struct settings *s, const char *question);

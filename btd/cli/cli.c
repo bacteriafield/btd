@@ -6,8 +6,8 @@
 #include <stdlib.h>
 #include <unistd.h>
 
-// Every command btd knows, with dnf5's aliases, so `btd in foo` still gets
-// the Copr fallback. Commands without a function always go to dnf5.
+// Every command btd knows, with dnf5's aliases, so `btd in foo` is run by
+// btd too. Commands without a function always go to dnf5.
 //
 // This is the command list of dnf5 5.4: a command added to dnf5 must be
 // added here too, otherwise `btd <command>` searches for it instead.
@@ -123,11 +123,9 @@ static const char *usage(void) {
              "\n"
              "commands:\n"
              "  btd                        upgrade the system\n"
-             "  btd <term>                 search official repos and Copr, then pick what to install\n"
-             "  btd install|in|-i <pkg>    install from official repos, falling back to Copr\n"
-             "  btd install owner/project/pkg\n"
-             "                             install pkg from that Copr project\n"
-             "  btd search|se|-s <term>    search official repos and Copr\n"
+             "  btd <term>                 search the repositories, then pick what to install\n"
+             "  btd install|in|-i <pkg>    install packages\n"
+             "  btd search|se|-s <term>    search the repositories\n"
              "  btd upgrade|up|-u          upgrade packages\n"
              "  btd remove|rm|-r <pkg>     remove packages\n"
              "  btd autoremove|-a          remove dependencies nothing needs anymore\n"
@@ -138,13 +136,12 @@ static const char *usage(void) {
              "  --version                  show btd's version\n"
              "  -y, --assumeyes            answer yes to btd and dnf questions\n"
              "  --save                     save the given options to the config file\n"
-             "  --copr-url <url>           Copr server\n"
              "  --dnf-bin <path>           dnf5 binary\n"
              "  --sudo-bin <path>          privilege elevator (sudo, run0, doas, pkexec)\n"
              "  --sudo-flags <flags>       flags for the privilege elevator\n"
              "  --[no-]bottom-up           show the best match last, next to the prompt\n"
              "  --[no-]single-line-results show each result on one line\n"
-             "  --[no-]debug               print the commands and URLs btd runs\n");
+             "  --[no-]debug               print the commands btd runs\n");
 }
 
 // Applies btd's flags to the settings and collects the arguments left for
@@ -154,7 +151,6 @@ static err_t parse_flags(struct settings *s, char **argv, strvec *rest) {
         const char *flag;
         char **value;
     } strings[] = {
-        {"--copr-url", &s->copr_url},
         {"--dnf-bin", &s->dnf_bin},
         {"--sudo-bin", &s->sudo_bin},
         {"--sudo-flags", &s->sudo_flags},

@@ -25,13 +25,12 @@ if [ -e /run/ostree-booted ]; then
     exit 1
 fi
 
-# dnf5-plugins ships `dnf copr`, which btd uses to enable Copr projects.
-# libcurl is asked for by the library btd loads, not by package name:
-# libcurl-minimal provides it too, and the two packages conflict.
-pkgs=(dnf5 dnf5-plugins json-c 'libcurl.so.4()(64bit)')
+# dnf5-plugins has some of the commands btd leaves to dnf5: builddep, copr,
+# config-manager, needs-restarting...
+pkgs=(dnf5 dnf5-plugins json-c)
 if $build; then
     # CI's BUILD_DEPS (.github/workflows/ci.yml), plus make for the Makefile.
-    pkgs+=(cmake gcc-c++ gettext json-c-devel libcurl-devel libdnf5-devel ninja-build make)
+    pkgs+=(cmake gcc-c++ gettext json-c-devel libdnf5-devel ninja-build make)
 fi
 
 sudo=()
