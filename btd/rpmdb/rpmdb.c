@@ -49,8 +49,6 @@ enum tag {
     TAG_COUNT = TAG_OLD_ENHANCE + 3,
 };
 
-#define FILES (1 << 8) // the file list, only for rpmdb_file_owners
-
 static const struct {
     uint32_t number;
     int fields; // 0: always read
@@ -72,9 +70,9 @@ static const struct {
     [TAG_ARCH] = {1022, 0},
     [TAG_SOURCERPM] = {1044, 0},
     [TAG_LONGSIZE] = {5009, 0},
-    [TAG_BASENAMES] = {1117, FILES},
-    [TAG_DIRNAMES] = {1118, FILES},
-    [TAG_DIRINDEXES] = {1116, FILES},
+    [TAG_BASENAMES] = {1117, RPM_FILES},
+    [TAG_DIRNAMES] = {1118, RPM_FILES},
+    [TAG_DIRINDEXES] = {1116, RPM_FILES},
     [TAG_CHANGELOG_TIME] = {1080, RPM_CHANGELOG},
     [TAG_CHANGELOG_NAME] = {1081, RPM_CHANGELOG},
     [TAG_CHANGELOG_TEXT] = {1082, RPM_CHANGELOG},
@@ -309,6 +307,19 @@ static struct rpmpkg *read_package(uint32_t hnum, const struct header *h, int fi
             p->deps[DEP_SUPPLEMENTS] = hdr_deps(h, TAG_OLD_ENHANCE, RPM_STRONG);
         }
     }
+    if (fields & RPM_FILES) {
+        strvec bases = hdr_strs(h, TAG_BASENAMES), dirs = hdr_strs(h, TAG_DIRNAMES);
+        for (size_t i = 0; i < dirs.n; i++) {
+            vec_push(&p->dirs, xstrdup(dirs.v[i]));
+        }
+        for (size_t i = 0; i < bases.n; i++) {
+            if (hdr_num(h, TAG_DIRINDEXES, (uint32_t)i, &n) && n < dirs.n) {
+                vec_push(&p->files, (struct rpmfile){.dir = (uint32_t)n, .base = xstrdup(bases.v[i])});
+            }
+        }
+        free(bases.v);
+        free(dirs.v);
+    }
     if (fields & RPM_CHANGELOG) {
         strvec authors = hdr_strs(h, TAG_CHANGELOG_NAME), texts = hdr_strs(h, TAG_CHANGELOG_TEXT);
         for (size_t i = 0; i < authors.n && i < texts.n; i++) {
@@ -502,7 +513,7 @@ err_t rpmdb_file_owners(struct rpmdb *db, const strvec *paths, struct map *owner
             if ((err = sqlite_lookup(db->sql, db->packages, c.hnum, &row))) {
                 return err;
             }
-            if (!read_header(&row, FILES, &h)) {
+            if (!read_header(&row, RPM_FILES, &h)) {
                 return CORRUPT;
             }
             free(bases.v);
