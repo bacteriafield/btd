@@ -105,12 +105,15 @@ install(TARGETS btd-dnf DESTINATION ${CMAKE_INSTALL_LIBDIR}/btd)
 # Planning transactions with libsolv, loaded only for that too.
 set(LIBBTD_SOURCES
   lib/libbtd/installed.c
+  lib/libbtd/planner.c
   lib/libbtd/universe.c
 )
 add_library(libbtd MODULE ${LIBBTD_SOURCES})
 target_compile_options(libbtd PRIVATE -Wconversion)
 target_link_libraries(libbtd PRIVATE btddata PkgConfig::LIBSOLV)
-set_target_properties(libbtd PROPERTIES PREFIX "")
+target_link_options(libbtd PRIVATE -Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/lib/libbtd/libbtd.sym)
+set_target_properties(libbtd PROPERTIES PREFIX "" LINK_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/lib/libbtd/libbtd.sym)
+install(TARGETS libbtd DESTINATION ${CMAKE_INSTALL_LIBDIR}/btd)
 
 # Translations: compiling po/ into catalogs, and collecting the messages into
 # po/btd.pot (cmake/Translations.cmake).
