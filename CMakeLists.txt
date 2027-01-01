@@ -105,6 +105,7 @@ install(TARGETS btd-dnf DESTINATION ${CMAKE_INSTALL_LIBDIR}/btd)
 # Planning transactions with libsolv, loaded only for that too.
 set(LIBBTD_SOURCES
   lib/libbtd/installed.c
+  lib/libbtd/universe.c
 )
 add_library(libbtd MODULE ${LIBBTD_SOURCES})
 target_compile_options(libbtd PRIVATE -Wconversion)
