@@ -36,7 +36,6 @@ set(BTD_LIBDIR "${CMAKE_INSTALL_FULL_LIBDIR}/btd")
 
 find_package(Threads REQUIRED)
 find_package(PkgConfig REQUIRED)
-find_package(CURL REQUIRED) # only its header: libcurl is loaded when used
 pkg_check_modules(JSONC REQUIRED IMPORTED_TARGET json-c)
 pkg_check_modules(LIBDNF5 REQUIRED IMPORTED_TARGET libdnf5>=5.4)
 
@@ -82,7 +81,6 @@ target_compile_definitions(btdcore PRIVATE
   BTD_LIBDIR="${BTD_LIBDIR}"
   LOCALEDIR="${CMAKE_INSTALL_FULL_LOCALEDIR}"
 )
-target_include_directories(btdcore PRIVATE ${CURL_INCLUDE_DIRS})
 target_link_libraries(btdcore PUBLIC Threads::Threads PkgConfig::JSONC ${CMAKE_DL_LIBS})
 set_target_properties(btdcore PROPERTIES POSITION_INDEPENDENT_CODE ON)
 

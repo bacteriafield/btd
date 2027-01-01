@@ -16,27 +16,19 @@ BuildRequires:  gettext
 BuildRequires:  ninja-build
 BuildRequires:  pkgconfig(json-c)
 BuildRequires:  pkgconfig(libdnf5)
-BuildRequires:  pkgconfig(libcurl)
 
 # The commands and options btd does not handle itself go to dnf5.
 Requires:       dnf5
-# `dnf copr enable`, which btd runs to enable a package's Copr project.
+# Some of those commands: builddep, copr, config-manager...
 Requires:       dnf5-plugins
-# Loaded at run time, only to talk to Copr.
-Requires:       libcurl%{?_isa}
 
 %description
 btd does what dnf5 does, on the same system and with the same results, but
-answers queries much faster by reading dnf5's own cache directly. One
-search covers the enabled repositories and Copr
-(https://copr.fedorainfracloud.org), and installs enable the Copr project a
-package needs.
+answers queries much faster by reading dnf5's own cache directly.
 
-Search results are numbered and picked like 1 3 2-4. Installs prefer the
-official repositories, by package name or capability such as
-pkgconfig(gtk4), and only then look in Copr. Copr is btd's AUR: btd builds
-nothing, Copr projects ship ready RPMs. Enabling a Copr project always
-asks first and defaults to no, and -y never picks one.
+Search results are numbered and picked like 1 3 2-4. Installs take what
+dnf5 takes: package names, versions, capabilities such as pkgconfig(gtk4),
+programs, groups and files.
 
 The cache btd reads is dnf5's: the libsolv files under /var/cache/libdnf5,
 the rpmdb and libdnf5's system state. btd uses them only when they are
