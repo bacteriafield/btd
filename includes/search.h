@@ -6,10 +6,12 @@
 
 struct result {
     struct item item;
+    bool program; // has a program named like the search
 };
 typedef vec(struct result) results;
 
-// Orders results by exact name, then name containing query, then the rest.
+// Orders results by exact name, then packages with a program of that name,
+// then name containing query, then the rest.
 void results_rank(results *list, const char *query);
 void results_print(const struct settings *s, const results *list);
 

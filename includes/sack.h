@@ -72,6 +72,9 @@ err_t sack_installed(struct sack *s, enum rpm_fields fields, pkgs *out);
 // characters) in any case, in their latest version, one per name, sorted by
 // name.
 void sack_search(const struct sack *s, const strvec *terms, pkgs *out);
+// The packages with a program of that name in /usr/bin or /usr/sbin, like
+// sack_search.
+void sack_programs(const struct sack *s, const char *program, pkgs *out);
 
 // What list and info show.
 enum show {
