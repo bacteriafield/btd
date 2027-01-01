@@ -4,6 +4,7 @@
 
 #include <errno.h>
 #include <fnmatch.h>
+#include <glob.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/stat.h>
@@ -391,6 +392,7 @@ err_t dnfconf_load(struct rpmdb *db, struct dnfconf *c) {
         for (size_t s = 0; s < secs.n; s++) {
             if (streq(secs.v[s].name, "main")) {
                 copy_options(&c->main, &secs.v[s].opts);
+                vec_push(&c->mains, secs.v[s]);
             }
         }
         conf = secs; // the last one is dnf.conf
@@ -461,6 +463,54 @@ err_t dnfconf_expire(const struct dnfconf *c, const struct repoconf *r, int64_t 
         v = map_str(&c->main, "metadata_expire");
     }
     return parse_seconds(*v ? v : "48h", seconds);
+}
+
+static void add_lines(strvec *out, const char *pattern) {
+    glob_t found;
+    if (glob(pattern, 0, NULL, &found) == 0) {
+        for (size_t i = 0; i < found.gl_pathc; i++) {
+            char *text = read_file(found.gl_pathv[i], NULL);
+            strvec lines = text ? split(text, "\n") : (strvec){0};
+            for (size_t l = 0; l < lines.n; l++) {
+                char *line = trim(lines.v[l]);
+                if (*line && *line != '#') {
+                    vec_push(out, line);
+                }
+            }
+            free(lines.v);
+        }
+        globfree(&found);
+    }
+}
+
+strvec dnfconf_list(const struct dnfconf *c, const char *option, const strvec *defaults) {
+    strvec items = {0}, out = {0};
+    for (size_t i = 0; i < defaults->n; i++) {
+        vec_push(&items, defaults->v[i]);
+    }
+    for (size_t i = 0; i < c->mains.n; i++) {
+        const union mapval *value = map_get(&c->mains.v[i].opts, option);
+        if (!value) {
+            continue;
+        }
+        if (!*value->s || *value->s == ',') {
+            items.n = 0;
+        }
+        strvec more = split(value->s, LIST_SEPARATORS);
+        for (size_t m = 0; m < more.n; m++) {
+            vec_push(&items, more.v[m]);
+        }
+        free(more.v);
+    }
+    for (size_t i = 0; i < items.n; i++) {
+        if (has_prefix(items.v[i], "glob:")) {
+            add_lines(&out, items.v[i] + strlen("glob:"));
+        } else {
+            vec_push(&out, items.v[i]);
+        }
+    }
+    free(items.v);
+    return out;
 }
 
 err_t state_read(const char *file, const char *field, struct map *out) {

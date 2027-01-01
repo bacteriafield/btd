@@ -5,11 +5,13 @@
 #include "../../includes/menu.h"
 #include "../../includes/output.h"
 #include "../../includes/plan.h"
+#include "../../includes/preview.h"
 #include "../../includes/progress.h"
 
-#include <dlfcn.h>
+#include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 #include <unistd.h>
 
 // Loads the libdnf5 module; NULL when dnf5 has to run instead: the module is
@@ -19,29 +21,20 @@ static const struct dnf_api *load_api(const struct settings *s) {
     if (api) {
         return api;
     }
-    // Only this process's user can point btd somewhere else, not whoever
-    // starts a privileged btd.
-    const char *dir = secure_getenv("BTD_LIBDIR");
-    char *path = xasprintf("%s/btd-dnf.so", dir && *dir ? dir : BTD_LIBDIR);
-    void *lib = dlopen(path, RTLD_NOW | RTLD_LOCAL);
     const struct dnf_api *(*get)(void) = NULL;
-    void *symbol = lib ? dlsym(lib, DNF_BRIDGE_SYMBOL) : NULL;
+    void *symbol = load_symbol(s, "btd-dnf.so", DNF_BRIDGE_SYMBOL);
     if (symbol) {
         memcpy(&get, &symbol, sizeof(get));
         api = get();
     }
     if (api && api->version != DNF_BRIDGE_VERSION) {
+        debugf(s, "btd-dnf.so is of another version of btd");
         api = NULL;
     }
-    if (!api) {
-        const char *why = lib ? "another version of btd" : dlerror();
-        debugf(s, "not using libdnf5 directly: %s", why ? why : path);
-    }
-    free(path);
     return api;
 }
 
-// ---- Options ----
+// Options
 
 struct request {
     struct dnf_options options;
@@ -146,46 +139,117 @@ static bool parse_request(const strvec *args, struct request *r) {
     return true;
 }
 
-// ---- Running a transaction ----
+// Running a transaction
+struct job {
+    enum dnf_action action;
+    const char *spec;
+};
+typedef vec(struct job) jobs;
 
-// Shows the plan, asks, and carries it out.
-static int run_plan(const struct dnf_api *api, struct dnf *d, const struct settings *s,
-                    const struct request *r, struct progress *progress) {
+// A libdnf5 session, from opening it to having a plan. That can go on in a
+// thread, while the user reads the plan libbtd made and decides; what
+// libdnf5 has to say meanwhile waits for the answer.
+struct session {
+    const struct dnf_api *api;
+    const struct request *request;
+    const jobs *jobs;
+    struct dnf_ui ui;     // the one that prints
+    pthread_mutex_t talk; // held while the user is being asked
+    struct dnf *d;
     struct dnf_plan plan;
-    const char *err = api->resolve(d, &plan);
-    progress_end(progress);
-    if (err) {
-        return fail(err);
+    const char *err;
+};
+
+static void on_message(void *arg, const char *text) {
+    struct session *ses = arg;
+    pthread_mutex_lock(&ses->talk);
+    ses->ui.message(ses->ui.arg, text);
+    pthread_mutex_unlock(&ses->talk);
+}
+
+static bool on_import_key(void *arg, const struct dnf_key *key) {
+    struct session *ses = arg;
+    pthread_mutex_lock(&ses->talk);
+    bool ok = ses->ui.import_key(ses->ui.arg, key);
+    pthread_mutex_unlock(&ses->talk);
+    return ok;
+}
+
+static void on_transfer(void *arg, size_t id, const char *name, double size, double done,
+                        enum dnf_transfer state, const char *note) {
+    struct session *ses = arg;
+    pthread_mutex_lock(&ses->talk);
+    ses->ui.transfer(ses->ui.arg, id, name, size, done, state, note);
+    pthread_mutex_unlock(&ses->talk);
+}
+
+static void on_step(void *arg, enum dnf_step step, const char *package, uint64_t done, uint64_t total) {
+    struct session *ses = arg;
+    pthread_mutex_lock(&ses->talk);
+    ses->ui.step(ses->ui.arg, step, package, done, total);
+    pthread_mutex_unlock(&ses->talk);
+}
+
+static void *prepare(void *arg) {
+    struct session *ses = arg;
+    struct dnf_ui ui = {ses, on_message, on_import_key, on_transfer, on_step};
+    ses->err = ses->api->open(&ses->request->options, &ui, &ses->d);
+    for (size_t i = 0; i < ses->jobs->n && !ses->err; i++) {
+        ses->err = ses->api->add(ses->d, ses->jobs->v[i].action, ses->jobs->v[i].spec);
     }
-    for (size_t i = 0; i < plan.problems.n; i++) {
-        fprintf(stderr, "%s\n", plan.problems.v[i]);
+    if (!ses->err) {
+        ses->err = ses->api->resolve(ses->d, &ses->plan);
     }
-    if (plan.failed) {
-        return 1;
-    }
-    if (!plan.n && !plan.ngroups) {
-        puts(dnf_text(LIBDNF5_CLI, "Nothing to do."));
-        return 0;
-    }
-    if (plan.problems.n) {
-        fputc('\n', stderr);
-    }
-    plan_print(stdout, &plan, terminal_width(stdout));
+    return NULL;
+}
+
+static bool ask_plan(const struct settings *s, const struct request *r, const struct dnf_plan *plan) {
+    plan_print(stdout, plan, terminal_width(stdout));
     if (r->options.download_only) {
         puts(_("The packages will only be downloaded."));
     }
-    if (!confirm(s, _("Is this ok?"))) {
-        return fail(_("aborted"));
+    return confirm(s, _("Is this ok?"));
+}
+
+// Shows libdnf5's plan and asks, unless the user said yes to this very one
+// already, and carries it out.
+static int run_plan(const struct session *ses, const struct settings *s, const struct dnf_plan *accepted,
+                    struct progress *progress) {
+    const struct dnf_plan *plan = &ses->plan;
+    const struct request *r = ses->request;
+    if (ses->err) {
+        return fail(ses->err);
+    }
+    if (!accepted || !plan_same(accepted, plan)) {
+        if (accepted) {
+            warn(_("libdnf5 worked out a different transaction. This is the one that will run:"));
+        }
+        for (size_t i = 0; i < plan->problems.n; i++) {
+            fprintf(stderr, "%s\n", plan->problems.v[i]);
+        }
+        if (plan->failed) {
+            return 1;
+        }
+        if (!plan->n && !plan->ngroups) {
+            puts(dnf_text(LIBDNF5_CLI, "Nothing to do."));
+            return 0;
+        }
+        if (plan->problems.n) {
+            fputc('\n', stderr);
+        }
+        if (!ask_plan(s, r, plan)) {
+            return fail(_("aborted"));
+        }
     }
 
     size_t inbound = 0;
-    for (size_t i = 0; i < plan.n; i++) {
-        enum dnf_change change = plan.items[i].change;
+    for (size_t i = 0; i < plan->n; i++) {
+        enum dnf_change change = plan->items[i].change;
         inbound += change != DNF_CHANGE_REMOVE && change != DNF_CHANGE_REASON;
     }
     if (inbound) {
         progress_expect(progress, inbound);
-        err = api->download(d);
+        const char *err = ses->api->download(ses->d);
         progress_end(progress);
         if (err) {
             return fail(err);
@@ -194,12 +258,12 @@ static int run_plan(const struct dnf_api *api, struct dnf *d, const struct setti
     if (r->options.download_only) {
         return 0;
     }
-    size_t changes = plan.nreplaced;
-    for (size_t i = 0; i < plan.n; i++) {
-        changes += plan.items[i].change != DNF_CHANGE_REASON;
+    size_t changes = plan->nreplaced;
+    for (size_t i = 0; i < plan->n; i++) {
+        changes += plan->items[i].change != DNF_CHANGE_REASON;
     }
     progress_expect(progress, changes);
-    err = api->commit(d);
+    const char *err = ses->api->commit(ses->d);
     progress_end(progress);
     if (err) {
         return fail(err);
@@ -208,11 +272,26 @@ static int run_plan(const struct dnf_api *api, struct dnf *d, const struct setti
     return 0;
 }
 
-struct job {
-    enum dnf_action action;
-    const char *spec;
-};
-typedef vec(struct job) jobs;
+// Whether libbtd can plan these jobs: one kind of action, on everything or
+// on named packages, with no option that changes the outcome.
+static bool can_preview(const struct settings *s, const struct request *r, const jobs *list, strvec *specs) {
+    const struct dnf_options *o = &r->options;
+    bool remove = list->v[0].action == DNF_REMOVE;
+    if (s->assume_yes || s->assume_no || o->refresh || (o->allow_erasing && !remove) || o->skip_broken ||
+        o->skip_unavailable || o->minimal || o->installroot || o->releasever || r->setopts.n || r->enable.n ||
+        r->disable.n || r->only.n || r->types.n || r->advisories.n) {
+        return false;
+    }
+    for (size_t i = 0; i < list->n; i++) {
+        if (list->v[i].action != list->v[0].action) {
+            return false;
+        }
+        if (list->v[i].spec) {
+            vec_push(specs, (char *)list->v[i].spec);
+        }
+    }
+    return true;
+}
 
 // Runs jobs in one transaction, or LET_DNF5.
 static int run_jobs(struct settings *s, struct request *r, const jobs *list) {
@@ -230,6 +309,9 @@ static int run_jobs(struct settings *s, struct request *r, const jobs *list) {
                                 action != DNF_MARK_DEPENDENCY && action != DNF_MARK_WEAK &&
                                 action != DNF_GROUP_REMOVE;
     }
+    // `remove` takes along what needs the package, as in dnf5.
+    r->options.allow_erasing |=
+        list->n && list->v[0].action == DNF_REMOVE && list->v[list->n - 1].action == DNF_REMOVE;
     // Groups and advisories take a good part of the loading time. They can
     // be left out when nothing here is about them and the cache is fresh;
     // otherwise libdnf5 is about to download it, and has to get all of it.
@@ -239,23 +321,43 @@ static int run_jobs(struct settings *s, struct request *r, const jobs *list) {
     r->options.assume_no = s->assume_no;
 
     struct progress *progress = progress_new(s, stdout);
-    struct dnf_ui ui = progress_ui(progress);
-    struct dnf *d;
-    const char *err = api->open(&r->options, &ui, &d);
-    if (err) {
-        return fail(err);
+    struct session ses = {.api = api, .request = r, .jobs = list, .ui = progress_ui(progress)};
+    pthread_mutex_init(&ses.talk, NULL);
+
+    // libdnf5 starts on the same transaction while libbtd plans it.
+    strvec specs = {0};
+    pthread_t thread;
+    bool preview = can_preview(s, r, list, &specs), asked = false, yes = false;
+    struct dnf_plan plan;
+    pthread_mutex_lock(&ses.talk);
+    bool threaded = preview && pthread_create(&thread, NULL, prepare, &ses) == 0;
+    if (threaded && preview_plan(s, list->v[0].action, &specs, &plan)) {
+        asked = true;
+        yes = ask_plan(s, r, &plan);
     }
-    int code = 0;
-    for (size_t i = 0; i < list->n && !err; i++) {
-        err = api->add(d, list->v[i].action, list->v[i].spec);
-    }
-    if (err) {
-        progress_end(progress);
-        code = fail(err);
+    pthread_mutex_unlock(&ses.talk);
+    if (threaded && asked && !yes) {
+        // libdnf5 is let finish, to leave nothing halfway, unless what it is
+        // doing is waiting for another program to leave the rpmdb.
+        struct timespec limit;
+        clock_gettime(CLOCK_REALTIME, &limit);
+        limit.tv_sec += 10;
+        if (pthread_timedjoin_np(thread, NULL, &limit) != 0) {
+            fail(_("aborted"));
+            fflush(NULL);
+            _exit(1);
+        }
+    } else if (threaded) {
+        pthread_join(thread, NULL);
     } else {
-        code = run_plan(api, d, s, r, progress);
+        prepare(&ses);
     }
-    api->close(d);
+    progress_end(progress);
+    int code = asked && !yes ? fail(_("aborted")) : run_plan(&ses, s, asked ? &plan : NULL, progress);
+    if (ses.d) {
+        api->close(ses.d);
+    }
+    pthread_mutex_destroy(&ses.talk);
     return code;
 }
 
@@ -399,7 +501,7 @@ int cmd_history(struct settings *s, const strvec *args) {
     return run_word(s, "history", words, COUNT(words), args, true);
 }
 
-// ---- The metadata cache ----
+// The metadata cache
 
 bool refresh_cache(const struct settings *s) {
     const struct dnf_api *api = load_api(s);

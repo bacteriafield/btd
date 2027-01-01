@@ -15,8 +15,8 @@ and answers queries **5 to 17 times faster**.
 
 [Install](#install) · [Usage](#usage) · [Benchmarks](#benchmarks) · [How it works](#how-it-works) · [Development](#development) · [Docs](docs/guide.md)
 
-<img src="docs/benchmark.svg" width="760"
-     alt="Bar chart of median time per command on Fedora 44, dnf5 5.4.10, AMD Ryzen 5 5500. Search: btd 43 ms, dnf5 718 ms. Info: btd 42 ms, dnf5 726 ms. List installed: btd 72 ms, dnf5 362 ms. Provides a file: btd 63 ms, dnf5 740 ms.">
+<img src="docs/benchmark.svg" width="840"
+     alt="Bar chart of median time per command in a Fedora 44 container, dnf5 5.4.10, AMD Ryzen 5 5500. Search: btd 42 ms, dnf5 428 ms. Info: btd 30 ms, dnf5 433 ms. List installed: btd 9 ms, dnf5 70 ms. Provides a file: btd 35 ms, dnf5 563 ms. Install, nothing to do: btd 27 ms, dnf5 554 ms. Autoremove, nothing to do: btd 16 ms, dnf5 99 ms. Install, until it asks: btd 124 ms, dnf5 509 ms. Remove, until it asks: btd 17 ms, dnf5 68 ms.">
 
 </div>
 
@@ -151,30 +151,38 @@ btd --save --no-bottom-up --sudo-bin run0
 
 | Command | dnf5 | btd | btd vs dnf5 | Memory, dnf5 | Memory, btd |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Search | 718 ms | 43 ms | **16.5x faster** | 188 MiB | 82 MiB |
-| Info | 726 ms | 42 ms | **17.4x faster** | 188 MiB | 74 MiB |
-| List installed | 362 ms | 72 ms | **5.1x faster** | 112 MiB | 18 MiB |
-| Provides a file | 740 ms | 63 ms | **11.7x faster** | 196 MiB | 75 MiB |
+| Search | 428 ms | 42 ms | **10.3x faster** | 163 MiB | 74 MiB |
+| Info | 433 ms | 30 ms | **14.7x faster** | 161 MiB | 72 MiB |
+| List installed | 70 ms | 9 ms | **8.1x faster** | 42 MiB | 18 MiB |
+| Provides a file | 563 ms | 35 ms | **16.0x faster** | 173 MiB | 74 MiB |
+| Install, nothing to do | 554 ms | 27 ms | **20.8x faster** | 175 MiB | 72 MiB |
+| Autoremove, nothing to do | 99 ms | 16 ms | **6.2x faster** | 42 MiB | 18 MiB |
+| Install, until it asks | 509 ms | 124 ms | **4.1x faster** | 175 MiB | 242 MiB |
+| Remove, until it asks | 68 ms | 17 ms | **4.1x faster** | 42 MiB | 35 MiB |
 
-Fedora 44 (KDE Plasma), dnf5 5.4.10, AMD Ryzen 5 5500: medians of 7 runs,
-and the peak memory of any run. The chart and the table come from the same
-run.
+Medians of 11 runs in a Fedora 44 container, with dnf5 5.4.10 on an AMD
+Ryzen 5 5500, and the peak memory of any run. The chart and the table come
+from the same runs. To plan an install, btd uses more memory than dnf5: it
+has its own plan and libdnf5's at once.
 
 <details>
 <summary><b>How these were measured</b></summary>
 
 <br>
 
-`make bench BENCH_ARGS="--runs 7"` (that is, `uv run btd-bench --runs 7`)
-on a desktop install with 2,654 packages, as a regular user, which times
-the queries. The tools take turns and each command runs once untimed
-first, so every cache is warm; the median keeps an occasional slow run from
-moving the numbers.
+`btd-bench --runs 11`, as root in a clean Fedora 44 container with 298
+packages. The tools take turns and each command runs once untimed first, so
+every cache is warm; the median keeps an occasional slow run from moving
+the numbers.
 
-`List installed` gains the least: it is dnf5's fastest command here, and
-btd's slowest, since it prints every one of the 2,654 installed packages.
-Run as root, `btd-bench` also times an install and an autoremove that have
-nothing to do.
+- **Nothing to do**: installing a package that is there already, and
+  removing unneeded packages when there are none.
+- **Until it asks**: the time until `[y/N]` appears, which is answered with
+  a no. Downloading and installing come after it and take as long as with
+  dnf5, as libdnf5 does both.
+
+A system with more packages changes the numbers most for `List installed`:
+on a desktop with 2,654 of them, btd takes 80 ms and dnf5 362 ms.
 
 </details>
 
@@ -206,7 +214,9 @@ not about them.
 To reproduce, on Fedora:
 
 ```sh
-make bench                    # times the queries, as in the table above
+make bench                    # everything below; sudo for the transactions
+make bench-queries            # search, info, list and provides
+make bench-transactions       # install and remove, until they ask (sudo)
 ```
 
 CI runs the same benchmark on every pull request and writes the table to
@@ -347,6 +357,8 @@ flowchart LR
     solv["solv<br/>cache reader"]
     rpmdb["rpmdb, sqlite<br/>database reader"]
     bridge["btd-dnf.so<br/>bridge.cpp"]
+    planner["libbtd.so<br/>the first plan"]
+    libsolv[("libsolv")]
     dnf5[("dnf5")]
     lib[("libdnf5")]
     cache[("/var/cache/libdnf5")]
@@ -354,6 +366,8 @@ flowchart LR
 
     cli --> sack
     cli -- "transactions,<br/>loaded when needed" --> bridge --> lib
+    cli -- "installs, removals,<br/>upgrades" --> planner --> libsolv
+    planner --> sack
     cli -- "everything else" --> dnf5
     sack --> conf
     sack --> solv --> cache
@@ -366,6 +380,11 @@ btd is C17. The one exception is [`lib/bridge/bridge.cpp`](lib/bridge/bridge.cpp
 libdnf5 only has a C++ API, so a thin file turns it into the C interface of
 [`bridge.h`](includes/bridge.h). It is built as `btd-dnf.so` and loaded
 only for transactions, which keeps C++ and libdnf5 out of every query.
+
+`libbtd.so` is a module too, in C. It plans an install, a removal or an
+upgrade while libdnf5 is still loading, so btd can ask sooner. libdnf5 still
+carries out every transaction, and only its plan counts: see
+[how it works](docs/how-it-works.md#the-first-plan).
 
 <details>
 <summary><b>Source layout</b></summary>
@@ -382,7 +401,7 @@ only for transactions, which keeps C++ and libdnf5 out of every query.
 | `btd/solv/` | reader for dnf5's .solv cache files (format versions 8 and 9), all bounds checked |
 | `btd/rpmdb/` | the installed packages: rpm headers read from the rpmdb |
 | `btd/settings/`, `btd/i18n/`, `btd/run/` | `config.json`, translations, running programs and elevating |
-| `lib/` | generic code, nothing btd-specific: `util` (containers and strings), `sha256`, `sqlite` (a read-only table reader), and `bridge` (libdnf5 behind a C interface, as a module of its own) |
+| `lib/` | generic code, nothing btd-specific: `util` (containers and strings), `sha256`, `sqlite` (a read-only table reader); and two modules of their own: `bridge` (libdnf5 behind a C interface) and `libbtd` (plans transactions with libsolv: `installed.c` caches the installed packages, `universe.c` picks the packages in reach, `planner.c` solves) |
 | `includes/` | the headers of all of the above |
 | `tests/` | the tests, in Python; `tests/native/` has the C entry points that make internals callable from them |
 | `testkit/` | the typed tools the tests and the benchmark share |
@@ -407,13 +426,13 @@ make help        # every target and variable
 
 | Target | Does |
 |---|---|
-| `make`, `make build` | configures `./build` the first time, then builds btd, `btd-dnf.so`, the translations and the test library |
+| `make`, `make build` | configures `./build` the first time, then builds btd, `btd-dnf.so`, `libbtd.so`, the translations and the test library |
 | `make debug`, `make sanitize` | builds in `./build-debug` without optimizations, or in `./build-sanitize` with AddressSanitizer and UBSan |
 | `make run ARGS="-s neovim"` | runs the btd just built |
 | `make test`, `test-unit`, `test-compat` | runs the tests in parallel with pytest; `make ctest` runs them through CTest |
 | `make test-system` | real transactions: they change the system, so they only run in a container |
 | `make test-sanitize` | the unit tests under the sanitizers, as CI's sanitizers job |
-| `make bench` | btd against dnf5; `BENCH_ARGS="--runs 7"` passes options |
+| `make bench` | btd against dnf5, queries and transactions; `BENCH_ARGS="--runs 7"` passes options |
 | `make lint`, `make format` | checks or rewrites the C (clang-format) and Python (ruff) style; lint also runs mypy |
 | `make pot`, `make po-update` | collects the messages into `po/btd.pot`, then merges it into every language |
 | `make install`, `make uninstall` | installs to the configured `PREFIX`, honoring `DESTDIR`, and removes it again |

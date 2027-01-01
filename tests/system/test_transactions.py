@@ -26,6 +26,12 @@ PACKAGES = (
     Package(name="btdt-broken", tags=(("Requires", "nothing-provides-this"),)),
     Package(name="btdt-script", post="echo said by the script; exit 7"),
     Package(name="btdt-old"),
+    Package(name="btdt-runner", tags=(("Requires", "/usr/bin/btdt-run"),)),
+    Package(name="btdt-plugin", tags=(("Supplements", "btdt-runner"),)),
+    Package(name="btdt-growing"),
+    Package(name="btdt-policy", tags=(("Requires(post)", "btdt-tool"),)),
+    Package(name="btdt-daemon", tags=(("Requires", "btdt-policy"), ("Requires", "btdt-tool"))),
+    Package(name="btdt-rich", tags=(("Requires", "(btdt-extra if btdt-lib else btdt-tool)"),)),
     Package(name="btdt-new", tags=(("Obsoletes", "btdt-old < 2"), ("Provides", "btdt-old = 2"))),
 )
 
@@ -80,7 +86,7 @@ def repo(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Repository]:
 def system(btd: str, repo: Repository) -> Iterator[System]:
     yield System(btd, repo)
     if left := System.installed():
-        run(["rpm", "-e", "--noscripts", *left])
+        run(["rpm", "-e", "--allmatches", "--noscripts", *left])
 
 
 def test_install_asks_first(system: System) -> None:
@@ -101,6 +107,115 @@ def test_install_and_remove_with_dependencies(system: System) -> None:
     out = system.yes("remove btdt-app")
     assert "Removing unused dependencies:" in out.stdout
     assert system.installed() == {}
+
+
+def same_first_plan(system: System, command: str) -> None:
+    """Check that btd shows, before libdnf5 is ready, what libdnf5 will do."""
+    ours = system.run(command, answer="n\n")
+    assert "debug: libbtd planned" in ours.stderr, (command, ours)
+    theirs = system.run(f"--assumeno {command}")
+    assert ours.stdout.partition("Is this ok?")[0] == theirs.stdout, command
+
+
+def test_the_first_plan_is_libdnf5s(system: System) -> None:
+    system.yes("makecache")
+    commands = [
+        "install btdt-app",
+        "install btdt-app btdt-tool",
+        "install btdt-runner",
+        "install btdt-lib",
+        "install btdt-rich",
+        "install btdt-old",
+        "install btdt-script btdt-rich btdt-runner",
+        "remove cmake",
+        "remove dnf5-plugins cmake",
+    ]
+    for command in commands:
+        same_first_plan(system, command)
+
+
+def test_the_first_plan_follows_the_system(system: System) -> None:
+    """Each change to the installed packages has to be seen by the next plan."""
+    system.yes("install btdt-app btdt-runner btdt-growing")
+    system.repo.publish([Package(name="btdt-growing", version="2.0")])
+    system.yes("makecache")
+    for command in ("upgrade", "remove btdt-tool", "remove btdt-app", "remove btdt-runner"):
+        same_first_plan(system, command)
+    asked = system.run("remove btdt-runner", answer="y\n")
+    assert asked.code == 0
+    assert asked.stdout.count("Transaction Summary:") == 1
+    assert "debug: libbtd planned" not in system.run("remove btdt-runner").stderr
+
+
+WRONG_PLANNER = """
+#include "includes/libbtd.h"
+static err_t plan(struct sack *sack, enum dnf_action action, const strvec *specs, struct dnf_plan *out) {
+    (void)sack, (void)action, (void)specs;
+    static struct dnf_item item = {.change = DNF_CHANGE_INSTALL, .reason = DNF_REASON_USER,
+                                   .name = "btdt-wrong", .arch = "noarch", .evr = "0:1-1",
+                                   .repo = "btd-test"};
+    *out = (struct dnf_plan){.items = &item, .n = 1};
+    return NULL;
+}
+const struct btd_planner *btd_planner(void);
+const struct btd_planner *btd_planner(void) {
+    static const struct btd_planner planner = {BTD_PLANNER_VERSION, plan};
+    return &planner;
+}
+"""
+
+
+@pytest.mark.parametrize(
+    ("answer", "installed"), [("n\n", False), ("y\nn\n", False), ("y\n", False), ("y\ny\n", True)]
+)
+def test_a_wrong_first_plan_is_not_carried_out(
+    system: System, tmp_path: Path, answer: str, *, installed: bool
+) -> None:
+    """A yes to another plan than libdnf5's is no yes: btd has to ask again."""
+    system.yes("makecache")
+    (tmp_path / "wrong.c").write_text(WRONG_PLANNER, encoding="utf-8")
+    source = Path(__file__).parents[2]
+    flags = ["-std=c17", "-D_GNU_SOURCE", "-shared", "-fPIC", f"-I{source}"]
+    built = run(["gcc", *flags, "-o", str(tmp_path / "libbtd.so"), str(tmp_path / "wrong.c")])
+    assert built.code == 0, built
+    (tmp_path / "btd-dnf.so").symlink_to(build_dir().resolve() / "btd-dnf.so")
+    out = run([system.btd, "install", "btdt-tool"], stdin=answer, env={"BTD_LIBDIR": str(tmp_path)})
+    assert "btdt-wrong" in out.stdout
+    assert ("a different transaction" in out.stderr) == answer.startswith("y")
+    assert out.stdout.count("Is this ok?") == (2 if answer.startswith("y") else 1)
+    assert out.code == (0 if installed else 1)
+    assert system.installed() == ({"btdt-tool": "1.0"} if installed else {})
+
+
+def test_what_only_scripts_needed(system: System) -> None:
+    """A package can go when others only needed it while they were installed."""
+    system.yes("makecache")
+    system.yes("install btdt-policy")
+    same_first_plan(system, "remove btdt-tool")
+    same_first_plan(system, "remove btdt-policy")
+    system.yes("install btdt-daemon")
+    for command in ("remove btdt-tool", "remove btdt-daemon", "remove btdt-policy"):
+        same_first_plan(system, command)
+
+
+def test_old_kernels_make_room(system: System) -> None:
+    """Of install-only packages, only the last three versions stay."""
+    for version in "1234":
+        kernel = Package(name="btdt-kernel", version=version, tags=(("Provides", "installonlypkg(kernel)"),))
+        system.repo.publish([kernel])
+        system.yes("makecache")
+        command = "upgrade" if version != "1" else "install btdt-kernel"
+        same_first_plan(system, command)
+        system.yes(command)
+    installed = run(["rpm", "-q", "--qf", "%{VERSION} ", "btdt-kernel"]).stdout.split()
+    assert sorted(installed) == ["2", "3", "4"]
+
+
+def test_remove_takes_along_what_needs_it(system: System) -> None:
+    system.yes("install btdt-app btdt-tool")
+    out = system.yes("remove btdt-lib")
+    assert "Removing dependent packages:\n btdt-app " in out.stdout
+    assert system.installed().keys() == {"btdt-tool"}
 
 
 def test_assumeno_changes_nothing(system: System) -> None:

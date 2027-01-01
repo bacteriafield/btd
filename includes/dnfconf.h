@@ -34,6 +34,7 @@ struct repoconf {
 
 struct dnfconf {
     struct map main;
+    sections mains; // the [main] of each file, in the order they apply
     struct map vars;
     vec(struct repoconf) repos; // enabled and disabled ones, in dnf5's order
 };
@@ -52,6 +53,11 @@ err_t dnfconf_cache_name(const struct dnfconf *c, const struct repoconf *r, char
 err_t dnfconf_expire(const struct dnfconf *c, const struct repoconf *r, int64_t *seconds);
 // Expands $var and ${var}; unknown variables stay as they are.
 err_t dnfconf_substitute(const struct dnfconf *c, const char *s, char **out);
+
+// A list option that every file adds to: the defaults, then each file's. An
+// empty first item drops what came before, and "glob:<path>" stands for the
+// lines of the files it matches.
+strvec dnfconf_list(const struct dnfconf *c, const char *option, const strvec *defaults);
 
 err_t parse_bool(const char *v, bool def, bool *out);
 // A number with an optional s, m, h or d unit, or -1 / "never".

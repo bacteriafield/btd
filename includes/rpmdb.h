@@ -16,6 +16,13 @@ enum {
     RPM_GREATER = 1 << 2,
     RPM_EQUAL = 1 << 3,
 };
+// And which scripts need it: those run on installing, or on removing. Old
+// packages only say that one does.
+enum {
+    RPM_FOR_SCRIPTS = 1 << 6,
+    RPM_FOR_INSTALL = 1 << 9 | 1 << 10,
+    RPM_FOR_REMOVAL = 1 << 11 | 1 << 12,
+};
 
 struct rpmdep {
     const char *name, *version;
@@ -42,6 +49,7 @@ enum rpm_fields {
     RPM_TEXT = 1 << 0, // summary, description, url...
     RPM_DEPS = 1 << 1, // dependencies
     RPM_CHANGELOG = 1 << 2,
+    RPM_FILES = 1 << 3, // the file list
 };
 
 struct rpmpkg {
@@ -56,6 +64,13 @@ struct rpmpkg {
     const char *summary, *description, *url, *license, *group, *packager;
 
     rpmdeps deps[DEP_COUNT];
+
+    // The files: a base name and the index of its directory, "/usr/bin/".
+    strvec dirs;
+    vec(struct rpmfile {
+        uint32_t dir;
+        const char *base;
+    }) files;
 
     vec(struct changelog {
         uint64_t time;

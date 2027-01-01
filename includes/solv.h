@@ -54,6 +54,7 @@ enum solv_attr {
     ATTR_CONFLICTS,
     ATTR_OBSOLETES,
     ATTR_FILELIST,
+    ATTR_PREREQ_IGNOREINST, // requires an installed package can go without
 };
 
 // Relation flags: version comparisons combine the first three bits (">="
@@ -122,6 +123,9 @@ err_t solv_parse(const uint8_t *data, size_t len, struct solv **out);
 
 const char *solv_str(const struct solv *f, solv_id id); // "" when out of range
 
+// Decodes the relations now, after which several threads can read the file.
+void solv_share(struct solv *f);
+
 // The relation behind a dependency id, or NULL when it is a plain string.
 const struct solv_rel *solv_rel(const struct solv *f, solv_id id);
 // The name a dependency is about: the string itself, or the name of a
@@ -139,6 +143,14 @@ bool solv_lookup_void(const struct solv *f, const struct solvable *s, enum solv_
 // The ids of a dependency attribute, without the markers that separate
 // parts of some of them. deps is emptied first, so a loop can reuse it.
 void solv_lookup_deps(const struct solv *f, const struct solvable *s, enum solv_attr attr, u32vec *deps);
+// The same, and the index in deps of the first id after a marker, which in
+// requirements is where those of scripts start; deps->n when there is none.
+size_t solv_lookup_marked(const struct solv *f, const struct solvable *s, enum solv_attr attr, u32vec *deps);
+
+// Calls fn with every id of every dependency attribute of a package, going
+// through its data once.
+void solv_each_dep(const struct solv *f, const struct solvable *s,
+                   void (*fn)(void *arg, enum solv_attr attr, solv_id id), void *arg);
 
 // The files a package lists in the primary metadata: every program and
 // configuration file, but not all files. Calls fn with the directory id and
@@ -148,6 +160,10 @@ void solv_files(const struct solv *f, const struct solvable *s,
 // Calls fn with every package that lists path.
 void solv_find_file(const struct solv *f, const char *path, void (*fn)(void *arg, const struct solvable *s),
                     void *arg);
+// Looks for many paths in one pass over packages from..to: calls fn with the
+// index of a path and of a package that lists it.
+void solv_find_paths(const struct solv *f, const strvec *paths, uint32_t from, uint32_t to,
+                     void (*fn)(void *arg, size_t path, uint32_t pkg), void *arg);
 char *solv_dir_str(const struct solv *f, uint32_t dir); // "/usr/bin"
 
 // Undoes the compression of vertical data pages; returns the size written

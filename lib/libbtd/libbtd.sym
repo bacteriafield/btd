@@ -1,0 +1,5 @@
+# The only symbol libbtd shows: its copies of what btd has too stay its own.
+{
+    global: btd_planner;
+    local: *;
+};

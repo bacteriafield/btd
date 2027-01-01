@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: btd\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 15:58-0300\n"
+"POT-Creation-Date: 2027-01-01 20:09+0000\n"
 "PO-Revision-Date: 2026-10-26 00:00+0000\n"
 "Last-Translator: machine translation, needs review by a native speaker\n"
 "Language-Team: none\n"
@@ -95,36 +95,40 @@ msgstr ""
 msgid "avoid running btd as root"
 msgstr "تجنّب تشغيل btd بصلاحيات root"
 
-#: btd/cli/search.c:80
+#: btd/cli/search.c:113
 msgid "no search terms given"
 msgstr "لم تُحدَّد كلمات بحث"
 
-#: btd/cli/search.c:86
+#: btd/cli/search.c:119
 msgid "no packages found"
 msgstr "لم يُعثر على أي حزمة"
 
-#: btd/cli/search.c:106
+#: btd/cli/search.c:139
 msgid "Packages to install (e.g. 1 2 3, 1-3): "
 msgstr "الحزم المراد تثبيتها (مثلًا 1 2 3, 1-3): "
 
-#: btd/cli/transact.c:175
+#: btd/cli/transact.c:210
 msgid "The packages will only be downloaded."
 msgstr "سيتم تنزيل الحزم فقط."
 
-#: btd/cli/transact.c:177
+#: btd/cli/transact.c:212
 msgid "Is this ok?"
 msgstr "هل هذا مقبول؟"
 
-#: btd/cli/transact.c:178
+#: btd/cli/transact.c:226
+msgid "libdnf5 worked out a different transaction. This is the one that will run:"
+msgstr "توصلت libdnf5 إلى معاملة مختلفة. هذه هي التي ستُنفَّذ:"
+
+#: btd/cli/transact.c:242 btd/cli/transact.c:347 btd/cli/transact.c:357
 msgid "aborted"
 msgstr "أُلغي"
 
-#: btd/cli/transact.c:449
+#: btd/cli/transact.c:552
 #, c-format
 msgid "Removed %zu files and %zu directories, %s in total. %zu errors."
 msgstr "أُزيل %zu ملفًا و%zu مجلدًا، %s إجمالًا. %zu أخطاء."
 
-#: btd/cli/transact.c:453
+#: btd/cli/transact.c:556
 msgid "The metadata cache is up to date."
 msgstr "ذاكرة التخزين المؤقت للبيانات الوصفية محدَّثة."
 

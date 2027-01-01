@@ -147,7 +147,7 @@ run: build ## Run the btd just built: make run ARGS="-s neovim"
 
 ##@ Testing
 
-.PHONY: test test-unit test-compat test-system test-all test-sanitize ctest bench
+.PHONY: test test-unit test-compat test-system test-all test-sanitize ctest bench bench-queries bench-transactions
 
 # -n auto spreads the tests over every core (pytest-xdist). Tests that need
 # Fedora, root or a container skip themselves elsewhere, saying why.
@@ -179,10 +179,16 @@ test-sanitize: sanitize ## Run the unit tests under AddressSanitizer and UBSan
 ctest: build ## Run the tests through CTest instead of pytest
 	$(CTEST) --test-dir $(BUILD_DIR) --output-on-failure
 
-# Without root only the queries are timed; as root, btd-bench also times
-# an install and an autoremove with nothing to do.
-bench: build ## Benchmark btd against dnf5: make bench BENCH_ARGS="--runs 7"
+bench: bench-queries bench-transactions ## Benchmark btd against dnf5: make bench BENCH_ARGS="--runs 7"
+
+bench-queries: build ## Benchmark the queries only, without root
 	$(TEST_ENV) $(UV) run btd-bench $(BENCH_ARGS)
+
+# The question is always answered with a no, so nothing changes. Only the
+# benchmark gets root, and it leaves no files of root's in the source tree.
+bench-transactions: build ## Time an install and a removal until they ask (sudo)
+	$(UV) sync --quiet
+	$(SUDO) env PYTHONDONTWRITEBYTECODE=1 $(TEST_ENV) .venv/bin/btd-bench --only "until it asks" $(BENCH_ARGS)
 
 ##@ Checking and formatting
 

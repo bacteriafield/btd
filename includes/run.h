@@ -20,3 +20,7 @@ int run_self_as_root(struct settings *s, const strvec *args);
 
 strvec argv_of(const char *first, ...) __attribute__((sentinel));
 void argv_add(strvec *argv, const strvec *more);
+
+// Loads one of btd's modules and finds its symbol; NULL when it is not
+// installed, or needs a library that is not.
+void *load_symbol(const struct settings *s, const char *module, const char *symbol);

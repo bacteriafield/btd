@@ -46,6 +46,13 @@ void depgraph_leaves(struct depgraph *g, bool weak, void (*fn)(void *arg, const 
 // malformed. A single dependency in parentheses is fine too.
 const struct dep *dep_parse_rich(struct depgraph *g, const char *s);
 char *dep_str(const struct dep *d);
+// A dependency as an rpm header has it; NULL for a malformed rich one, which
+// dnf5 ignores.
+const struct dep *dep_from_rpm(struct depgraph *g, const struct rpmdep *r, enum rpm_dep kind);
+// What a dependency is made of: returns its flags and gives either its name
+// and evr, or its two sides.
+int dep_parts(const struct dep *d, const char **name, const char **evr, const struct dep **lhs,
+              const struct dep **rhs);
 
 // Sorts installed packages in the order dnf5 prints them: by name, then by
 // their number in the rpmdb, as libsolv numbers them.
@@ -54,3 +61,6 @@ void rpmpkgs_sort_installed(rpmpkgs *pkgs);
 err_t depgraph_load(struct rpmdb *db, struct depgraph **g, rpmpkgs *pkgs);
 // The packages dnf5 autoremove would remove, sorted.
 err_t deps_unneeded(struct rpmdb *db, rpmpkgs *out);
+// The names of the packages installed with a comps group, as the keys of a
+// map.
+err_t group_packages(struct map *names);

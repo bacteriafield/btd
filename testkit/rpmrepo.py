@@ -13,7 +13,9 @@ REPO_DIR: Final = Path("/etc/yum.repos.d")
 OVERRIDES: Final = Path("/etc/dnf/repos.override.d")
 CACHE: Final = Path("/var/cache/libdnf5")
 
-type Tag = Literal["Requires", "Recommends", "Conflicts", "Obsoletes", "Provides"]
+type Tag = Literal[
+    "Requires", "Recommends", "Conflicts", "Obsoletes", "Provides", "Supplements", "Requires(post)"
+]
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -45,10 +47,10 @@ class Package:
             {self.name} {self.version} only exists while btd is tested.
             %install
             mkdir -p %{{buildroot}}/usr/share/btd-test
-            echo {self.version} > %{{buildroot}}/usr/share/btd-test/{self.name}
+            echo {self.version} > %{{buildroot}}/usr/share/btd-test/{self.name}-{self.version}
             {make_program}
             %files
-            /usr/share/btd-test/{self.name}
+            /usr/share/btd-test/{self.name}-{self.version}
             {program}
             """
         return "\n".join((dedent(head) + tags, dedent(body), script))
