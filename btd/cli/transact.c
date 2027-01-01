@@ -7,7 +7,6 @@
 #include "../../includes/plan.h"
 #include "../../includes/progress.h"
 
-#include <dlfcn.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
@@ -19,25 +18,16 @@ static const struct dnf_api *load_api(const struct settings *s) {
     if (api) {
         return api;
     }
-    // Only this process's user can point btd somewhere else, not whoever
-    // starts a privileged btd.
-    const char *dir = secure_getenv("BTD_LIBDIR");
-    char *path = xasprintf("%s/btd-dnf.so", dir && *dir ? dir : BTD_LIBDIR);
-    void *lib = dlopen(path, RTLD_NOW | RTLD_LOCAL);
     const struct dnf_api *(*get)(void) = NULL;
-    void *symbol = lib ? dlsym(lib, DNF_BRIDGE_SYMBOL) : NULL;
+    void *symbol = load_symbol(s, "btd-dnf.so", DNF_BRIDGE_SYMBOL);
     if (symbol) {
         memcpy(&get, &symbol, sizeof(get));
         api = get();
     }
     if (api && api->version != DNF_BRIDGE_VERSION) {
+        debugf(s, "btd-dnf.so is of another version of btd");
         api = NULL;
     }
-    if (!api) {
-        const char *why = lib ? "another version of btd" : dlerror();
-        debugf(s, "not using libdnf5 directly: %s", why ? why : path);
-    }
-    free(path);
     return api;
 }
 

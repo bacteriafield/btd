@@ -2,6 +2,7 @@
 
 #include "../../includes/i18n.h"
 
+#include <dlfcn.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <signal.h>
@@ -159,4 +160,19 @@ int run_self_as_root(struct settings *s, const strvec *args) {
     }
     argv_add(&argv, args);
     return run_program(s, &argv);
+}
+
+void *load_symbol(const struct settings *s, const char *module, const char *symbol) {
+    // Only this process's user can point btd somewhere else, not whoever
+    // starts a privileged btd.
+    const char *dir = secure_getenv("BTD_LIBDIR");
+    char *path = xasprintf("%s/%s", dir && *dir ? dir : BTD_LIBDIR, module);
+    void *lib = dlopen(path, RTLD_NOW | RTLD_LOCAL);
+    void *found = lib ? dlsym(lib, symbol) : NULL;
+    if (!found) {
+        const char *why = dlerror();
+        debugf(s, "not using %s: %s", module, why ? why : path);
+    }
+    free(path);
+    return found;
 }
