@@ -1,6 +1,7 @@
 """Running programs: what they print, how long they take, how much memory they use."""
 
 import os
+import pty
 import subprocess
 import time
 from collections.abc import Mapping, Sequence
@@ -68,7 +69,49 @@ class Usage:
     max_rss_kib: int
 
 
-def measure(argv: Argv) -> Usage:
+# What both programs end their question with.
+QUESTION: Final = b"[y/N]"
+
+
+def measure_question(argv: Argv, env: Mapping[str, str] | None = None) -> Usage:
+    """Time a program until it asks whether to go on, and answer no.
+
+    It runs in a terminal: into a pipe, dnf5 only writes its question after
+    the answer. The memory is the whole run's. A program that ends without
+    asking had nothing to do, which is an error here.
+    """
+    ours, theirs = pty.openpty()
+    try:
+        start = time.perf_counter()
+        with subprocess.Popen(
+            argv, stdin=theirs, stdout=theirs, stderr=theirs, env=environment(env), start_new_session=True
+        ) as child:
+            os.close(theirs)
+            printed = b""
+            while QUESTION not in printed:
+                if not (more := _read_terminal(ours)):
+                    raise subprocess.CalledProcessError(child.wait(), list(argv), printed)
+                printed += more
+            elapsed = time.perf_counter() - start
+            os.write(ours, b"n\n")
+            while _read_terminal(ours):
+                pass
+            _, status, usage = os.wait4(child.pid, 0)
+            child.returncode = os.waitstatus_to_exitcode(status)
+    finally:
+        os.close(ours)
+    return Usage(elapsed, usage.ru_maxrss)
+
+
+def _read_terminal(terminal: int) -> bytes:
+    """Read what there is, or nothing once the program closed its side."""
+    try:
+        return os.read(terminal, 65536)
+    except OSError:  # how Linux says so
+        return b""
+
+
+def measure(argv: Argv, env: Mapping[str, str] | None = None) -> Usage:
     """Time one run of a program that must succeed, with its output discarded.
 
     ``wait4`` reports the peak memory of exactly that child, which
@@ -78,7 +121,7 @@ def measure(argv: Argv) -> Usage:
     try:
         redirect = [(os.POSIX_SPAWN_DUP2, null, fd) for fd in (0, 1, 2)]
         start = time.perf_counter()
-        pid = os.posix_spawnp(argv[0], list(argv), environment(), file_actions=redirect)
+        pid = os.posix_spawnp(argv[0], list(argv), environment(env), file_actions=redirect)
         _, status, usage = os.wait4(pid, 0)
         elapsed = time.perf_counter() - start
     finally:

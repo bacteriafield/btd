@@ -17,15 +17,15 @@ import shutil
 import statistics
 import sys
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from enum import StrEnum
 from functools import cached_property
 from pathlib import Path
 from typing import Final, NamedTuple, assert_never
 
 from benchmark.chart import Bar, Group, render
-from testkit.paths import built
-from testkit.process import Argv, Usage, measure, run
+from testkit.paths import build_dir, built
+from testkit.process import Argv, Usage, measure, measure_question, run
 
 
 class Format(StrEnum):
@@ -44,6 +44,7 @@ class Scenario(NamedTuple):
     btd: Argv
     dnf5: Argv
     needs_root: bool = False
+    asks: bool = False  # timed until the question, which is answered with a no
 
 
 SCENARIOS: Final = (
@@ -53,6 +54,9 @@ SCENARIOS: Final = (
     Scenario("Provides a file", ("provides", "/usr/bin/vim"), ("provides", "/usr/bin/vim")),
     Scenario("Install, nothing to do", ("install", "bash"), ("install", "bash"), needs_root=True),
     Scenario("Autoremove, nothing to do", ("autoremove",), ("autoremove",), needs_root=True),
+    Scenario("Install, until it asks", ("install", "htop"), ("install", "htop"), needs_root=True, asks=True),
+    # CMake is there, as btd was just built.
+    Scenario("Remove, until it asks", ("remove", "cmake"), ("remove", "cmake"), needs_root=True, asks=True),
 )
 
 
@@ -63,6 +67,7 @@ class Tool:
     name: str
     program: str
     arguments: Callable[[Scenario], Argv]
+    env: Mapping[str, str] = field(default_factory=dict)
 
     def argv(self, scenario: Scenario) -> list[str]:
         """Return the command for a scenario."""
@@ -96,13 +101,14 @@ class Sample:
 def collect(tools: Sequence[Tool], scenarios: Iterable[Scenario], count: int) -> Iterator[Sample]:
     """Run every tool on every scenario, taking turns."""
     for scenario in scenarios:
-        commands = {tool.name: tool.argv(scenario) for tool in tools}
-        for argv in commands.values():
-            measure(argv)  # warms the caches, and stops here if it fails
+        commands = {tool.name: (tool.argv(scenario), tool.env) for tool in tools}
+        timed = measure_question if scenario.asks else measure
+        for argv, env in commands.values():
+            timed(argv, env)  # warms the caches, and stops here if it fails
         runs: dict[str, list[Usage]] = {name: [] for name in commands}
         for _ in range(count):
-            for name, argv in commands.items():
-                runs[name].append(measure(argv))
+            for name, (argv, env) in commands.items():
+                runs[name].append(timed(argv, env))
         for name, usages in runs.items():
             yield Sample(scenario.name, name, tuple(usages))
 
@@ -244,7 +250,8 @@ def main() -> int:
         return 1
     tools = [
         Tool("dnf5", "dnf5", lambda scenario: scenario.dnf5),
-        Tool("btd", str(built("btd")), lambda scenario: scenario.btd),
+        # With the modules just built too, not those installed.
+        Tool("btd", str(built("btd")), lambda scenario: scenario.btd, {"BTD_LIBDIR": str(build_dir())}),
         *(Tool(name, path, lambda scenario: scenario.btd) for name, path in arguments.also),
     ]
     scenarios = [

@@ -1,6 +1,7 @@
 """The benchmark's statistics and reports, on made-up runs."""
 
 import json
+import subprocess
 import xml.etree.ElementTree as ET
 from collections.abc import Sequence
 
@@ -8,7 +9,7 @@ import pytest
 
 from benchmark import bench
 from benchmark.bench import Format, Results, Sample, by_scenario, parse_arguments, report
-from testkit.process import Output, Usage, measure
+from testkit.process import Output, Usage, measure, measure_question
 
 
 def sample(scenario: str, tool: str, milliseconds: Sequence[int]) -> Sample:
@@ -84,3 +85,10 @@ def test_arguments() -> None:
     assert (arguments.runs, arguments.format, arguments.also) == (3, Format.SVG, [("shell", "sh")])
     with pytest.raises(SystemExit):
         parse_arguments(["--also", "no-such-program"])
+
+
+def test_measure_question() -> None:
+    asks = measure_question(["sh", "-c", "sleep 0.1; printf 'Is this ok [y/N]: '; read answer; sleep 0.5"])
+    assert 0.1 <= asks.seconds < 0.5
+    with pytest.raises(subprocess.CalledProcessError):
+        measure_question(["true"])
